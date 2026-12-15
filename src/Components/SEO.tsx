@@ -48,7 +48,7 @@ const schemaNodes = (value?: SchemaNode | SchemaNode[]) => {
 export const SEO: React.FC<SEOProps> = ({
   title,
   description,
-  keywords = "Anime Helix, anime tracker, manga tracker, anime watchlist, episode notes, chapter log, anime tier list, anime reviews, anime ratings, franchise watch order, characters, voice actors",
+  keywords = "Anime Helix, Anime Orbit, AnimeOrbit, anime tracker, manga tracker, anime watchlist, episode notes, chapter log, anime tier list, anime reviews, anime ratings, franchise watch order, characters, voice actors",
   image = DEFAULT_IMAGE,
   url = typeof window !== "undefined" ? `${SITE_URL}${window.location.pathname}` : `${SITE_URL}/`,
   type = "website",

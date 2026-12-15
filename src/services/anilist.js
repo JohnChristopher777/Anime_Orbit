@@ -880,7 +880,7 @@ export async function searchAnime(search, perPage = 25) {
   }
 }
 
-export async function getMangaDetailsCombined(id) {
+export async function getMangaDetailsCombined(id, options = {}) {
   const query = `
     query ($id: Int) {
       Media(id: $id, type: MANGA) {
@@ -1003,19 +1003,10 @@ export async function getMangaDetailsCombined(id) {
     )?.node?.name?.full || "the original creator";
 
     const title = m.title?.english || m.title?.romaji || m.title?.userPreferred || "Manga";
-    const chapterGuide = await getMediaGuidePage({
-      mediaType: "MANGA",
-      malId: m.idMal,
-      title,
-      fallbackCount: m.chapters,
-      page: 1,
-      perPage: 50,
-    });
-
-    return {
+    const primaryResult = {
       mal_id: m.id,
       malId: m.idMal,
-      kitsuId: chapterGuide.kitsuId,
+      kitsuId: null,
       title,
       title_english: m.title?.english,
       title_japanese: m.title?.native,
@@ -1033,8 +1024,8 @@ export async function getMangaDetailsCombined(id) {
       favourites: m.favourites || 0,
       updatedAt: m.updatedAt,
       siteUrl: m.siteUrl,
-      chapters: chapterGuide.totalCount || positiveNumber(m.chapters) || null,
-      chapterGuide: chapterGuide.items,
+      chapters: positiveNumber(m.chapters) || null,
+      chapterGuide: [],
       volumes: m.volumes || "Unknown",
       status: mapStatus(m.status),
       genres: m.genres || [],
@@ -1053,6 +1044,33 @@ export async function getMangaDetailsCombined(id) {
         } : edge.node,
       })),
       externalLinks: m.externalLinks || []
+    };
+
+    // Paint the title, artwork and core publication data as soon as AniList
+    // responds. Chapter catalogue enrichment is useful, but must not hold the
+    // entire Manga page behind a loader.
+    if (typeof options.onPrimary === "function") {
+      try {
+        options.onPrimary(primaryResult);
+      } catch {
+        // UI callbacks must not interrupt catalogue enrichment.
+      }
+    }
+
+    const chapterGuide = await getMediaGuidePage({
+      mediaType: "MANGA",
+      malId: m.idMal,
+      title,
+      fallbackCount: m.chapters,
+      page: 1,
+      perPage: 10,
+    });
+
+    return {
+      ...primaryResult,
+      kitsuId: chapterGuide.kitsuId,
+      chapters: chapterGuide.totalCount || positiveNumber(m.chapters) || null,
+      chapterGuide: chapterGuide.items,
     };
   } catch {
     return null;

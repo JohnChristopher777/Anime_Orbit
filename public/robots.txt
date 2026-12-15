@@ -1,4 +1,11 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Disallow: /profile
+Disallow: /watchlist
+Disallow: /favourites
+Disallow: /my-comments
+Disallow: /my-reviews
+Disallow: /shared-list
+Disallow: /shared-favourites
+
 Sitemap: https://animehelix.web.app/sitemap.xml

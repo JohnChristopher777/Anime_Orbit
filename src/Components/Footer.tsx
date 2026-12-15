@@ -31,6 +31,7 @@ export const Footer: React.FC = () => {
           <p className="text-sm text-neutral-300 leading-relaxed max-w-xs">
             Follow every strand of your anime and manga journey. Track episodes and chapters, keep notes, build tier lists, and explore connected stories.
           </p>
+          <p className="text-xs text-neutral-500">Formerly Anime Orbit.</p>
           <div className="pt-1 flex items-center gap-2 text-sm font-bold text-[#ffd700]">
             <Sparkles size={14} className="text-[#ffd700] animate-pulse" />
             <span>Built for true anime enthusiasts</span>

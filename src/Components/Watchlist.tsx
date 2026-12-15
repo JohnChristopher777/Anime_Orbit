@@ -37,6 +37,7 @@ import {
   PlayCircle,
   BookOpen,
   Flag,
+  ArrowUpDown,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -53,9 +54,11 @@ import Footer from "./Footer";
 import ScoreSlider from "./ScoreSlider";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 import { createSharedListPayload, encodeSharedList, sortSharedListItems } from "../utils/sharedList";
 import { usePublicShareOwner } from "../hooks/usePublicShareOwner";
 import MediaEntryDialog, { type MediaGuideEntry } from "./MediaEntryDialog";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 interface TrackerFieldsProps {
   item: WatchlistItem | MangaWatchlistItem;
@@ -129,6 +132,87 @@ const sortTrackedItems = <T extends WatchlistItem | MangaWatchlistItem>(
   });
 };
 
+type WatchlistSortMode =
+  | "status"
+  | "date-desc"
+  | "date-asc"
+  | "end-desc"
+  | "end-asc"
+  | "title-asc"
+  | "title-desc";
+
+const WATCHLIST_SORT_OPTIONS: Array<{ value: WatchlistSortMode; label: string }> = [
+  { value: "status", label: "Status & Date" },
+  { value: "date-desc", label: "Started (Newest)" },
+  { value: "date-asc", label: "Started (Oldest)" },
+  { value: "end-desc", label: "Finished (Newest)" },
+  { value: "end-asc", label: "Finished (Oldest)" },
+  { value: "title-asc", label: "A → Z" },
+  { value: "title-desc", label: "Z → A" },
+];
+
+const displayStartDateOf = (item: Pick<WatchlistItem | MangaWatchlistItem, "startDate" | "addedAt">) =>
+  item.startDate || (item.addedAt ? item.addedAt.slice(0, 10) : "");
+
+const startedTimestamp = (item: Pick<WatchlistItem | MangaWatchlistItem, "startDate" | "addedAt">) => {
+  if (item.startDate) {
+    const parsed = Date.parse(`${item.startDate}T00:00:00`);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  if (item.addedAt) {
+    const parsed = Date.parse(item.addedAt);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+};
+
+const finishedTimestamp = (item: Pick<WatchlistItem | MangaWatchlistItem, "endDate" | "watchedAt">) => {
+  if (item.endDate) {
+    const parsed = Date.parse(`${item.endDate}T00:00:00`);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  if (item.watchedAt) {
+    const parsed = Date.parse(item.watchedAt);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+};
+
+const compareTitles = (a: WatchlistItem | MangaWatchlistItem, b: WatchlistItem | MangaWatchlistItem) =>
+  String(a.title || a.title_english || "")
+    .trim()
+    .localeCompare(String(b.title || b.title_english || "").trim(), undefined, {
+      sensitivity: "base",
+      numeric: true,
+    });
+
+const sortByWatchlistMode = <T extends WatchlistItem | MangaWatchlistItem>(
+  items: T[],
+  mode: WatchlistSortMode,
+  mediaType: "anime" | "manga",
+): T[] => {
+  if (mode === "status") {
+    return sortTrackedItems(items, mediaType);
+  }
+  return [...items].sort((a, b) => {
+    if (mode === "title-asc") {
+      return compareTitles(a, b);
+    }
+    if (mode === "title-desc") {
+      return compareTitles(b, a);
+    }
+    const isFinishedSort = mode === "end-desc" || mode === "end-asc";
+    const tsA = isFinishedSort ? finishedTimestamp(a) : startedTimestamp(a);
+    const tsB = isFinishedSort ? finishedTimestamp(b) : startedTimestamp(b);
+    if (tsA === null && tsB === null) return compareTitles(a, b);
+    if (tsA === null) return 1;
+    if (tsB === null) return -1;
+    return mode === "date-desc" || mode === "end-desc"
+      ? tsB - tsA || compareTitles(a, b)
+      : tsA - tsB || compareTitles(a, b);
+  });
+};
+
 const deletedDateMillis = (value: any) =>
   value?.toMillis ? value.toMillis() : Date.parse(value || "");
 
@@ -166,7 +250,7 @@ const TrackerFields: React.FC<TrackerFieldsProps> = ({
   const [status, setStatus] = useState(
     item.status || (mediaType === "manga" ? "Plan to Read" : "Plan to Watch"),
   );
-  const [startDate, setStartDate] = useState(item.startDate || "");
+  const [startDate, setStartDate] = useState(displayStartDateOf(item));
   const [endDate, setEndDate] = useState(item.endDate || "");
   const [personalNotes, setPersonalNotes] = useState(item.personalNotes || "");
   const [progress, setProgress] = useState(Number(item.progress || 0));
@@ -384,6 +468,7 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
     kind: "episode" | "chapter" | "movie";
     seriesTitle: string;
     fallbackImage?: string;
+    loading: boolean;
   } | null>(null);
   const guideRequestRef = React.useRef(0);
   const entryTextRef = React.useRef<HTMLTextAreaElement>(null);
@@ -441,11 +526,10 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
     window.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [onClose]);
@@ -632,6 +716,7 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
         kind: initialKind,
         seriesTitle: entry.target.item.title,
         fallbackImage,
+        loading: true,
         entry: {
           number,
           title: initialKind === "movie"
@@ -655,11 +740,12 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
         fallbackDuration: entry.target.item.duration,
       });
       if (guideRequestRef.current !== requestId) return;
-      setGuideDialog(result);
+      setGuideDialog({ ...result, loading: false });
     } catch {
       if (guideRequestRef.current !== requestId) return;
       setGuideDialog((current) => current ? {
         ...current,
+        loading: false,
         entry: {
           ...current.entry,
           summary: "No published catalogue details are available for this entry yet.",
@@ -782,7 +868,7 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
                 <time dateTime={entry.createdAt}>
                   <CalendarDays size={12} />
                   {entry.createdAt
-                    ? new Date(entry.createdAt).toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" })
+                    ? formatDateDDMMYYYY(entry.createdAt)
                     : "Saved earlier"}
                 </time>
                 <button
@@ -900,6 +986,7 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
         kind={guideDialog.kind}
         seriesTitle={guideDialog.seriesTitle}
         fallbackImage={guideDialog.fallbackImage}
+        loading={guideDialog.loading}
         onClose={closeEntryGuide}
         stackedOverDialog
       />}
@@ -930,6 +1017,7 @@ export const Watchlist: React.FC = () => {
   const publicShareOwner = usePublicShareOwner();
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [activeMangaFilter, setActiveMangaFilter] = useState<string>("All");
+  const [sortMode, setSortMode] = useState<WatchlistSortMode>("status");
   const [listQuery, setListQuery] = useState("");
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -1014,14 +1102,13 @@ export const Watchlist: React.FC = () => {
 
   useEffect(() => {
     if (!expandedTracker) return;
-    const previousOverflow = document.body.style.overflow;
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeTracker();
     };
-    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", handleEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       document.removeEventListener("keydown", handleEscape);
     };
   }, [expandedTracker]);
@@ -1253,8 +1340,8 @@ export const Watchlist: React.FC = () => {
           members: [item],
         }),
       );
-    return combined;
-  }, [activeFilter, franchiseGroups, listQuery, mergeFranchises, watchlist]);
+    return sortByWatchlistMode(combined, sortMode, "anime");
+  }, [activeFilter, franchiseGroups, listQuery, mergeFranchises, sortMode, watchlist]);
 
   if (!currentUser) {
     return (
@@ -1292,32 +1379,32 @@ export const Watchlist: React.FC = () => {
     );
   }
 
-  const filteredItems =
-    activeFilter === "All"
-      ? sortTrackedItems(
-          watchlist.filter((item) => matchesWatchlistSearch(item, listQuery)),
-          "anime",
-        )
-      : watchlist
-          .filter(
-            (item) =>
-              item.status === activeFilter &&
-              matchesWatchlistSearch(item, listQuery),
-          )
-          .sort((a, b) => trackerTimestamp(a) - trackerTimestamp(b));
-  const filteredMangaItems =
-    activeMangaFilter === "All"
-      ? sortTrackedItems(
-          mangaWatchlist.filter((item) => matchesWatchlistSearch(item, listQuery)),
-          "manga",
-        )
-      : mangaWatchlist
-          .filter(
-            (item) =>
-              item.status === activeMangaFilter &&
-              matchesWatchlistSearch(item, listQuery),
-          )
-          .sort((a, b) => trackerTimestamp(a) - trackerTimestamp(b));
+  const filteredItems = useMemo(
+    () =>
+      sortByWatchlistMode(
+        watchlist.filter(
+          (item) =>
+            (activeFilter === "All" || (item.status || "Plan to Watch") === activeFilter) &&
+            matchesWatchlistSearch(item, listQuery),
+        ),
+        sortMode,
+        "anime",
+      ),
+    [activeFilter, listQuery, sortMode, watchlist],
+  );
+  const filteredMangaItems = useMemo(
+    () =>
+      sortByWatchlistMode(
+        mangaWatchlist.filter(
+          (item) =>
+            (activeMangaFilter === "All" || (item.status || "Plan to Read") === activeMangaFilter) &&
+            matchesWatchlistSearch(item, listQuery),
+        ),
+        sortMode,
+        "manga",
+      ),
+    [activeMangaFilter, listQuery, mangaWatchlist, sortMode],
+  );
   const sharedItems: (WatchlistItem | MangaWatchlistItem)[] = sortSharedListItems(
     mediaTab === "manga" ? mangaWatchlist : watchlist,
     mediaTab,
@@ -1574,7 +1661,7 @@ export const Watchlist: React.FC = () => {
         </section>
 
         {mediaTab === "anime" && (
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="tracker-filters min-w-0">
               {[
                 "All",
@@ -1595,38 +1682,64 @@ export const Watchlist: React.FC = () => {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              aria-pressed={mergeFranchises}
-              onClick={() => setMergeFranchises((value) => !value)}
-              className={`franchise-filter ${mergeFranchises ? "is-active" : ""}`}
-            >
-              <Layers3 size={13} />
-              <span className="hidden sm:inline">Franchise view</span>
-            </button>
+            <div className="flex w-full lg:w-auto items-center justify-between sm:justify-end gap-2 flex-wrap flex-shrink-0">
+              <div className="flex items-center gap-2 flex-1 sm:flex-initial min-w-[140px] sm:min-w-[168px]">
+                <ArrowUpDown size={14} className="text-[#ffd700] flex-shrink-0" aria-hidden="true" />
+                <AppDropdown
+                  ariaLabel="Sort anime watchlist"
+                  value={sortMode}
+                  onChange={(value) => setSortMode(value as WatchlistSortMode)}
+                  options={WATCHLIST_SORT_OPTIONS}
+                  className="w-full"
+                />
+              </div>
+              <button
+                type="button"
+                aria-pressed={mergeFranchises}
+                onClick={() => setMergeFranchises((value) => !value)}
+                className={`franchise-filter ${mergeFranchises ? "is-active" : ""}`}
+              >
+                <Layers3 size={13} />
+                <span>Franchise view</span>
+              </button>
+            </div>
           </div>
         )}
 
         {mediaTab === "manga" && (
-          <div className="tracker-filters">
-            {[
-              "All",
-              "Reading",
-              "Caught Up",
-              "Plan to Read",
-              "Completed",
-              "On-Hold",
-              "Dropped",
-            ].map((filter) => (
-              <button
-                key={filter}
-                data-status={statusToken(filter)}
-                onClick={() => setActiveMangaFilter(filter)}
-                className={activeMangaFilter === filter ? "is-active" : ""}
-              >
-                {filter}
-              </button>
-            ))}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="tracker-filters min-w-0">
+              {[
+                "All",
+                "Reading",
+                "Caught Up",
+                "Plan to Read",
+                "Completed",
+                "On-Hold",
+                "Dropped",
+              ].map((filter) => (
+                <button
+                  key={filter}
+                  data-status={statusToken(filter)}
+                  onClick={() => setActiveMangaFilter(filter)}
+                  className={activeMangaFilter === filter ? "is-active" : ""}
+                >
+                  {filter}
+                </button>
+              ))}
+            </div>
+            <div className="flex w-full lg:w-auto items-center justify-end gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-[168px]">
+                <ArrowUpDown size={14} className="text-[#ffd700] flex-shrink-0" aria-hidden="true" />
+                <AppDropdown
+                  ariaLabel="Sort manga reading list"
+                  value={sortMode}
+                  onChange={(value) => setSortMode(value as WatchlistSortMode)}
+                  options={WATCHLIST_SORT_OPTIONS}
+                  className="w-full"
+                />
+              </div>
+            </div>
           </div>
         )}
 
@@ -1719,9 +1832,9 @@ export const Watchlist: React.FC = () => {
                       </p>
                       <small>
                         {item.startDate
-                          ? `From ${item.startDate}`
+                          ? `From ${formatDateDDMMYYYY(item.startDate)}`
                           : "No start date"}
-                        {item.endDate ? ` · through ${item.endDate}` : ""}
+                        {item.endDate ? ` · through ${formatDateDDMMYYYY(item.endDate)}` : ""}
                       </small>
                       <div className="tracker-franchise-card__notes">
                         {item.notes.length > 0 && (
@@ -1758,7 +1871,7 @@ export const Watchlist: React.FC = () => {
           )
         ) : mediaTab === "anime" && filteredItems.length > 0 ? (
           <div className="tracker-grid">
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, index) => (
               <div
                 key={item.mal_id}
                 data-status={statusToken(item.status || "Plan to Watch")}
@@ -1766,9 +1879,9 @@ export const Watchlist: React.FC = () => {
               >
                 <span
                   className="tracker-card__rank"
-                  title="Order by start date"
+                  title={sortMode === "status" ? "Order by start date" : "Position in current sort"}
                 >
-                  #{animeRank.get(item.mal_id)}
+                  #{sortMode === "status" ? animeRank.get(item.mal_id) : index + 1}
                 </span>
                 <div className="tracker-card__media">
                   <AnimeCard compact anime={item as any} />
@@ -1817,10 +1930,10 @@ export const Watchlist: React.FC = () => {
                         {item.episodes ? ` / ${item.episodes}` : ""} episodes
                       </b>
                       <span>
-                        {item.startDate
-                          ? `Started ${item.startDate}`
+                        {displayStartDateOf(item)
+                          ? `Started ${formatDateDDMMYYYY(displayStartDateOf(item))}`
                           : "Start date not set"}
-                        {item.endDate ? ` · Finished ${item.endDate}` : ""}
+                        {item.endDate ? ` · Finished ${formatDateDDMMYYYY(item.endDate)}` : ""}
                       </span>
                     </small>
                   </div>
@@ -1852,7 +1965,7 @@ export const Watchlist: React.FC = () => {
           </div>
         ) : mediaTab === "manga" && filteredMangaItems.length > 0 ? (
           <div className="tracker-grid">
-            {filteredMangaItems.map((item) => (
+            {filteredMangaItems.map((item, index) => (
               <div
                 key={item.mal_id}
                 data-status={statusToken(item.status || "Plan to Read")}
@@ -1860,9 +1973,9 @@ export const Watchlist: React.FC = () => {
               >
                 <span
                   className="tracker-card__rank"
-                  title="Order by start date"
+                  title={sortMode === "status" ? "Order by start date" : "Position in current sort"}
                 >
-                  #{mangaRank.get(item.mal_id)}
+                  #{sortMode === "status" ? mangaRank.get(item.mal_id) : index + 1}
                 </span>
                 <div className="tracker-card__media">
                   <Link to={`/manga/${item.mal_id}`} className="group block">
@@ -1914,10 +2027,10 @@ export const Watchlist: React.FC = () => {
                         {item.chapters ? ` / ${item.chapters}` : ""} chapters
                       </b>
                       <span>
-                        {item.startDate
-                          ? `Started ${item.startDate}`
+                        {displayStartDateOf(item)
+                          ? `Started ${formatDateDDMMYYYY(displayStartDateOf(item))}`
                           : "Start date not set"}
-                        {item.endDate ? ` · Finished ${item.endDate}` : ""}
+                        {item.endDate ? ` · Finished ${formatDateDDMMYYYY(item.endDate)}` : ""}
                       </span>
                     </small>
                   </div>
@@ -2215,11 +2328,11 @@ export const Watchlist: React.FC = () => {
                     </svg>
                     <article>
                       <i><Flag size={14} /></i>
-                      <div><span>Added to your library</span><strong>{trackerItem.addedAt ? new Date(trackerItem.addedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : "Saved earlier"}</strong></div>
+                      <div><span>Added to your library</span><strong>{trackerItem.addedAt ? formatDateDDMMYYYY(trackerItem.addedAt) : "Saved earlier"}</strong></div>
                     </article>
                     {trackerItem.startDate && <article>
                       <i><PlayCircle size={14} /></i>
-                      <div><span>{trackerMediaType === "manga" ? "Started reading" : "Started watching"}</span><strong>{new Date(`${trackerItem.startDate}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</strong></div>
+                      <div><span>{trackerMediaType === "manga" ? "Started reading" : "Started watching"}</span><strong>{formatDateDDMMYYYY(trackerItem.startDate)}</strong></div>
                     </article>}
                     {[...(trackerItem.progressNotes || [])]
                       .sort((left, right) => Date.parse(left.createdAt || "") - Date.parse(right.createdAt || ""))
@@ -2227,13 +2340,13 @@ export const Watchlist: React.FC = () => {
                         <i><MessageSquare size={14} /></i>
                         <div>
                           <span>{/movie|film/i.test(String(trackerItem.type || "")) ? "Movie memory" : `${trackerMediaType === "manga" ? "Chapter" : "Episode"} ${entry.progress}`}</span>
-                          <strong>{entry.createdAt ? new Date(entry.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "Saved earlier"}</strong>
+                          <strong>{entry.createdAt ? formatDateDDMMYYYY(entry.createdAt) : "Saved earlier"}</strong>
                           <p>{plainDiaryText(entry.note)}</p>
                         </div>
                       </article>)}
                     {trackerItem.endDate && <article>
                       <i><Check size={14} /></i>
-                      <div><span>Completed</span><strong>{new Date(`${trackerItem.endDate}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</strong></div>
+                      <div><span>Completed</span><strong>{formatDateDDMMYYYY(trackerItem.endDate)}</strong></div>
                     </article>}
                   </section>
 

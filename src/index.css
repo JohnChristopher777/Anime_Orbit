@@ -2540,8 +2540,7 @@ img {
 
 .franchise-memory-modal__list p {
     color: #d0d0d7;
-    font-size: 12px;
-    line-height: 1.55;
+    font: 600 18px/1.55 "Caveat", "Segoe Print", cursive;
     overflow-wrap: anywhere;
 }
 
@@ -3133,13 +3132,13 @@ img {
     .series-log-modal__composer .series-log-modal__feeling textarea,
     .series-log-modal__inline-editor .series-log-modal__feeling textarea {
         min-height: 150px;
-        font-size: 20px;
+        font: 600 19px/1.55 "Caveat", "Segoe Print", cursive;
     }
 
     .series-log-modal__timeline article p,
     .series-log-modal__paper textarea,
     .series-log-modal__paper>p {
-        font-size: 19px;
+        font: 600 19px/1.55 "Caveat", "Segoe Print", cursive;
     }
 
     .series-log-modal__afterthought-actions {
@@ -4817,11 +4816,17 @@ img {
 }
 
 .manga-chapter-guide {
+    position: relative;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, .1);
     border-radius: 20px;
     background: #12121a;
     box-shadow: 0 16px 40px rgba(0, 0, 0, .25);
+}
+
+.manga-chapter-guide__body {
+    position: relative;
+    min-height: 408px;
 }
 
 .manga-detail-actions button,
@@ -4910,14 +4915,19 @@ img {
 .manga-chapter-guide__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(86px, auto);
+    min-height: 350px;
     gap: 1px;
     background: rgba(255, 255, 255, .06);
 }
 
 .manga-chapter-guide__ranges {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
     gap: 0.55rem;
-    overflow-x: auto;
+    max-height: 7.75rem;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     scrollbar-width: thin;
@@ -4925,7 +4935,6 @@ img {
 }
 
 .manga-chapter-guide__ranges button {
-    flex: 0 0 auto;
     min-width: 5.4rem;
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 20px;
@@ -5077,6 +5086,13 @@ img {
 .media-entry-dialog__image {
     width: 100%;
     height: 100%;
+    transition: filter 180ms ease, opacity 180ms ease, transform 220ms ease;
+}
+
+.media-entry-dialog.is-loading .media-entry-dialog__image {
+    filter: blur(10px) saturate(.55);
+    opacity: .58;
+    transform: scale(1.045);
 }
 
 .media-entry-dialog__visual-shade {
@@ -5084,6 +5100,36 @@ img {
     inset: 0;
     background: linear-gradient(180deg, transparent 35%, rgba(8, 8, 12, .9));
     pointer-events: none;
+}
+
+.media-entry-dialog__loading-veil {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    background: rgba(8, 8, 12, .28);
+    color: rgba(255, 255, 255, .88);
+    font-size: 12px;
+    letter-spacing: .02em;
+    text-align: center;
+}
+
+.ios-spinner {
+    display: block;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: conic-gradient(from 18deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .95));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+    animation: ios-spinner-turn .72s linear infinite;
+}
+
+@keyframes ios-spinner-turn {
+    to { transform: rotate(360deg); }
 }
 
 .media-entry-dialog__placeholder {
@@ -5161,6 +5207,29 @@ img {
     color: #c4c4cc;
     font-size: 15px;
     line-height: 1.72;
+}
+
+.media-entry-dialog__summary-skeleton {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 3px 0;
+}
+
+.media-entry-dialog__summary-skeleton i {
+    height: 11px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255,255,255,.055), rgba(255,255,255,.14), rgba(255,255,255,.055));
+    background-size: 220% 100%;
+    animation: media-summary-shimmer 1.15s ease-in-out infinite;
+}
+
+.media-entry-dialog__summary-skeleton i:nth-child(2) { width: 94%; }
+.media-entry-dialog__summary-skeleton i:nth-child(3) { width: 83%; }
+.media-entry-dialog__summary-skeleton i:nth-child(4) { width: 58%; }
+
+@keyframes media-summary-shimmer {
+    to { background-position: -120% 0; }
 }
 
 .media-entry-dialog__footer {
@@ -5518,8 +5587,7 @@ img {
     overflow: hidden;
     margin-top: 5px;
     color: #c6c6ce;
-    font-size: 13px;
-    line-height: 1.5;
+    font: 600 18px/1.55 "Caveat", "Segoe Print", cursive;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
 }
@@ -5546,7 +5614,7 @@ img {
 .tracker-timeline-view__afterthought p {
     margin-top: 4px;
     color: #d0d0d7;
-    font: 600 12px/1.6 "Segoe Print", "Bradley Hand", cursive;
+    font: 600 18px/1.55 "Caveat", "Segoe Print", cursive;
     white-space: pre-wrap;
 }
 
@@ -6497,6 +6565,12 @@ img {
 
     .manga-chapter-guide__grid {
         grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: minmax(82px, auto);
+        min-height: 820px;
+    }
+
+    .manga-chapter-guide__body {
+        min-height: 950px;
     }
 
     .digest-shell {
@@ -6630,6 +6704,39 @@ img {
 .manga-chapter-guide__empty {
     color: #7d7d86;
     font-size: 14px;
+}
+
+.manga-chapter-guide__loading {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 0;
+    background: rgba(12, 12, 18, .58);
+    color: #f2f2f4;
+    backdrop-filter: blur(4px) saturate(.75);
+    -webkit-backdrop-filter: blur(4px) saturate(.75);
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 650;
+    pointer-events: none;
+}
+
+.manga-chapter-guide__loading .ios-spinner {
+    width: 18px;
+    height: 18px;
+}
+
+.manga-chapter-guide__grid>button.is-loading p {
+    color: #777780;
+    animation: manga-chapter-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes manga-chapter-pulse {
+    to { opacity: .48; }
 }
 
 .manga-chapter-guide__empty {
@@ -12769,7 +12876,7 @@ code {
     color: #fff;
     padding: 11px 12px;
     font-size: .78rem;
-    line-height: 1.5;
+    font: 600 18px/1.55 "Caveat", "Segoe Print", cursive;
     outline: none;
 }
 
@@ -19424,8 +19531,7 @@ a,
     margin-top: 4px;
     overflow: hidden;
     color: #c6c6cc;
-    font-size: 11px;
-    line-height: 1.45;
+    font: 600 18px/1.55 "Caveat", "Segoe Print", cursive;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }
@@ -19459,8 +19565,7 @@ a,
 
 .quick-roadmap__afterthought p {
     color: #c9c9cf;
-    font-size: 11px;
-    line-height: 1.5;
+    font: 600 18px/1.55 "Caveat", "Segoe Print", cursive;
 }
 
 .quick-roadmap>footer {

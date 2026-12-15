@@ -16,6 +16,7 @@ import AuthModal from "./AuthModal";
 import ProgressiveImage from "./ProgressiveImage";
 import Footer from "./Footer";
 import { deleteCommunityEntryTree } from "../services/communityModeration";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 const commentMedia = (comment: any) => {
   const isManga = comment.mediaType === "MANGA" || Boolean(comment.mangaId);
@@ -111,7 +112,7 @@ export const MyComments: React.FC = () => {
                   <span>{media.title}</span><ExternalLink size={14} />
                 </Link>
                 <p className="text-sm text-neutral-300 leading-relaxed whitespace-pre-line">{comm.text || comm.content}</p>
-                <p className="text-[11px] text-neutral-500">Posted on: {comm.createdAt?.toDate ? comm.createdAt.toDate().toLocaleDateString() : "Recently"}</p>
+                <p className="text-[11px] text-neutral-500">Posted on: {formatDateDDMMYYYY(comm.createdAt) || "Recently"}</p>
               </div>
             </div>
             <button onClick={() => void handleDeleteComment(comm)} className="p-2.5 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white rounded-xl border border-red-500/20 text-xs font-bold flex items-center gap-1.5 transition-colors self-end sm:self-start flex-shrink-0">

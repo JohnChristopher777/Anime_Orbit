@@ -12,7 +12,7 @@ import PublicProfileSync from "./Components/PublicProfileSync";
 
 // Route-level code splitting keeps the first mobile load small.
 const Homepage = lazy(() => import("./Components/Homepage"));
-const Galaxy = lazy(() => import("./Components/Galaxy"));
+const GhostFibers = lazy(() => import("./Components/GhostFibers"));
 const Popular = lazy(() => import("./Components/Popular"));
 const AnimeItem = lazy(() => import("./Components/AnimeItem"));
 const Gallery = lazy(() => import("./Components/Gallery"));
@@ -23,6 +23,7 @@ const SharedWatchlist = lazy(() => import("./Components/SharedWatchlist"));
 const SharedFavourites = lazy(() => import("./Components/SharedFavourites"));
 const MyReviews = lazy(() => import("./Components/MyReviews"));
 const MyComments = lazy(() => import("./Components/MyComments"));
+const CommunityHub = lazy(() => import("./Components/CommunityHub"));
 const Profile = lazy(() => import("./Components/Profile"));
 const PublicProfile = lazy(() => import("./Components/PublicProfile"));
 const Trending = lazy(() => import("./Components/Trending"));
@@ -127,24 +128,27 @@ function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-screen bg-[#141414] text-white flex flex-col">
-      {/* Ambient WebGL Galaxy Shader Background with Mobile Static Optimization */}
+      {/* Desktop-only ambient fibers; mobile keeps the lightweight static background. */}
       {!isMobile && (
         <Suspense fallback={null}>
-          <div className="fixed inset-0 pointer-events-none z-0 opacity-30">
-            <Galaxy
-              mouseRepulsion={false}
+          <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+            <GhostFibers
+              glowColor="#ffd700"
+              speed={0.07}
+              scale={2.35}
+              rotationSpeed={-0.51}
+              layers={4}
+              twist={0}
+              threads={2}
+              glow={1.35}
+              brightness={1.3}
+              vignette={0.75}
+              rotation={88}
+              waves={0.08}
+              spread={1.2}
+              thickness={0.3}
+              grain={0.005}
               mouseInteraction={false}
-              density={0.8}
-              glowIntensity={0.3}
-              saturation={0.55}
-              hueShift={170}
-              twinkleIntensity={0.5}
-              rotationSpeed={0.035}
-              repulsionStrength={0}
-              autoCenterRepulsion={0}
-              starSpeed={0.07}
-              speed={0.15}
-              transparent={true}
             />
           </div>
         </Suspense>
@@ -282,6 +286,14 @@ export function App() {
           element={
             <Layout>
               <SharedWatchlist />
+            </Layout>
+          }
+        />
+        <Route
+          path="/community"
+          element={
+            <Layout>
+              <CommunityHub />
             </Layout>
           }
         />

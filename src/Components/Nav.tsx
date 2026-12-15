@@ -292,7 +292,7 @@ export const Nav: React.FC = () => {
               >
                 <Search
                   size={15}
-                  className="absolute left-3.5 text-neutral-400 pointer-events-none"
+                  className="absolute left-3.5 z-10 text-neutral-300 pointer-events-none"
                 />
                 <input
                   id="navbar-search-input"
@@ -516,7 +516,7 @@ export const Nav: React.FC = () => {
             <form onSubmit={handleSearchSubmit} className="relative flex flex-1 items-center">
               <Search
                 size={16}
-                className="absolute left-3.5 text-[#ffd700] pointer-events-none"
+                className="absolute left-3.5 z-10 text-[#ffd700] pointer-events-none"
               />
               <input
                 id="mobile-search-input"

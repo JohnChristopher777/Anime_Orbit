@@ -50,6 +50,7 @@ import { getAnimeListByIds, setMatureContentPreference } from "../services/anili
 import { safeImageUrl, sanitizeHandle, sanitizeInput } from "../utils/security";
 import { AVATAR_PRESETS, BANNER_PRESETS } from "../generated/profileAssets";
 import { claimProfileHandle, createAvailableProfileHandle, isProfileHandleAvailable, validateProfileHandle } from "../services/profileHandle";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 type ProfileAssetDialogProps = {
   kind: "avatar" | "banner";
@@ -72,14 +73,13 @@ const ProfileAssetDialog: React.FC<ProfileAssetDialogProps> = ({
 }) => {
   useEffect(() => {
     if (!open) return;
-    const previousOverflow = document.body.style.overflow;
+    const releaseScrollLock = acquireBodyScrollLock();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
-    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, onClose]);

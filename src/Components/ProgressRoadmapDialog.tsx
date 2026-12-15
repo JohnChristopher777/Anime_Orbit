@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { BookOpen, Check, ExternalLink, Flag, MessageSquare, Pencil, PlayCircle, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { MangaWatchlistItem, WatchlistItem } from "../context/WatchlistContext";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 interface ProgressRoadmapDialogProps {
   item: WatchlistItem | MangaWatchlistItem | null;
@@ -23,12 +24,11 @@ const plainText = (value = "") => value.replace(/==(.+?)==/g, "$1");
 const ProgressRoadmapDialog: React.FC<ProgressRoadmapDialogProps> = ({ item, mediaType, onClose }) => {
   useEffect(() => {
     if (!item) return;
-    const previousOverflow = document.body.style.overflow;
+    const releaseScrollLock = acquireBodyScrollLock();
     const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [item, onClose]);

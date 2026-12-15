@@ -14,6 +14,7 @@ import { AlertCircle, BookOpen, MessageCircle, Star, LogIn, ExternalLink, Refres
 import AuthModal from "./AuthModal";
 import ProgressiveImage from "./ProgressiveImage";
 import Footer from "./Footer";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 const reviewMedia = (review: any) => {
   const isManga = review.mediaType === "MANGA" || Boolean(review.mangaId);
@@ -98,7 +99,7 @@ export const MyReviews: React.FC = () => {
                   <div className="flex items-center gap-1 bg-[#ffd700]/20 border border-[#ffd700]/40 text-[#ffd700] px-2.5 py-0.5 rounded-full text-xs font-bold font-montserrat"><Star size={12} fill="#ffd700" /><span>{rev.rating} / 10</span></div>
                 </div>
                 <p className="text-sm text-neutral-300 leading-relaxed whitespace-pre-line">{rev.text || rev.content}</p>
-                <p className="text-[11px] text-neutral-500">Reviewed on: {rev.createdAt?.toDate ? rev.createdAt.toDate().toLocaleDateString() : "Recently"}</p>
+                <p className="text-[11px] text-neutral-500">Reviewed on: {formatDateDDMMYYYY(rev.createdAt) || "Recently"}</p>
               </div>
             </div>
             <Link to={reviewRoute} className="p-2.5 bg-[#ffd700]/10 hover:bg-[#ffd700] text-[#ffd700] hover:text-black rounded-xl border border-[#ffd700]/20 text-xs font-bold flex items-center gap-1.5 transition-colors self-end sm:self-start flex-shrink-0"><Pencil size={14} /><span>Edit</span></Link>

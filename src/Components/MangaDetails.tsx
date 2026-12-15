@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { getMangaDetailsCombined, getMediaGuidePage } from "../services/anilist";
+import {
+  getMangaDetailsCombined,
+  getMediaGuidePage,
+} from "../services/anilist";
 import SEO from "./SEO";
 import Footer from "./Footer";
 import Skeleton from "react-loading-skeleton";
@@ -38,6 +41,7 @@ import MediaEntryDialog from "./MediaEntryDialog";
 import ProgressRoadmapDialog from "./ProgressRoadmapDialog";
 import MangaCommunity from "./MangaCommunity";
 import { statusAtKnownTotal } from "../utils/trackingStatus";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 export const MangaDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -48,17 +52,28 @@ export const MangaDetails: React.FC = () => {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [trackerBusy, setTrackerBusy] = useState(false);
   const [chapterPage, setChapterPage] = useState(1);
-  const [chaptersExpanded, setChaptersExpanded] = useState(false);
   const [chapterGuideItems, setChapterGuideItems] = useState<any[]>([]);
   const [chapterTotal, setChapterTotal] = useState(0);
   const [chapterGuideLoading, setChapterGuideLoading] = useState(false);
-  const [selectedChapterNumber, setSelectedChapterNumber] = useState<number | null>(null);
+  const [mangaEnriching, setMangaEnriching] = useState(false);
+  const [selectedChapterNumber, setSelectedChapterNumber] = useState<
+    number | null
+  >(null);
   const [chapterProgress, setChapterProgress] = useState(0);
   const [progressSaving, setProgressSaving] = useState(false);
   const [roadmapOpen, setRoadmapOpen] = useState(false);
-  const { mangaWatchlist, addMangaToWatchlist, removeMangaFromWatchlist, updateMangaWatchlistEntry } = useWatchlist();
-  const { addMangaToFavourites, removeMangaFromFavourites, isMangaFavourite } = useFavourites();
-  const trackedMangaEntry = mangaWatchlist.find((item) => item.mal_id === Number(id));
+  const chapterPagesRef = useRef(new Map<number, any[]>());
+  const {
+    mangaWatchlist,
+    addMangaToWatchlist,
+    removeMangaFromWatchlist,
+    updateMangaWatchlistEntry,
+  } = useWatchlist();
+  const { addMangaToFavourites, removeMangaFromFavourites, isMangaFavourite } =
+    useFavourites();
+  const trackedMangaEntry = mangaWatchlist.find(
+    (item) => item.mal_id === Number(id),
+  );
 
   useEffect(() => {
     setChapterProgress(Number(trackedMangaEntry?.progress || 0));
@@ -66,28 +81,39 @@ export const MangaDetails: React.FC = () => {
 
   useEffect(() => {
     setChapterPage(1);
-    setChaptersExpanded(false);
+    setSelectedChapterNumber(null);
+    chapterPagesRef.current.clear();
   }, [id]);
 
   useEffect(() => {
-    setChaptersExpanded(false);
-  }, [chapterPage]);
-
-  useEffect(() => {
-    if (!trackedMangaEntry || !chapterTotal || (Number(trackedMangaEntry.chapters || 0) === chapterTotal && trackedMangaEntry.releaseStatus === (manga?.status || ""))) return;
-    void updateMangaWatchlistEntry(trackedMangaEntry.mal_id, { chapters: chapterTotal, releaseStatus: manga?.status || "" });
-  }, [trackedMangaEntry?.mal_id, trackedMangaEntry?.chapters, trackedMangaEntry?.releaseStatus, chapterTotal, manga?.status]);
+    if (
+      !trackedMangaEntry ||
+      !chapterTotal ||
+      (Number(trackedMangaEntry.chapters || 0) === chapterTotal &&
+        trackedMangaEntry.releaseStatus === (manga?.status || ""))
+    )
+      return;
+    void updateMangaWatchlistEntry(trackedMangaEntry.mal_id, {
+      chapters: chapterTotal,
+      releaseStatus: manga?.status || "",
+    });
+  }, [
+    trackedMangaEntry?.mal_id,
+    trackedMangaEntry?.chapters,
+    trackedMangaEntry?.releaseStatus,
+    chapterTotal,
+    manga?.status,
+  ]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
-    const previousOverflow = document.body.style.overflow;
+    const releaseScrollLock = acquireBodyScrollLock();
     const closeWithEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setLightboxOpen(false);
     };
-    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", closeWithEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       document.removeEventListener("keydown", closeWithEscape);
     };
   }, [lightboxOpen]);
@@ -95,26 +121,50 @@ export const MangaDetails: React.FC = () => {
   useEffect(() => {
     if (!id) return;
     window.scrollTo({ top: 0, behavior: "smooth" });
+    let cancelled = false;
 
     const fetchManga = async () => {
       setLoading(true);
+      setMangaEnriching(true);
       try {
-        const data = await getMangaDetailsCombined(id);
+        const data = await getMangaDetailsCombined(id, {
+          onPrimary: (primary: any) => {
+            if (cancelled) return;
+            setManga(primary);
+            setChapterTotal(Number(primary?.chapters || 0));
+            setLoading(false);
+          },
+        });
+        if (cancelled) return;
         setManga(data);
         setChapterPage(1);
         setChapterGuideItems(data?.chapterGuide || []);
+        chapterPagesRef.current.set(1, data?.chapterGuide || []);
         setChapterTotal(Number(data?.chapters || 0));
       } catch {
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setMangaEnriching(false);
+        }
       }
     };
 
-    fetchManga();
+    void fetchManga();
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   useEffect(() => {
     if (!manga) return;
+    if (chapterPage === 1 && mangaEnriching) return;
+    const cachedItems = chapterPagesRef.current.get(chapterPage);
+    if (cachedItems) {
+      setChapterGuideItems(cachedItems);
+      setChapterGuideLoading(false);
+      return;
+    }
     let cancelled = false;
     const loadChapterPage = async () => {
       setChapterGuideLoading(true);
@@ -124,18 +174,29 @@ export const MangaDetails: React.FC = () => {
         kitsuId: manga.kitsuId,
         title: manga.title,
         page: chapterPage,
-        perPage: 50,
+        perPage: 10,
         fallbackCount: manga.chapters,
       });
       if (!cancelled) {
+        chapterPagesRef.current.set(chapterPage, result.items || []);
         setChapterGuideItems(result.items || []);
-        setChapterTotal(Math.max(Number(manga.chapters || 0), Number(result.totalCount || 0)));
+        setChapterTotal(
+          Math.max(Number(manga.chapters || 0), Number(result.totalCount || 0)),
+        );
         setChapterGuideLoading(false);
       }
     };
     void loadChapterPage();
-    return () => { cancelled = true; };
-  }, [chapterPage, manga?.mal_id, manga?.malId, manga?.kitsuId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    chapterPage,
+    manga?.mal_id,
+    manga?.malId,
+    manga?.kitsuId,
+    mangaEnriching,
+  ]);
 
   const handleBack = () => {
     if (window.history.length > 2) {
@@ -147,7 +208,9 @@ export const MangaDetails: React.FC = () => {
 
   const handleShare = async () => {
     if (!manga) return;
-    const summary = (manga.synopsis || "").replace(/<[^>]+>/g, "").slice(0, 180);
+    const summary = (manga.synopsis || "")
+      .replace(/<[^>]+>/g, "")
+      .slice(0, 180);
     const shareData = {
       title: `${manga.title} | Anime Helix`,
       text: `${manga.title}${manga.score ? ` • ${manga.score}/10` : ""}${manga.format ? ` • ${manga.format}` : ""}\n${summary}${summary ? "…" : ""}`,
@@ -156,23 +219,46 @@ export const MangaDetails: React.FC = () => {
     try {
       if (navigator.share) await navigator.share(shareData);
       else {
-        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n${shareData.url}`,
+        );
         toast.success("Manga link copied");
       }
     } catch (error: any) {
-      if (error?.name !== "AbortError") toast.error("Could not share this manga");
+      if (error?.name !== "AbortError")
+        toast.error("Could not share this manga");
     }
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0a0a0e] text-white font-inter px-4 sm:px-8 py-24 max-w-7xl mx-auto space-y-8">
-        <Skeleton height={380} baseColor="#14141c" highlightColor="#222230" borderRadius={24} />
+        <Skeleton
+          height={380}
+          baseColor="#14141c"
+          highlightColor="#222230"
+          borderRadius={24}
+        />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <Skeleton height={420} baseColor="#14141c" highlightColor="#222230" borderRadius={20} />
+          <Skeleton
+            height={420}
+            baseColor="#14141c"
+            highlightColor="#222230"
+            borderRadius={20}
+          />
           <div className="md:col-span-2 space-y-4">
-            <Skeleton height={40} width="70%" baseColor="#14141c" highlightColor="#222230" />
-            <Skeleton count={6} height={20} baseColor="#14141c" highlightColor="#222230" />
+            <Skeleton
+              height={40}
+              width="70%"
+              baseColor="#14141c"
+              highlightColor="#222230"
+            />
+            <Skeleton
+              count={6}
+              height={20}
+              baseColor="#14141c"
+              highlightColor="#222230"
+            />
           </div>
         </div>
       </div>
@@ -190,11 +276,28 @@ export const MangaDetails: React.FC = () => {
         />
         <div className="max-w-md mx-auto px-4 py-32 text-center space-y-4 flex-1">
           <BookOpen size={56} className="mx-auto text-neutral-600" />
-          <h2 className="text-2xl font-bold font-montserrat text-white">Manga Details Not Found</h2>
-          <p className="text-sm text-neutral-400">This ID may belong to anime, or the manga catalogue may be temporarily unavailable.</p>
+          <h2 className="text-2xl font-bold font-montserrat text-white">
+            Manga Details Not Found
+          </h2>
+          <p className="text-sm text-neutral-400">
+            This ID may belong to anime, or the manga catalogue may be
+            temporarily unavailable.
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <button onClick={handleBack} className="inline-flex items-center gap-2 bg-[#ffd700] text-black font-bold px-6 py-2.5 rounded-full text-sm font-montserrat shadow-md hover:scale-105 transition-all cursor-pointer"><ArrowLeft size={14} /><span>Go back</span></button>
-            <Link to={`/anime/${id}`} className="inline-flex items-center gap-2 rounded-full border border-[#ffd700]/35 bg-[#ffd700]/10 px-5 py-2.5 text-sm font-bold text-[#ffd700]"><Tv size={15} />Try as anime</Link>
+            <button
+              onClick={handleBack}
+              className="inline-flex items-center gap-2 bg-[#ffd700] text-black font-bold px-6 py-2.5 rounded-full text-sm font-montserrat shadow-md hover:scale-105 transition-all cursor-pointer"
+            >
+              <ArrowLeft size={14} />
+              <span>Go back</span>
+            </button>
+            <Link
+              to={`/anime/${id}`}
+              className="inline-flex items-center gap-2 rounded-full border border-[#ffd700]/35 bg-[#ffd700]/10 px-5 py-2.5 text-sm font-bold text-[#ffd700]"
+            >
+              <Tv size={15} />
+              Try as anime
+            </Link>
           </div>
         </div>
         <Footer />
@@ -202,9 +305,12 @@ export const MangaDetails: React.FC = () => {
     );
   }
 
-  const posterImg = manga.images?.jpg?.large_image_url || manga.images?.jpg?.image_url;
+  const posterImg =
+    manga.images?.jpg?.large_image_url || manga.images?.jpg?.image_url;
   const bannerImg = manga.bannerImage || posterImg;
-  const trackedManga = mangaWatchlist.find((item) => item.mal_id === manga.mal_id);
+  const trackedManga = mangaWatchlist.find(
+    (item) => item.mal_id === manga.mal_id,
+  );
   const isInMangaWatchlist = Boolean(trackedManga);
   const isFavoriteManga = isMangaFavourite(manga.mal_id);
 
@@ -216,10 +322,17 @@ export const MangaDetails: React.FC = () => {
       } else {
         if (!isInMangaWatchlist) await addMangaToWatchlist(manga);
         const total = chapterTotal || Number(manga.chapters || 0);
-        const normalizedStatus = status === "Completed"
-          ? statusAtKnownTotal(manga.status)
-          : status;
-        await updateMangaWatchlistEntry(manga.mal_id, { status: normalizedStatus, releaseStatus: manga.status || "", ...((normalizedStatus === "Completed" || normalizedStatus === "Caught Up") && total ? { progress: total } : {}) });
+        const normalizedStatus =
+          status === "Completed" ? statusAtKnownTotal(manga.status) : status;
+        await updateMangaWatchlistEntry(manga.mal_id, {
+          status: normalizedStatus,
+          releaseStatus: manga.status || "",
+          ...((normalizedStatus === "Completed" ||
+            normalizedStatus === "Caught Up") &&
+          total
+            ? { progress: total }
+            : {}),
+        });
       }
     } finally {
       setTrackerBusy(false);
@@ -230,15 +343,22 @@ export const MangaDetails: React.FC = () => {
     if (!trackedManga) return;
     const total = chapterTotal || Number(manga.chapters || 0);
     const normalized = Math.max(0, Math.min(total || Infinity, nextProgress));
-    const nextStatus = total && normalized >= total
-      ? statusAtKnownTotal(manga.status)
-      : (trackedManga.status === "Completed" || trackedManga.status === "Caught Up" || (normalized > 0 && trackedManga.status === "Plan to Read"))
-        ? "Reading"
-        : trackedManga.status;
+    const nextStatus =
+      total && normalized >= total
+        ? statusAtKnownTotal(manga.status)
+        : trackedManga.status === "Completed" ||
+            trackedManga.status === "Caught Up" ||
+            (normalized > 0 && trackedManga.status === "Plan to Read")
+          ? "Reading"
+          : trackedManga.status;
     setChapterProgress(normalized);
     setProgressSaving(true);
     try {
-      await updateMangaWatchlistEntry(manga.mal_id, { status: nextStatus, progress: normalized, releaseStatus: manga.status || "" });
+      await updateMangaWatchlistEntry(manga.mal_id, {
+        status: nextStatus,
+        progress: normalized,
+        releaseStatus: manga.status || "",
+      });
     } finally {
       setProgressSaving(false);
     }
@@ -246,7 +366,15 @@ export const MangaDetails: React.FC = () => {
 
   const formatMediaDate = (date: any) => {
     if (!date?.year) return "Not announced";
-    return new Date(date.year, Math.max(0, (date.month || 1) - 1), date.day || 1).toLocaleDateString("en-US", { year: "numeric", month: "short", day: date.day ? "numeric" : undefined });
+    return new Date(
+      date.year,
+      Math.max(0, (date.month || 1) - 1),
+      date.day || 1,
+    ).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: date.day ? "numeric" : undefined,
+    });
   };
 
   // Compile artwork for lightbox
@@ -260,21 +388,73 @@ export const MangaDetails: React.FC = () => {
   ].filter((s) => s.src);
 
   const animeAdaptations = (manga.relations || []).filter(
-    (r: any) => r.node?.type === "ANIME"
+    (r: any) => r.node?.type === "ANIME",
   );
-  const knownChapterCount = Math.max(chapterTotal, typeof manga.chapters === "number" ? manga.chapters : 0);
-  const chapterPageSize = 50;
-  const chapterPageCount = Math.max(1, Math.ceil(knownChapterCount / chapterPageSize));
+  const knownChapterCount = Math.max(
+    chapterTotal,
+    typeof manga.chapters === "number" ? manga.chapters : 0,
+  );
+  const chapterPageSize = 10;
+  const chapterPageCount = Math.max(
+    1,
+    Math.ceil(knownChapterCount / chapterPageSize),
+  );
   const chapterStart = (chapterPage - 1) * chapterPageSize + 1;
-  const guideByNumber = new Map(chapterGuideItems.map((chapter) => [Number(chapter.number), chapter]));
+  const guideByNumber = new Map(
+    chapterGuideItems.map((chapter) => [Number(chapter.number), chapter]),
+  );
   const visibleChapters = knownChapterCount
-    ? Array.from({ length: Math.min(chapterPageSize, knownChapterCount - chapterStart + 1) }, (_, index) => {
-        const number = chapterStart + index;
-        return guideByNumber.get(number) || { number, title: `Chapter ${number}`, summary: "", aired: null, metadataAvailable: false };
-      })
+    ? Array.from(
+        {
+          length: Math.min(
+            chapterPageSize,
+            knownChapterCount - chapterStart + 1,
+          ),
+        },
+        (_, index) => {
+          const number = chapterStart + index;
+          return (
+            guideByNumber.get(number) || {
+              number,
+              title: `Chapter ${number}`,
+              summary: "",
+              aired: null,
+              metadataAvailable: false,
+            }
+          );
+        },
+      )
     : chapterGuideItems;
-  const selectedChapterIndex = visibleChapters.findIndex((chapter: any) => Number(chapter.number) === selectedChapterNumber);
-  const selectedChapter = selectedChapterIndex >= 0 ? visibleChapters[selectedChapterIndex] : null;
+  const chapterListLoading = mangaEnriching || chapterGuideLoading;
+  const chapterWindowItems =
+    visibleChapters.length > 0
+      ? visibleChapters
+      : chapterListLoading
+        ? Array.from({ length: chapterPageSize }, (_, index) => ({
+            number: chapterStart + index,
+            title: `Chapter ${chapterStart + index}`,
+            summary: "",
+            aired: null,
+            metadataAvailable: false,
+          }))
+        : [];
+  const selectedChapter =
+    selectedChapterNumber === null
+      ? null
+      : guideByNumber.get(selectedChapterNumber) || {
+          number: selectedChapterNumber,
+          title: `Chapter ${selectedChapterNumber}`,
+          summary: "Chapter catalogue details are loading.",
+          aired: null,
+          metadataAvailable: false,
+        };
+  const moveSelectedChapter = (direction: -1 | 1) => {
+    if (selectedChapterNumber === null) return;
+    const next = selectedChapterNumber + direction;
+    if (next < 1 || (knownChapterCount > 0 && next > knownChapterCount)) return;
+    setSelectedChapterNumber(next);
+    setChapterPage(Math.max(1, Math.ceil(next / chapterPageSize)));
+  };
   const mangaSynopsis = String(manga.synopsis || "")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
@@ -364,9 +544,17 @@ export const MangaDetails: React.FC = () => {
               </p>
             )}
             <div className="manga-detail-hero-meta flex flex-wrap gap-2 pt-1 text-[10px] font-bold">
-              <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-emerald-300">{manga.status}</span>
-              <span className="rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-neutral-200">Started {formatMediaDate(manga.startDate)}</span>
-              <span className="rounded-full border border-[#ffd700]/30 bg-[#ffd700]/10 px-2.5 py-1 text-[#ffd700]">{knownChapterCount ? `${knownChapterCount} chapters` : "Chapter count pending"}</span>
+              <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-emerald-300">
+                {manga.status}
+              </span>
+              <span className="rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-neutral-200">
+                Started {formatMediaDate(manga.startDate)}
+              </span>
+              <span className="rounded-full border border-[#ffd700]/30 bg-[#ffd700]/10 px-2.5 py-1 text-[#ffd700]">
+                {knownChapterCount
+                  ? `${knownChapterCount} chapters`
+                  : "Chapter count pending"}
+              </span>
             </div>
           </div>
         </div>
@@ -375,7 +563,10 @@ export const MangaDetails: React.FC = () => {
       {/* Main Details Grid */}
       <div className="manga-detail-layout max-w-7xl mx-auto px-3 sm:px-8 pb-16 w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10">
         {/* Left Column: Poster & Quick Meta */}
-        <aside className="manga-detail-sidebar lg:col-span-4 space-y-6" aria-label="Manga cover, controls and facts">
+        <aside
+          className="manga-detail-sidebar lg:col-span-4 space-y-6"
+          aria-label="Manga cover, controls and facts"
+        >
           <div className="manga-detail-poster relative mx-auto w-full max-w-[250px] lg:max-w-none rounded-2xl overflow-hidden border-2 border-[#ffd700]/50 shadow-[0_20px_50px_rgba(0,0,0,0.9)] bg-neutral-900 group">
             {posterImg && (
               <ProgressiveImage
@@ -403,23 +594,136 @@ export const MangaDetails: React.FC = () => {
           </div>
 
           <div className="manga-detail-actions grid grid-cols-2 gap-2">
-            <AppDropdown disabled={trackerBusy} ariaLabel="Set manga reading status" className="col-span-2 w-full" value={trackedManga?.status || ""} placeholder={trackerBusy ? "Saving..." : "Add to list"} onChange={handleTrackerStatus} options={[{ value: "Plan to Read", label: "Plan to Read" }, { value: "Reading", label: "Reading" }, { value: "Caught Up", label: "Caught Up" }, { value: "Completed", label: "Completed" }, { value: "On-Hold", label: "On Hold" }, { value: "Dropped", label: "Dropped" }, ...(isInMangaWatchlist ? [{ value: "remove", label: "Remove from list", tone: "danger" as const }] : [])]} />
-            <button onClick={handleShare} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[11px] font-bold text-white transition-colors hover:border-[#ffd700]/60 hover:text-[#ffd700]"><Share2 size={14} /><span>Share</span></button>
-            <button type="button" aria-pressed={isFavoriteManga} onClick={() => isFavoriteManga ? removeMangaFromFavourites(manga.mal_id) : addMangaToFavourites(manga)} className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-bold ${isFavoriteManga ? "border-rose-400/60 bg-rose-400/15 text-rose-300" : "border-white/15 bg-white/5 text-white hover:border-rose-400/50 hover:text-rose-300"}`}><Heart size={14} fill={isFavoriteManga ? "currentColor" : "none"} /><span>Favorite</span></button>
-            <Link to={`/franchise/${manga.mal_id}`} className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[11px] font-bold text-white hover:border-[#ffd700]/60 hover:text-[#ffd700]"><GitBranch size={14} /><span>Franchise guide</span></Link>
+            <AppDropdown
+              disabled={trackerBusy}
+              ariaLabel="Set manga reading status"
+              className="col-span-2 w-full"
+              value={trackedManga?.status || ""}
+              placeholder={trackerBusy ? "Saving..." : "Add to list"}
+              onChange={handleTrackerStatus}
+              options={[
+                { value: "Plan to Read", label: "Plan to Read" },
+                { value: "Reading", label: "Reading" },
+                { value: "Caught Up", label: "Caught Up" },
+                { value: "Completed", label: "Completed" },
+                { value: "On-Hold", label: "On Hold" },
+                { value: "Dropped", label: "Dropped" },
+                ...(isInMangaWatchlist
+                  ? [
+                      {
+                        value: "remove",
+                        label: "Remove from list",
+                        tone: "danger" as const,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[11px] font-bold text-white transition-colors hover:border-[#ffd700]/60 hover:text-[#ffd700]"
+            >
+              <Share2 size={14} />
+              <span>Share</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={isFavoriteManga}
+              onClick={() =>
+                isFavoriteManga
+                  ? removeMangaFromFavourites(manga.mal_id)
+                  : addMangaToFavourites(manga)
+              }
+              className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-bold ${isFavoriteManga ? "border-rose-400/60 bg-rose-400/15 text-rose-300" : "border-white/15 bg-white/5 text-white hover:border-rose-400/50 hover:text-rose-300"}`}
+            >
+              <Heart
+                size={14}
+                fill={isFavoriteManga ? "currentColor" : "none"}
+              />
+              <span>Favorite</span>
+            </button>
+            <Link
+              to={`/franchise/${manga.mal_id}`}
+              className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[11px] font-bold text-white hover:border-[#ffd700]/60 hover:text-[#ffd700]"
+            >
+              <GitBranch size={14} />
+              <span>Franchise guide</span>
+            </Link>
           </div>
 
           {trackedManga && (
             <div className="media-progress" aria-label="Your chapter progress">
-              <div className="media-progress__heading"><span>Your reading progress</span><strong>{chapterProgress} / {knownChapterCount || "?"} chapters</strong></div>
+              <div className="media-progress__heading">
+                <span>Your reading progress</span>
+                <strong>
+                  {chapterProgress} / {knownChapterCount || "?"} chapters
+                </strong>
+              </div>
               {knownChapterCount ? (
-                <input className="media-progress__slider" aria-label={`Chapter progress: ${chapterProgress} of ${knownChapterCount}`} type="range" min={0} max={knownChapterCount} step={1} value={Math.min(chapterProgress, knownChapterCount)} style={{ "--progress": `${Math.min(100, (chapterProgress / knownChapterCount) * 100)}%` } as React.CSSProperties} onChange={(event) => setChapterProgress(Number(event.target.value))} onPointerUp={() => void saveChapterProgress(chapterProgress)} onKeyUp={() => void saveChapterProgress(chapterProgress)} onBlur={() => void saveChapterProgress(chapterProgress)} />
-              ) : <div className="media-progress__bar is-unknown" aria-label="Chapter total is not available" />}
+                <input
+                  className="media-progress__slider"
+                  aria-label={`Chapter progress: ${chapterProgress} of ${knownChapterCount}`}
+                  type="range"
+                  min={0}
+                  max={knownChapterCount}
+                  step={1}
+                  value={Math.min(chapterProgress, knownChapterCount)}
+                  style={
+                    {
+                      "--progress": `${Math.min(100, (chapterProgress / knownChapterCount) * 100)}%`,
+                    } as React.CSSProperties
+                  }
+                  onChange={(event) =>
+                    setChapterProgress(Number(event.target.value))
+                  }
+                  onPointerUp={() => void saveChapterProgress(chapterProgress)}
+                  onKeyUp={() => void saveChapterProgress(chapterProgress)}
+                  onBlur={() => void saveChapterProgress(chapterProgress)}
+                />
+              ) : (
+                <div
+                  className="media-progress__bar is-unknown"
+                  aria-label="Chapter total is not available"
+                />
+              )}
               <div className="media-progress__controls">
-                <button type="button" disabled={progressSaving || chapterProgress <= 0} onClick={() => void saveChapterProgress(chapterProgress - 1)}>−</button>
-                <input aria-label="Chapter progress" type="number" min={0} max={knownChapterCount || undefined} value={chapterProgress} onChange={(event) => setChapterProgress(Math.max(0, Number(event.target.value) || 0))} onBlur={() => void saveChapterProgress(chapterProgress)} />
-                <button type="button" disabled={progressSaving || Boolean(knownChapterCount && chapterProgress >= knownChapterCount)} onClick={() => void saveChapterProgress(chapterProgress + 1)}>+</button>
-                <span>{progressSaving ? "Saving…" : trackedManga.status || "Reading"}</span>
+                <button
+                  type="button"
+                  disabled={progressSaving || chapterProgress <= 0}
+                  onClick={() => void saveChapterProgress(chapterProgress - 1)}
+                >
+                  −
+                </button>
+                <input
+                  aria-label="Chapter progress"
+                  type="number"
+                  min={0}
+                  max={knownChapterCount || undefined}
+                  value={chapterProgress}
+                  onChange={(event) =>
+                    setChapterProgress(
+                      Math.max(0, Number(event.target.value) || 0),
+                    )
+                  }
+                  onBlur={() => void saveChapterProgress(chapterProgress)}
+                />
+                <button
+                  type="button"
+                  disabled={
+                    progressSaving ||
+                    Boolean(
+                      knownChapterCount && chapterProgress >= knownChapterCount,
+                    )
+                  }
+                  onClick={() => void saveChapterProgress(chapterProgress + 1)}
+                >
+                  +
+                </button>
+                <span>
+                  {progressSaving
+                    ? "Saving…"
+                    : trackedManga.status || "Reading"}
+                </span>
               </div>
               <button
                 type="button"
@@ -440,61 +744,120 @@ export const MangaDetails: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-neutral-400 block text-[11px]">Score</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Score
+                </span>
                 <span className="font-bold text-[#ffd700] flex items-center gap-1 text-sm pt-0.5">
                   <Star size={13} fill="#ffd700" />
                   <span>{manga.score} / 10</span>
                 </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Status</span>
-                <span className="font-semibold text-white pt-0.5 block">{manga.status}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Status
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {manga.status}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Total Chapters</span>
-                <span className="font-semibold text-white pt-0.5 block">{knownChapterCount || "Not reported"}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Total Chapters
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {knownChapterCount || "Not reported"}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Total Volumes</span>
-                <span className="font-semibold text-white pt-0.5 block">{manga.volumes}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Total Volumes
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {manga.volumes}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Format</span>
-                <span className="font-semibold text-white pt-0.5 block">{manga.format}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Format
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {manga.format}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Origin</span>
-                <span className="font-semibold text-white pt-0.5 block">{manga.countryOfOrigin}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Origin
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {manga.countryOfOrigin}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Started</span>
-                <span className="font-semibold text-white pt-0.5 block">{formatMediaDate(manga.startDate)}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Started
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {formatMediaDate(manga.startDate)}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Ended</span>
-                <span className="font-semibold text-white pt-0.5 block">{manga.endDate?.year ? formatMediaDate(manga.endDate) : manga.status === "Currently Publishing" ? "Still publishing" : "Not announced"}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Ended
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {manga.endDate?.year
+                    ? formatMediaDate(manga.endDate)
+                    : manga.status === "Currently Publishing"
+                      ? "Still publishing"
+                      : "Not announced"}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Latest listed chapter</span>
-                <span className="font-semibold text-white pt-0.5 block">{knownChapterCount ? `Chapter ${knownChapterCount}` : "Not reported"}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Latest listed chapter
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {knownChapterCount
+                    ? `Chapter ${knownChapterCount}`
+                    : "Not reported"}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Based on</span>
-                <span className="font-semibold text-white pt-0.5 block">{String(manga.source || "Original").replace(/_/g, " ")}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Based on
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {String(manga.source || "Original").replace(/_/g, " ")}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Readers</span>
-                <span className="font-semibold text-white pt-0.5 block">{Number(manga.popularity || 0).toLocaleString()}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Readers
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {Number(manga.popularity || 0).toLocaleString()}
+                </span>
               </div>
               <div>
-                <span className="text-neutral-400 block text-[11px]">Record updated</span>
-                <span className="font-semibold text-white pt-0.5 block">{manga.updatedAt ? new Date(manga.updatedAt * 1000).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "Not available"}</span>
+                <span className="text-neutral-400 block text-[11px]">
+                  Record updated
+                </span>
+                <span className="font-semibold text-white pt-0.5 block">
+                  {manga.updatedAt
+                    ? new Date(manga.updatedAt * 1000).toLocaleDateString(
+                        "en-US",
+                        { year: "numeric", month: "short", day: "numeric" },
+                      )
+                    : "Not available"}
+                </span>
               </div>
             </div>
 
             {/* Genres Tag Cloud */}
             <div className="pt-2">
-              <span className="text-neutral-400 block text-[11px] mb-2">Genres</span>
+              <span className="text-neutral-400 block text-[11px] mb-2">
+                Genres
+              </span>
               <div className="flex flex-wrap gap-1.5">
                 {(manga.genres || []).map((genre: string) => (
                   <Link
@@ -545,8 +908,12 @@ export const MangaDetails: React.FC = () => {
                       className="bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl text-xs flex items-center gap-2"
                     >
                       <User size={13} className="text-[#ffd700]" />
-                      <span className="font-bold text-white">{s.node?.name?.full}</span>
-                      <span className="text-neutral-400 text-[11px]">({s.role})</span>
+                      <span className="font-bold text-white">
+                        {s.node?.name?.full}
+                      </span>
+                      <span className="text-neutral-400 text-[11px]">
+                        ({s.role})
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -561,35 +928,159 @@ export const MangaDetails: React.FC = () => {
               <span>Story</span>
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              {manga.synopsis || "No detailed synopsis available for this manga entry."}
+              {manga.synopsis ||
+                "No detailed synopsis available for this manga entry."}
             </p>
           </div>
 
-          <section className="manga-chapter-guide" aria-labelledby="manga-chapters-title">
+          <section
+            className="manga-chapter-guide"
+            aria-labelledby="manga-chapters-title"
+          >
             <div className="manga-chapter-guide__header">
-              <div><span><ListOrdered size={13} /> Chapter guide</span><h2 id="manga-chapters-title">Published chapters</h2><p>Confirmed chapter totals stay synced with your reading progress. Published names, dates and summaries appear when the catalogue provides them.</p></div>
+              <div>
+                <span>
+                  <ListOrdered size={13} /> Chapter guide
+                </span>
+                <h2 id="manga-chapters-title">Published chapters</h2>
+                <p>
+                  Confirmed chapter totals stay synced with your reading
+                  progress. Published names, dates and summaries appear when the
+                  catalogue provides them.
+                </p>
+              </div>
               {knownChapterCount > 0 && <strong>{knownChapterCount}</strong>}
             </div>
-            {chapterGuideLoading ? <div className="manga-chapter-guide__empty">Loading chapter details...</div> : visibleChapters.length > 0 ? <>
-              {chapterPageCount > 1 && <div className="manga-chapter-guide__ranges" aria-label="Chapter ranges">
-                {Array.from({ length: chapterPageCount }, (_, pageIndex) => {
-                  const rangeStart = pageIndex * chapterPageSize + 1;
-                  const rangeEnd = Math.min(knownChapterCount, rangeStart + chapterPageSize - 1);
-                  const pageNumber = pageIndex + 1;
-                  return <button key={pageNumber} type="button" className={chapterPage === pageNumber ? "is-active" : ""} aria-pressed={chapterPage === pageNumber} onClick={() => { setChaptersExpanded(false); setChapterPage(pageNumber); }}>{rangeStart} - {rangeEnd}</button>;
-                })}
-              </div>}
-              <div className="manga-chapter-guide__grid">
-                {(chaptersExpanded ? visibleChapters : visibleChapters.slice(0, 4)).map((chapter: any) => <button type="button" key={chapter.number} className={chapter.number === knownChapterCount ? "is-latest" : ""} onClick={() => setSelectedChapterNumber(Number(chapter.number))} aria-label={`Open details for chapter ${chapter.number}`}>
-                  <span><Hash size={12} />{chapter.number}</span><div><h3>{chapter.title || `Chapter ${chapter.number}`}</h3><p>{chapter.summary || (chapter.metadataAvailable ? "No synopsis was published for this chapter." : "Chapter details are not published in the connected catalogues.")}</p>{chapter.aired && <time dateTime={chapter.aired}>{new Date(chapter.aired).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time>}</div>
-                </button>)}
-              </div>
-              {visibleChapters.length > 4 && <button type="button" className="manga-chapter-guide__toggle" aria-expanded={chaptersExpanded} onClick={() => setChaptersExpanded((expanded) => !expanded)}>{chaptersExpanded ? "Show only the first 4 chapters" : `See ${visibleChapters.length - 4} more chapters`} <ChevronRight size={15} /></button>}
-              {chapterPageCount > 1 && <div className="manga-chapter-guide__pager"><button disabled={chapterPage === 1} onClick={() => { setChaptersExpanded(false); setChapterPage((page) => Math.max(1, page - 1)); }}><ChevronLeft size={14} /> Previous</button><span>Page {chapterPage} of {chapterPageCount}</span><button disabled={chapterPage === chapterPageCount} onClick={() => { setChaptersExpanded(false); setChapterPage((page) => Math.min(chapterPageCount, page + 1)); }}>Next <ChevronRight size={14} /></button></div>}
-            </> : <div className="manga-chapter-guide__empty">This publishing entry does not have a confirmed chapter total yet.</div>}
+            <div
+              className="manga-chapter-guide__body"
+              aria-busy={chapterListLoading}
+            >
+              {chapterListLoading && (
+                <div className="manga-chapter-guide__loading" role="status">
+                  <span className="ios-spinner" aria-hidden="true" />
+                </div>
+              )}
+              {chapterWindowItems.length > 0 ? (
+                <>
+                  {chapterPageCount > 1 && (
+                    <div
+                      className="manga-chapter-guide__ranges"
+                      aria-label="Chapter ranges"
+                    >
+                      {Array.from(
+                        { length: chapterPageCount },
+                        (_, pageIndex) => {
+                          const rangeStart = pageIndex * chapterPageSize + 1;
+                          const rangeEnd = Math.min(
+                            knownChapterCount,
+                            rangeStart + chapterPageSize - 1,
+                          );
+                          const pageNumber = pageIndex + 1;
+                          return (
+                            <button
+                              key={pageNumber}
+                              type="button"
+                              className={
+                                chapterPage === pageNumber ? "is-active" : ""
+                              }
+                              aria-pressed={chapterPage === pageNumber}
+                              onClick={() => setChapterPage(pageNumber)}
+                            >
+                              {rangeStart} - {rangeEnd}
+                            </button>
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
+                  <div className="manga-chapter-guide__grid">
+                    {chapterWindowItems.map((chapter: any) => (
+                      <button
+                        type="button"
+                        key={chapter.number}
+                        className={`${chapter.number === knownChapterCount ? "is-latest" : ""} ${chapterListLoading && !chapter.metadataAvailable ? "is-loading" : ""}`}
+                        onClick={() =>
+                          setSelectedChapterNumber(Number(chapter.number))
+                        }
+                        aria-label={`Open details for chapter ${chapter.number}`}
+                      >
+                        <span>
+                          <Hash size={12} />
+                          {chapter.number}
+                        </span>
+                        <div>
+                          <h3>
+                            {chapter.title || `Chapter ${chapter.number}`}
+                          </h3>
+                          <p>
+                            {chapter.summary ||
+                              (chapterListLoading
+                                ? "Looking up published title and synopsis..."
+                                : chapter.metadataAvailable
+                                  ? "No synopsis was published for this chapter."
+                                  : "Chapter details are not published in the connected catalogues.")}
+                          </p>
+                          {chapter.aired && (
+                            <time dateTime={chapter.aired}>
+                              {new Date(chapter.aired).toLocaleDateString(
+                                undefined,
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )}
+                            </time>
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  {chapterPageCount > 1 && (
+                    <div className="manga-chapter-guide__pager">
+                      <button
+                        disabled={chapterPage === 1}
+                        onClick={() =>
+                          setChapterPage((page) => Math.max(1, page - 1))
+                        }
+                      >
+                        <ChevronLeft size={14} /> Previous 10
+                      </button>
+                      <span>
+                        Chapters {chapterStart}–
+                        {Math.min(
+                          chapterStart + chapterPageSize - 1,
+                          knownChapterCount,
+                        )}{" "}
+                        · {chapterPage} of {chapterPageCount}
+                      </span>
+                      <button
+                        disabled={chapterPage === chapterPageCount}
+                        onClick={() =>
+                          setChapterPage((page) =>
+                            Math.min(chapterPageCount, page + 1),
+                          )
+                        }
+                      >
+                        Next 10 <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="manga-chapter-guide__empty">
+                  This publishing entry does not have a confirmed chapter total
+                  yet.
+                </div>
+              )}
+            </div>
           </section>
 
-          <MangaCommunity mangaId={id || String(manga.mal_id)} title={manga.title} image={posterImg || ""} />
+          <MangaCommunity
+            mangaId={id || String(manga.mal_id)}
+            title={manga.title}
+            image={posterImg || ""}
+          />
 
           {/* Related Anime Adaptations (Clickable Link Back to AnimeItem) */}
           {animeAdaptations.length > 0 && (
@@ -601,7 +1092,8 @@ export const MangaDetails: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {animeAdaptations.map((rel: any, idx: number) => {
                   const animeId = rel.node?.id;
-                  const animeTitle = rel.node?.title?.english || rel.node?.title?.romaji;
+                  const animeTitle =
+                    rel.node?.title?.english || rel.node?.title?.romaji;
                   const animeCover = rel.node?.coverImage?.large;
 
                   return (
@@ -672,74 +1164,81 @@ export const MangaDetails: React.FC = () => {
       </div>
 
       {/* Custom Artwork Lightbox Modal */}
-      {lightboxOpen && gallerySlides.length > 0 && createPortal(
-        <div className="fixed inset-0 z-[4000] bg-black/95 flex items-center justify-center px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))]" role="dialog" aria-modal="true" aria-label="Manga artwork gallery">
-          <button
-            onClick={() => setLightboxOpen(false)}
-            className="fixed top-[max(1rem,env(safe-area-inset-top))] right-4 sm:right-6 grid h-11 w-11 place-items-center text-white hover:text-black rounded-full bg-[#202026] hover:bg-[#ffd700] border border-white/20 transition-colors z-[4010] cursor-pointer shadow-xl"
-            aria-label="Close artwork gallery"
+      {lightboxOpen &&
+        gallerySlides.length > 0 &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[4000] bg-black/95 flex items-center justify-center px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Manga artwork gallery"
           >
-            <X size={22} />
-          </button>
-
-          {gallerySlides.length > 1 && (
             <button
-              onClick={() =>
-                setLightboxIndex((prev) =>
-                  prev === 0 ? gallerySlides.length - 1 : prev - 1
-                )
-              }
-              className="fixed left-3 sm:left-6 text-white hover:text-black p-2 sm:p-3 rounded-full bg-[#202026] hover:bg-[#ffd700] border border-white/15 transition-colors z-[4005] cursor-pointer"
-              aria-label="Previous artwork"
+              onClick={() => setLightboxOpen(false)}
+              className="fixed top-[max(1rem,env(safe-area-inset-top))] right-4 sm:right-6 grid h-11 w-11 place-items-center text-white hover:text-black rounded-full bg-[#202026] hover:bg-[#ffd700] border border-white/20 transition-colors z-[4010] cursor-pointer shadow-xl"
+              aria-label="Close artwork gallery"
             >
-              <ChevronLeft size={32} />
+              <X size={22} />
             </button>
-          )}
 
-          <div className="w-full max-w-5xl h-full max-h-[calc(100dvh-2rem)] flex flex-col items-center justify-center pt-12 pb-3">
-            <img
-              src={gallerySlides[lightboxIndex]?.src}
-              alt="Manga Artwork Gallery"
-              className="max-w-full max-h-[calc(100dvh-7rem)] object-contain rounded-xl border border-white/20 shadow-2xl"
-            />
-            <p className="text-xs text-neutral-400 mt-3 font-mono">
-              Artwork {lightboxIndex + 1} of {gallerySlides.length}
-            </p>
-          </div>
+            {gallerySlides.length > 1 && (
+              <button
+                onClick={() =>
+                  setLightboxIndex((prev) =>
+                    prev === 0 ? gallerySlides.length - 1 : prev - 1,
+                  )
+                }
+                className="fixed left-3 sm:left-6 text-white hover:text-black p-2 sm:p-3 rounded-full bg-[#202026] hover:bg-[#ffd700] border border-white/15 transition-colors z-[4005] cursor-pointer"
+                aria-label="Previous artwork"
+              >
+                <ChevronLeft size={32} />
+              </button>
+            )}
 
-          {gallerySlides.length > 1 && (
-            <button
-              onClick={() =>
-                setLightboxIndex((prev) =>
-                  prev === gallerySlides.length - 1 ? 0 : prev + 1
-                )
-              }
-              className="fixed right-3 sm:right-6 text-white hover:text-black p-2 sm:p-3 rounded-full bg-[#202026] hover:bg-[#ffd700] border border-white/15 transition-colors z-[4005] cursor-pointer"
-              aria-label="Next artwork"
-            >
-              <ChevronRight size={32} />
-            </button>
-          )}
-        </div>,
-        document.body
-      )}
+            <div className="w-full max-w-5xl h-full max-h-[calc(100dvh-2rem)] flex flex-col items-center justify-center pt-12 pb-3">
+              <img
+                src={gallerySlides[lightboxIndex]?.src}
+                alt="Manga Artwork Gallery"
+                className="max-w-full max-h-[calc(100dvh-7rem)] object-contain rounded-xl border border-white/20 shadow-2xl"
+              />
+              <p className="text-xs text-neutral-400 mt-3 font-mono">
+                Artwork {lightboxIndex + 1} of {gallerySlides.length}
+              </p>
+            </div>
+
+            {gallerySlides.length > 1 && (
+              <button
+                onClick={() =>
+                  setLightboxIndex((prev) =>
+                    prev === gallerySlides.length - 1 ? 0 : prev + 1,
+                  )
+                }
+                className="fixed right-3 sm:right-6 text-white hover:text-black p-2 sm:p-3 rounded-full bg-[#202026] hover:bg-[#ffd700] border border-white/15 transition-colors z-[4005] cursor-pointer"
+                aria-label="Next artwork"
+              >
+                <ChevronRight size={32} />
+              </button>
+            )}
+          </div>,
+          document.body,
+        )}
 
       <MediaEntryDialog
         entry={selectedChapter}
         kind="chapter"
         seriesTitle={manga.title || "Chapter guide"}
         fallbackImage={bannerImg || posterImg}
+        loading={chapterGuideLoading && !selectedChapter?.metadataAvailable}
         onClose={() => setSelectedChapterNumber(null)}
-        hasPrevious={selectedChapterIndex > 0}
-        hasNext={selectedChapterIndex >= 0 && selectedChapterIndex < visibleChapters.length - 1}
-        onPrevious={() => {
-          if (selectedChapterIndex > 0) setSelectedChapterNumber(Number(visibleChapters[selectedChapterIndex - 1].number));
-        }}
-        onNext={() => {
-          if (selectedChapterIndex >= 0 && selectedChapterIndex < visibleChapters.length - 1) {
-            setSelectedChapterNumber(Number(visibleChapters[selectedChapterIndex + 1].number));
-          }
-        }}
+        hasPrevious={
+          selectedChapterNumber !== null && selectedChapterNumber > 1
+        }
+        hasNext={
+          selectedChapterNumber !== null &&
+          (knownChapterCount === 0 || selectedChapterNumber < knownChapterCount)
+        }
+        onPrevious={() => moveSelectedChapter(-1)}
+        onNext={() => moveSelectedChapter(1)}
       />
       <ProgressRoadmapDialog
         item={roadmapOpen ? trackedManga : null}

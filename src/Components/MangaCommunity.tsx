@@ -14,6 +14,7 @@ import {
   updateDoc,
   where,
   deleteDoc,
+  limit,
 } from "firebase/firestore";
 import { AlertTriangle, ChevronRight, Eye, EyeOff, Flag, MessageCircle, Reply, Send, Star, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -25,6 +26,8 @@ import AuthModal from "./AuthModal";
 import ScoreSlider from "./ScoreSlider";
 import { resolveCommunityIdentity, usePublicCommunityIdentities } from "../hooks/usePublicCommunityIdentities";
 import { deleteCommunityEntryTree } from "../services/communityModeration";
+import SeriesEngagementBar from "./SeriesEngagementBar";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 interface MangaCommunityProps {
   mangaId: string;
@@ -33,9 +36,9 @@ interface MangaCommunityProps {
 }
 
 const dateLabel = (value: any, edited?: any) => {
-  const stamp = edited?.toDate?.() || value?.toDate?.();
-  if (!stamp) return "Recently";
-  return `${edited ? "Edited " : ""}${stamp.toLocaleDateString()}`;
+  const formatted = formatDateDDMMYYYY(edited || value);
+  if (!formatted) return "Recently";
+  return `${edited ? "Edited " : ""}${formatted}`;
 };
 
 const highlightedCommentText = (value: unknown, names: string[] = []) => {
@@ -82,6 +85,7 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
   const [savingReview, setSavingReview] = React.useState(false);
   const [reviewEditorOpen, setReviewEditorOpen] = React.useState(false);
   const [authOpen, setAuthOpen] = React.useState(false);
+  const [communityScope, setCommunityScope] = React.useState<"all" | "mine">("all");
   const loadedReviewDraft = React.useRef("");
   const publicCommunityIdentities = usePublicCommunityIdentities([...comments, ...reviews]);
   const mentionNames = React.useMemo(
@@ -106,8 +110,8 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
   React.useEffect(() => {
     const numericId = Number(mangaId);
     const ids = Number.isFinite(numericId) ? [mangaId, numericId] : [mangaId];
-    const commentsQuery = query(collection(db, "comments"), where("mangaId", "in", ids));
-    const reviewsQuery = query(collection(db, "reviews"), where("mangaId", "in", ids));
+    const commentsQuery = query(collection(db, "comments"), where("mangaId", "in", ids), limit(120));
+    const reviewsQuery = query(collection(db, "reviews"), where("mangaId", "in", ids), limit(80));
     const order = (snapshot: any) => snapshot.docs
       .map((entry: any) => ({ id: entry.id, ...entry.data() }))
       .sort((a: any, b: any) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
@@ -359,7 +363,19 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
     return <button type="button" className="manga-community__spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: true }))}><p>{highlightedCommentText(comment.text || comment.content, mentionNames)}</p><span><Eye size={17} />Touch to reveal this manga discussion</span></button>;
   };
 
-  const rootComments = comments.filter((comment) => !comment.parentId);
+  const rootComments = comments
+    .filter((comment) => !comment.parentId)
+    .filter((comment) =>
+      communityScope === "mine" && currentUser
+        ? comment.userId === currentUser.uid ||
+          comments.some((r) => r.parentId === comment.id && r.userId === currentUser.uid)
+        : true,
+    );
+  const visibleReviews = reviews.filter((review) =>
+    communityScope === "mine" && currentUser
+      ? review.userId === currentUser.uid
+      : true,
+  );
 
   return (
     <section className="manga-community" aria-labelledby="manga-community-title">
@@ -367,6 +383,15 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
         <div><span><MessageCircle size={14} />Reader community</span><h2 id="manga-community-title">Discussion & reviews</h2><p>Talk about this manga with spoiler controls matched to your reading progress.</p></div>
         <label className="manga-community__latest"><input type="checkbox" checked={readLatest} onChange={(event) => setReadLatest(event.target.checked)} /><i /><span><strong>I read through the latest chapter</strong><small>{readLatest ? "All discussion is shown normally." : "Discussion stays blurred until you touch it."}</small></span></label>
       </header>
+
+      <SeriesEngagementBar
+        comments={comments}
+        reviews={reviews}
+        currentUserId={currentUser?.uid}
+        scope={communityScope}
+        onScopeChange={setCommunityScope}
+        activeSection={activeTab}
+      />
 
       <nav className="manga-community__tabs" aria-label="Manga community sections">
         <button type="button" className={activeTab === "discussion" ? "is-active" : ""} onClick={() => setActiveTab("discussion")}>Discussion <b>{comments.length}</b></button>
@@ -390,7 +415,7 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
         </div>
       </div> : <div className="manga-community__panel">
         {currentUser ? currentReview && !reviewEditorOpen ? <div className="review-edit-window"><div><strong>Your review is published</strong><span>Open the editor when you want to update or remove it.</span></div><button type="button" className="review-edit-action" onClick={() => setReviewEditorOpen(true)}>Edit review</button></div> : <form className="manga-community__review-form" onSubmit={saveReview}><div><span>{currentReview ? "Edit your review" : "Your review"}</span><h3>One review per reader</h3><p>{currentReview ? "Saving updates your existing review. Delete is available only while editing." : "You can return and edit this review later."}</p></div><ScoreSlider id="manga-review-score" label="Manga score" value={reviewScore} onChange={setReviewScore} disabled={savingReview} /><textarea id="manga-review-textarea" value={reviewText} maxLength={3000} onChange={(event) => setReviewText(event.target.value)} placeholder="Write your manga review..." /><div className="review-editor-actions"><button disabled={savingReview || !reviewText.trim()}>{savingReview ? "Saving..." : currentReview ? "Save review" : "Publish review"}</button>{currentReview && <button type="button" className="review-delete-action" onClick={() => void deleteReview(currentReview.id)}><Trash2 size={13} />Delete review</button>}{currentReview && <button type="button" className="review-cancel-action" onClick={() => setReviewEditorOpen(false)}>Cancel</button>}</div></form> : <button type="button" className="manga-community__signin" onClick={() => setAuthOpen(true)}>Sign in to review this manga</button>}
-        <div className="manga-community__reviews">{loadingReviews ? <p className="manga-community__empty">Loading reviews...</p> : reviews.length ? reviews.map((review) => { const visibleReview = displayEntry(review); return <article id={`review-${review.id}`} key={review.id}><ProfileAvatar entry={visibleReview} /><div><header><div><Link to={`/user/${encodeURIComponent(visibleReview.profileHandle || visibleReview.userId)}`}>{visibleReview.userName}</Link><time>{dateLabel(review.createdAt, review.updatedAt)}</time></div><b><Star size={13} fill="currentColor" />{Number(review.rating || 0).toFixed(2).replace(/\.00$/, ".0")}</b></header><p>{review.text || review.content}</p>{currentUser?.uid === review.userId && <button type="button" className="review-edit-action" onClick={() => { setReviewEditorOpen(true); window.setTimeout(() => document.getElementById("manga-review-textarea")?.scrollIntoView({ behavior: "smooth", block: "center" }), 40); }}>Edit review</button>}</div></article>; }) : <p className="manga-community__empty">No reviews yet. Be the first reader to review it.</p>}</div>
+        <div className="manga-community__reviews">{loadingReviews ? <p className="manga-community__empty">Loading reviews...</p> : visibleReviews.length ? visibleReviews.map((review) => { const visibleReview = displayEntry(review); return <article id={`review-${review.id}`} key={review.id}><ProfileAvatar entry={visibleReview} /><div><header><div><Link to={`/user/${encodeURIComponent(visibleReview.profileHandle || visibleReview.userId)}`}>{visibleReview.userName}</Link><time>{dateLabel(review.createdAt, review.updatedAt)}</time></div><b><Star size={13} fill="currentColor" />{Number(review.rating || 0).toFixed(2).replace(/\.00$/, ".0")}</b></header><p>{review.text || review.content}</p>{currentUser?.uid === review.userId && <button type="button" className="review-edit-action" onClick={() => { setReviewEditorOpen(true); window.setTimeout(() => document.getElementById("manga-review-textarea")?.scrollIntoView({ behavior: "smooth", block: "center" }), 40); }}>Edit review</button>}</div></article>; }) : <p className="manga-community__empty">No reviews yet. Be the first reader to review it.</p>}</div>
       </div>}
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </section>

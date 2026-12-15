@@ -68,6 +68,11 @@ const dateMillis = (value: string | Timestamp | undefined) => {
   return typeof value === "string" ? Date.parse(value) : value.toMillis();
 };
 
+const todayDateString = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+
 const localTrashKey = (uid: string) => `anime_orbit_local_trash_${uid}`;
 const readLocalTrash = (uid: string): DeletedLibraryItem[] => {
   try {
@@ -228,6 +233,7 @@ export const WatchlistProvider: React.FC<{ children: ReactNode }> = ({ children 
         releaseStatus: anime.status || "",
         status: "Plan to Watch",
         addedAt: new Date().toISOString(),
+        startDate: anime.startDate || todayDateString(),
       };
 
       await setDoc(
@@ -414,7 +420,9 @@ export const WatchlistProvider: React.FC<{ children: ReactNode }> = ({ children 
         genres: anime.genres?.map((g: any) => g.name || g) || [],
         status: normalizedStatus,
         isCurrent: normalizedStatus === "Watching" ? Boolean(existingItem?.isCurrent) : false,
-        ...((normalizedStatus === "Completed" || normalizedStatus === "Caught Up") && episodeTotal > 0 ? { progress: episodeTotal, ...(normalizedStatus === "Completed" ? { endDate: existingItem?.endDate || new Date().toISOString().slice(0, 10) } : {}) } : {}),
+        addedAt: existingItem?.addedAt || new Date().toISOString(),
+        startDate: existingItem?.startDate || todayDateString(),
+        ...((normalizedStatus === "Completed" || normalizedStatus === "Caught Up") && episodeTotal > 0 ? { progress: episodeTotal, ...(normalizedStatus === "Completed" ? { endDate: existingItem?.endDate || todayDateString() } : {}) } : {}),
         updatedAt: new Date().toISOString(),
       };
 
@@ -540,7 +548,7 @@ export const WatchlistProvider: React.FC<{ children: ReactNode }> = ({ children 
       genres: manga.genres?.map((genre: any) => genre.name || genre) || [],
       status: "Plan to Read",
       addedAt: new Date().toISOString(),
-      startDate: "",
+      startDate: manga.startDate || todayDateString(),
       endDate: "",
       personalNotes: "",
     };

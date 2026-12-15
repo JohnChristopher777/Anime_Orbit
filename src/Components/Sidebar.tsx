@@ -19,6 +19,7 @@ import {
   Layers3,
   Flame,
   Bell,
+  Globe,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useGlobalContext } from "../context/global";
@@ -186,6 +187,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Layers3 size={18} className="text-[#ffd700]" />
             <span>Franchises</span>
+          </Link>
+
+          <Link
+            to="/community"
+            onClick={() => handleLinkClick("/community")}
+            className={navClass("/community")}
+          >
+            <Globe size={18} className="text-[#ffd700]" />
+            <span>Community Hub</span>
           </Link>
 
           <Link

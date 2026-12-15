@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { X, Eye, EyeOff, Mail, Lock, User, Sparkles } from "lucide-react";
 import { toast } from "react-toastify";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -21,12 +22,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   React.useEffect(() => {
     if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireBodyScrollLock();
     const closeWithEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     document.addEventListener("keydown", closeWithEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       document.removeEventListener("keydown", closeWithEscape);
     };
   }, [isOpen, onClose]);

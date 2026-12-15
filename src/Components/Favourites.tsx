@@ -9,6 +9,7 @@ import AuthModal from "./AuthModal";
 import SEO from "./SEO";
 import Footer from "./Footer";
 import ProgressiveImage from "./ProgressiveImage";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 import {
   getFranchiseGroups,
   getPopularManga,
@@ -762,22 +763,16 @@ export const Favourites: React.FC = () => {
 
   // Lock body scroll when modals/dialogs are open
   useEffect(() => {
-    if (
+    const shouldLock =
       showAddTierModal ||
       showAddAnimeModal ||
       showAddMangaModal ||
       editingAnimeId !== null ||
       editingTier !== null ||
       shareModalOpen ||
-      authModalOpen
-    ) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
+      authModalOpen;
+    if (!shouldLock) return;
+    return acquireBodyScrollLock();
   }, [
     showAddTierModal,
     showAddAnimeModal,

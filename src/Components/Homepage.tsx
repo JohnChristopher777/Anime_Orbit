@@ -33,6 +33,7 @@ import { useWatchlist, type MangaWatchlistItem, type WatchlistItem } from "../co
 import ScoreSlider from "./ScoreSlider";
 import ProgressRoadmapDialog from "./ProgressRoadmapDialog";
 import { nextLinearItem, POPULAR_QUOTE_ROTATION } from "../data/popularQuotes";
+import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 
 import Footer from "./Footer";
 
@@ -61,9 +62,13 @@ const HomeProgressEditor: React.FC<{
   const reachedFinal = total > 0 && safeProgress >= total;
 
   React.useEffect(() => {
+    const releaseScrollLock = acquireBodyScrollLock();
     const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      releaseScrollLock();
+      window.removeEventListener("keydown", closeOnEscape);
+    };
   }, [onClose]);
 
   const submit = async (event: React.FormEvent) => {
@@ -981,8 +986,8 @@ export function Homepage() {
     <div className="min-h-screen bg-transparent text-white font-sans flex flex-col relative">
       <SEO
         title="Anime Helix | Track Anime & Manga, Notes, Reviews & Tier Lists"
-        description="Anime Helix is your anime and manga tracking DNA: keep watchlists, episode and chapter notes, reviews, ratings, tier lists, franchise guides, and discovery tools in one place."
-        keywords="Anime Helix, anime tracker, manga tracker, anime watchlist, episode notes, manga chapter log, anime reviews, anime ratings, anime tier lists, franchise watch order, One Piece, Naruto, Attack on Titan, Jujutsu Kaisen, Solo Leveling, Demon Slayer, Frieren"
+        description="Anime Helix, formerly Anime Orbit, is your anime and manga tracking DNA: keep watchlists, episode and chapter notes, reviews, ratings, tier lists, franchise guides, and discovery tools in one place."
+        keywords="Anime Helix, Anime Orbit, AnimeOrbit, anime tracker, manga tracker, anime watchlist, episode notes, manga chapter log, anime reviews, anime ratings, anime tier lists, franchise watch order, One Piece, Naruto, Attack on Titan, Jujutsu Kaisen, Solo Leveling, Demon Slayer, Frieren"
         image="/icon/one-piece-luffy-5.png"
         imageAlt="Monkey D. Luffy from One Piece on Anime Helix"
         url="https://animehelix.web.app/"

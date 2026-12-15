@@ -16,11 +16,10 @@ export const AboutUs: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col"><main className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 space-y-10 sm:space-y-12 flex-1">
       <SEO
-        title="About Anime Helix"
-        description="Anime Helix connects every strand of your anime and manga journey with watchlists, episode and chapter notes, chronological guides, reviews, ratings, and tier lists."
-        keywords="about Anime Helix, anime tracker, manga tracker, anime guide, episode notes, tier lists"
+        title="About Anime Helix (formerly Anime Orbit)"
+        description="Anime Helix, formerly known as Anime Orbit, connects every strand of your anime and manga journey with watchlists, episode and chapter notes, guides, reviews, ratings, and tier lists."
+        keywords="about Anime Helix, Anime Orbit, AnimeOrbit, anime tracker, manga tracker, anime guide, episode notes, tier lists"
         url="https://animehelix.web.app/about"
-        noIndex
       />
       {/* Hero Section */}
       <div className="text-center space-y-4 max-w-3xl mx-auto">
@@ -33,6 +32,9 @@ export const AboutUs: React.FC = () => {
         </h1>
         <p className="text-neutral-300 text-sm sm:text-base leading-relaxed">
           Anime Helix connects every strand of your anime and manga journey: real-time ratings, chronological franchise paths, episode and chapter logs, reviews, tier lists, and a personal watchlist that syncs across devices.
+        </p>
+        <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+          Anime Helix is the new name of Anime Orbit. The service, saved journeys, and catalogue continue here under one clearer identity.
         </p>
       </div>
 

@@ -15,13 +15,13 @@ const staticRoutes = [
   {
     path: "/",
     title: "Anime Helix | Track Anime & Manga, Notes, Reviews & Tier Lists",
-    description: "Anime Helix is your anime and manga tracking DNA: keep watchlists, episode and chapter notes, reviews, ratings, tier lists, franchise guides, and discovery tools in one place.",
+    description: "Anime Helix, formerly Anime Orbit, is an anime and manga tracker for watchlists, episode and chapter notes, reviews, ratings, tier lists, franchise guides, and discovery.",
     heading: "Anime Helix",
     eyebrow: "Every strand of your anime and manga journey",
     summary: "Discover new anime and manga, track episodes and chapters, keep story notes, follow complete franchises, build tier lists, and share reviews with the community.",
     image: HOME_IMAGE,
     schemaType: "WebPage",
-    schema: { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: ["AnimeHelix", "Anime Helix App", "animehelix.web.app"], url: `${SITE_URL}/` },
+    schema: { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: ["AnimeHelix", "Anime Helix App", "Anime Orbit", "AnimeOrbit", "animeorbit.web.app", "animehelix.web.app"], url: `${SITE_URL}/` },
   },
   { path: "/popular", title: "Popular Anime Rankings | Anime Helix", description: "Browse the most popular anime titles, compare scores and open complete series guides on Anime Helix.", heading: "Popular anime", eyebrow: "Community favourites", summary: "Explore widely followed anime titles with scores, formats, release details and direct links to full series guides.", schemaType: "CollectionPage" },
   { path: "/trending", title: "Trending Anime Now | Anime Helix", description: "See which anime titles are trending now and open their episode, cast, review and watchlist details.", heading: "Trending anime", eyebrow: "What fans are watching", summary: "Follow currently rising anime and open each title for episodes, voice cast, reviews, discussions and tracking tools.", schemaType: "CollectionPage" },
@@ -33,6 +33,8 @@ const staticRoutes = [
   { path: "/discovery/characters", title: "Anime Character Finder by Appearance & Traits | Anime Helix", description: "Find anime characters by name, hair colour, eye colour, gender, age, appearance and remembered personality traits.", heading: "Anime character finder", eyebrow: "Visual and story filters", summary: "Combine appearance filters with a name or distinctive story details to identify a character and open their artwork, anime appearances and voice cast.", schemaType: "WebApplication" },
   { path: "/digest", title: "Anime Digest – Facts, Quotes & Voice Connections | Anime Helix", description: "Explore rotating anime facts, quotes, character links and Japanese voice-actor connections.", heading: "Anime digest", eyebrow: "A quick trip through anime", summary: "Discover quotes, character facts and surprising Japanese voice-cast connections, with direct links into Anime Helix's guides.", schemaType: "CollectionPage" },
   { path: "/franchises", title: "Anime Franchise Guides & Watch Orders | Anime Helix", description: "Browse connected anime franchises and open release-order and chronology guides for every series.", heading: "Anime franchise guides", eyebrow: "Every connected entry", summary: "Explore anime franchises, their related seasons, movies and specials, then choose between release order and story chronology.", schemaType: "CollectionPage" },
+  { path: "/community", title: "Community Reviews & Discussions | Anime Helix", description: "Explore public anime and manga reviews, ratings, spoiler-safe discussions, and live community engagement metrics on Anime Helix.", heading: "Community reviews & discussions", eyebrow: "Open community pulse", summary: "Read public reviews, ratings, and discussions across anime and manga without signing in, complete with series engagement metrics.", schemaType: "CollectionPage" },
+  { path: "/about", title: "About Anime Helix (formerly Anime Orbit)", description: "Anime Helix, formerly Anime Orbit, is an anime and manga tracker for watchlists, episode and chapter notes, reviews, tier lists, franchise guides and discovery.", heading: "About Anime Helix", eyebrow: "Formerly Anime Orbit", summary: "Anime Helix is the new name of Anime Orbit. The same anime and manga journey now continues under one clearer identity.", schemaType: "AboutPage" },
 ];
 
 const htmlEscape = (value = "") => String(value)
@@ -73,7 +75,7 @@ const structuredData = (route) => {
     "@id": `${SITE_URL}/#website`,
     url: `${SITE_URL}/`,
     name: SITE_NAME,
-    alternateName: ["AnimeHelix", "Anime Helix App", "animehelix.web.app"],
+    alternateName: ["AnimeHelix", "Anime Helix App", "Anime Orbit", "AnimeOrbit", "animeorbit.web.app", "animehelix.web.app"],
     description: "Anime and manga tracking with episode and chapter notes, watchlists, ratings, tier lists, reviews, franchise guides, and discovery tools.",
     inLanguage: "en",
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -83,7 +85,7 @@ const structuredData = (route) => {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: ["AnimeHelix", "Anime Helix App"],
+    alternateName: ["AnimeHelix", "Anime Helix App", "Anime Orbit", "AnimeOrbit"],
     url: `${SITE_URL}/`,
     logo: {
       "@type": "ImageObject",
@@ -146,6 +148,8 @@ const renderRoute = (baseHtml, route) => {
   const routeKeywords = [
     route.heading,
     "Anime Helix",
+    "Anime Orbit",
+    "AnimeOrbit",
     "anime tracker",
     "manga tracker",
     "anime watchlist",

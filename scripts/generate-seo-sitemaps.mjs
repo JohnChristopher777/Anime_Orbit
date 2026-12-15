@@ -32,6 +32,8 @@ const staticRoutes = [
   "/discovery/characters",
   "/digest",
   "/franchises",
+  "/community",
+  "/about",
 ];
 
 const staticSitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -50,47 +52,23 @@ const writePrimarySitemap = async () => {
   await writeFile(path.join(publicDirectory, "sitemap.xml"), sitemap, "utf8");
 };
 
+const TOP_SERIES_LIMIT = 50;
+
 const query = `
   query SitemapContent($page: Int!, $perPage: Int!) {
     anime: Page(page: $page, perPage: $perPage) {
       media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
-        id updatedAt format seasonYear episodes duration averageScore genres
+        id updatedAt format seasonYear episodes duration averageScore popularity genres
         title { english romaji native }
         description(asHtml: false)
         coverImage { extraLarge large }
         studios(isMain: true) { nodes { name } }
       }
     }
-    manga: Page(page: $page, perPage: $perPage) {
-      media(type: MANGA, sort: POPULARITY_DESC, isAdult: false) {
-        id updatedAt format startDate { year } chapters volumes averageScore genres
-        title { english romaji native }
-        description(asHtml: false)
-        coverImage { extraLarge large }
-        staff(perPage: 4, sort: RELEVANCE) { edges { role node { name { full } } } }
-      }
-    }
-    characters: Page(page: $page, perPage: $perPage) {
-      characters(sort: FAVOURITES_DESC) {
-        id name { full native }
-        description(asHtml: false)
-        image { large }
-        media(perPage: 3, sort: POPULARITY_DESC) { nodes { id title { english romaji } } }
-      }
-    }
-    staff: Page(page: $page, perPage: $perPage) {
-      staff(sort: FAVOURITES_DESC) {
-        id primaryOccupations languageV2
-        name { full native }
-        description(asHtml: false)
-        image { large }
-        staffMedia(perPage: 3, sort: POPULARITY_DESC) { nodes { id title { english romaji } } }
-      }
-    }
   }
 `;
 
-const fetchPage = async (page) => {
+const fetchTopSeries = async () => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
@@ -101,7 +79,7 @@ const fetchPage = async (page) => {
         "Content-Type": "application/json",
         "User-Agent": "AnimeHelix-Sitemap/1.0",
       },
-      body: JSON.stringify({ query, variables: { page, perPage: 50 } }),
+      body: JSON.stringify({ query, variables: { page: 1, perPage: TOP_SERIES_LIMIT } }),
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(`AniList returned ${response.status}`);
@@ -158,7 +136,13 @@ const animeRoute = (item) => {
       genre: item.genres,
       datePublished: item.seasonYear ? String(item.seasonYear) : undefined,
       numberOfEpisodes: item.episodes,
-      aggregateRating: item.averageScore ? { "@type": "AggregateRating", ratingValue: item.averageScore / 10, bestRating: 10, worstRating: 0 } : undefined,
+      aggregateRating: item.averageScore && item.popularity ? {
+        "@type": "AggregateRating",
+        ratingValue: item.averageScore / 10,
+        bestRating: 10,
+        worstRating: 0,
+        ratingCount: item.popularity,
+      } : undefined,
       productionCompany: item.studios?.nodes?.map((studio) => ({ "@type": "Organization", name: studio.name })),
     },
   });
@@ -246,39 +230,15 @@ const staffRoute = (item) => {
 await writeFile(path.join(publicDirectory, "sitemap-pages.xml"), staticSitemap, "utf8");
 
 try {
-  const pages = [];
-  for (let page = 1; page <= 5; page += 1) {
-    pages.push(await fetchPage(page));
-    if (page < 5) await new Promise((resolve) => setTimeout(resolve, 350));
-  }
+  const data = await fetchTopSeries();
 
   const entries = new Map();
   const routeMetadata = [];
   const add = (url, lastModified) => entries.set(url, lastModified || entries.get(url));
 
-  pages.forEach((data) => {
-    (data.anime?.media || []).forEach((item) => {
-      add(`${SITE_URL}/anime/${item.id}`, asDate(item.updatedAt));
-      add(`${SITE_URL}/franchise/${item.id}`, asDate(item.updatedAt));
-      routeMetadata.push(animeRoute(item), franchiseRoute(item));
-    });
-    (data.manga?.media || []).forEach((item) => {
-      add(`${SITE_URL}/manga/${item.id}`, asDate(item.updatedAt));
-      routeMetadata.push(mangaRoute(item));
-    });
-    (data.characters?.characters || []).forEach((item) => {
-      add(`${SITE_URL}/character/${item.id}`);
-      routeMetadata.push(characterRoute(item));
-    });
-    (data.staff?.staff || [])
-      .filter((item) => {
-        const occupations = (item.primaryOccupations || []).join(" ").toLowerCase();
-        return /voice|seiyuu|actor/.test(occupations) || item.languageV2 === "Japanese";
-      })
-      .forEach((item) => {
-        add(`${SITE_URL}/voice-actor/${item.id}`);
-        routeMetadata.push(staffRoute(item));
-      });
+  (data.anime?.media || []).slice(0, TOP_SERIES_LIMIT).forEach((item) => {
+    add(`${SITE_URL}/anime/${item.id}`, asDate(item.updatedAt));
+    routeMetadata.push(animeRoute(item));
   });
 
   const contentSitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -310,7 +270,16 @@ ${[...entries.entries()].map(([url, lastModified]) => urlEntry(url, lastModified
     console.warn(`Sitemap API refresh failed; wrote a valid empty content sitemap. ${error.message}`);
   }
   try {
-    await readFile(seoRouteCache, "utf8");
+    const cachedRoutes = JSON.parse(await readFile(seoRouteCache, "utf8"));
+    const sanitizedRoutes = cachedRoutes.map((route) => {
+      if (!route?.schema?.aggregateRating) return route;
+      const aggregate = route.schema.aggregateRating;
+      if (aggregate.ratingCount || aggregate.reviewCount) return route;
+      const schema = { ...route.schema };
+      delete schema.aggregateRating;
+      return { ...route, schema };
+    });
+    await writeFile(seoRouteCache, `${JSON.stringify(sanitizedRoutes, null, 2)}\n`, "utf8");
   } catch {
     await writeFile(seoRouteCache, "[]\n", "utf8");
   }

@@ -33,6 +33,7 @@ import {
   arrayUnion,
   arrayRemove,
   deleteDoc,
+  limit,
 } from "firebase/firestore";
 import {
   Star,
@@ -80,6 +81,8 @@ import ScoreSlider from "./ScoreSlider";
 import { useProfileIdentity } from "../hooks/useProfileIdentity";
 import { resolveCommunityIdentity, usePublicCommunityIdentities } from "../hooks/usePublicCommunityIdentities";
 import { deleteCommunityEntryTree } from "../services/communityModeration";
+import SeriesEngagementBar from "./SeriesEngagementBar";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 const PLATFORM_COLORS: Record<string, string> = {
   crunchyroll: "#f47521",
@@ -218,6 +221,8 @@ export const AnimeItem: React.FC = () => {
     setTrailerLoaded(false);
     setTrailerCandidateIndex(0);
   }, [id]);
+
+  const [communityScope, setCommunityScope] = useState<"all" | "mine">("all");
 
   useEffect(() => {
     if (commentsLoading || activeTab !== "discussion" || !window.location.hash) return;
@@ -542,7 +547,7 @@ export const AnimeItem: React.FC = () => {
       const animeIds = Number.isFinite(numericId)
         ? [id.toString(), numericId]
         : [id.toString()];
-      const q = query(commentsRef, where("animeId", "in", animeIds));
+      const q = query(commentsRef, where("animeId", "in", animeIds), limit(120));
       const applySnapshot = (snapshot: any) => {
         const fetched = snapshot.docs
           .map((doc: any) => ({ id: doc.id, ...doc.data() }))
@@ -582,7 +587,7 @@ export const AnimeItem: React.FC = () => {
       const animeIds = Number.isFinite(numericId)
         ? [id.toString(), numericId]
         : [id.toString()];
-      const q = query(reviewsRef, where("animeId", "in", animeIds));
+      const q = query(reviewsRef, where("animeId", "in", animeIds), limit(80));
       const applySnapshot = (snapshot: any) => {
         const fetched = snapshot.docs
           .map((doc: any) => ({ id: doc.id, ...doc.data() }))
@@ -2071,6 +2076,14 @@ export const AnimeItem: React.FC = () => {
         {activeTab === "discussion" && (
           <DiscussionContent>
             <SectionTitle>Discussion & Community</SectionTitle>
+            <SeriesEngagementBar
+              comments={comments}
+              reviews={reviews}
+              currentUserId={currentUser?.uid}
+              scope={communityScope}
+              onScopeChange={setCommunityScope}
+              activeSection="discussion"
+            />
 
             {currentUser ? (
               <CommentForm onSubmit={handlePostComment}>
@@ -2141,6 +2154,12 @@ export const AnimeItem: React.FC = () => {
               ) : comments.length > 0 ? (
                 comments
                   .filter((entry) => !entry.parentId)
+                  .filter((entry) =>
+                    communityScope === "mine" && currentUser
+                      ? entry.userId === currentUser.uid ||
+                        comments.some((r) => r.parentId === entry.id && r.userId === currentUser.uid)
+                      : true,
+                  )
                   .map((comment) => {
                     const commentIdentity = resolveCommunityIdentity(comment, publicCommunityIdentities);
                     const isSpoiler = comment.isSpoiler;
@@ -2210,11 +2229,7 @@ export const AnimeItem: React.FC = () => {
                               )}
                             </div>
                             <span className="date">
-                              {comment.createdAt?.toDate
-                                ? comment.createdAt
-                                    .toDate()
-                                    .toLocaleDateString()
-                                : "Recently"}
+                              {formatDateDDMMYYYY(comment.createdAt) || "Recently"}
                             </span>
                           </CommentHeader>
 
@@ -2400,11 +2415,7 @@ export const AnimeItem: React.FC = () => {
                                         {replyIdentity.displayName}
                                       </Link>
                                       <span className="text-[10px] text-neutral-600">
-                                        {reply.createdAt?.toDate
-                                          ? reply.createdAt
-                                              .toDate()
-                                              .toLocaleDateString()
-                                          : "Recently"}
+                                        {formatDateDDMMYYYY(reply.createdAt) || "Recently"}
                                       </span>
                                     </div>
                                     <p className="mt-1.5 text-xs leading-relaxed text-neutral-300">
@@ -2463,6 +2474,14 @@ export const AnimeItem: React.FC = () => {
         {activeTab === "reviews" && (
           <ReviewsContent>
             <SectionTitle>User Reviews & Ratings</SectionTitle>
+            <SeriesEngagementBar
+              comments={comments}
+              reviews={reviews}
+              currentUserId={currentUser?.uid}
+              scope={communityScope}
+              onScopeChange={setCommunityScope}
+              activeSection="reviews"
+            />
 
             {currentUser ? currentUserReview && !reviewEditorOpen ? (
               <div className="review-edit-window">
@@ -2505,7 +2524,13 @@ export const AnimeItem: React.FC = () => {
               {reviewsLoading ? (
                 <LoadingText>Loading reviews...</LoadingText>
               ) : reviews.length > 0 ? (
-                reviews.map((rev) => {
+                reviews
+                  .filter((rev) =>
+                    communityScope === "mine" && currentUser
+                      ? rev.userId === currentUser.uid
+                      : true,
+                  )
+                  .map((rev) => {
                   const reviewIdentity = resolveCommunityIdentity(rev, publicCommunityIdentities);
                    return <ReviewItemCard key={rev.id} id={`review-${rev.id}`}>
                     <ReviewItemHeader>
@@ -2516,7 +2541,7 @@ export const AnimeItem: React.FC = () => {
                         </ReviewAvatar>
                         <ReviewAuthorMeta>
                           <Link className="name" to={`/user/${encodeURIComponent(reviewIdentity.profileHandle)}`}>{reviewIdentity.displayName}</Link>
-                          <span className="date">{rev.updatedAt?.toDate ? `Edited ${rev.updatedAt.toDate().toLocaleDateString()}` : rev.createdAt?.toDate ? rev.createdAt.toDate().toLocaleDateString() : "Recently"}</span>
+                          <span className="date">{rev.updatedAt ? `Edited ${formatDateDDMMYYYY(rev.updatedAt)}` : formatDateDDMMYYYY(rev.createdAt) || "Recently"}</span>
                         </ReviewAuthorMeta>
                       </ReviewIdentity>
                       <ReviewScoreBadge>
