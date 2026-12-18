@@ -59,6 +59,11 @@ import { createSharedListPayload, encodeSharedList, sortSharedListItems } from "
 import { usePublicShareOwner } from "../hooks/usePublicShareOwner";
 import MediaEntryDialog, { type MediaGuideEntry } from "./MediaEntryDialog";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
+import AnimatedTabs from "./ui/AnimatedTabs";
+import SakugaButton from "./ui/SakugaButton";
+import HankoCounter from "./ui/HankoCounter";
+import SakugaSlider from "./ui/SakugaSlider";
+import StatusStampPicker from "./ui/StatusStampPicker";
 
 interface TrackerFieldsProps {
   item: WatchlistItem | MangaWatchlistItem;
@@ -301,36 +306,18 @@ const TrackerFields: React.FC<TrackerFieldsProps> = ({
   return (
     <div className="tracker-fields">
       <div className="tracker-fields__body">
-        <label className="tracker-fields__status">
+        <div className="tracker-fields__status space-y-2">
           <span>Status</span>
-          <AppDropdown
-            ariaLabel={`${mediaType} tracking status`}
+          <StatusStampPicker
+            mediaType={mediaType}
             value={status}
             onChange={(nextStatus) => {
               setStatus(nextStatus);
               if ((nextStatus === "Completed" || nextStatus === "Caught Up") && progressTotal > 0)
                 setProgress(progressTotal);
             }}
-            options={(mediaType === "manga"
-              ? [
-                  "Plan to Read",
-                  "Reading",
-                  "Caught Up",
-                  "Completed",
-                  "On-Hold",
-                  "Dropped",
-                ]
-              : [
-                  "Plan to Watch",
-                  "Watching",
-                  "Caught Up",
-                  "Completed",
-                  "On-Hold",
-                  "Dropped",
-                ]
-            ).map((option) => ({ value: option, label: option }))}
           />
-        </label>
+        </div>
         <div className="tracker-fields__dates">
           <label>
             <span>Started</span>
@@ -351,16 +338,31 @@ const TrackerFields: React.FC<TrackerFieldsProps> = ({
             />
           </label>
         </div>
-        <section className="progress-editor-panel" aria-labelledby={`tracker-progress-title-${mediaType}-${item.mal_id}`}>
+        <section className="progress-editor-panel space-y-3" aria-labelledby={`tracker-progress-title-${mediaType}-${item.mal_id}`}>
           <div className="progress-editor-panel__heading">
             <div><span>Progress</span><h3 id={`tracker-progress-title-${mediaType}-${item.mal_id}`}>{mediaType === "manga" ? "Chapter progress" : "Episode progress"}</h3></div>
             <strong>{progress}{progressTotal > 0 ? ` / ${progressTotal}` : ""}</strong>
           </div>
-          {progressTotal > 0 && <input className="media-progress__slider" aria-label={`${mediaType === "manga" ? "Chapter" : "Episode"} progress`} type="range" min={0} max={progressTotal} step={1} value={Math.min(progress, progressTotal)} style={{ "--progress": `${Math.min(100, (progress / progressTotal) * 100)}%` } as React.CSSProperties} onChange={(event) => changeProgress(Number(event.target.value))} />}
+          {progressTotal > 0 && (
+            <SakugaSlider
+              value={progress}
+              min={0}
+              max={progressTotal}
+              step={1}
+              unitLabel={mediaType === "manga" ? "chapters" : "episodes"}
+              onChange={changeProgress}
+              ariaLabel={`${mediaType === "manga" ? "Chapter" : "Episode"} progress`}
+            />
+          )}
           <div className="progress-editor-panel__controls">
-            <button type="button" onClick={() => changeProgress(progress - 1)} disabled={progress <= 0} aria-label={`Decrease ${mediaType === "manga" ? "chapter" : "episode"} progress`}>−</button>
-            <input type="number" min={0} max={progressTotal || undefined} value={progress} aria-label={`Exact ${mediaType === "manga" ? "chapter" : "episode"} progress`} onChange={(event) => changeProgress(Number(event.target.value) || 0)} />
-            <button type="button" onClick={() => changeProgress(progress + 1)} disabled={progressTotal > 0 && progress >= progressTotal} aria-label={`Increase ${mediaType === "manga" ? "chapter" : "episode"} progress`}>+</button>
+            <HankoCounter
+              value={progress}
+              min={0}
+              max={progressTotal > 0 ? progressTotal : undefined}
+              step={1}
+              onChange={changeProgress}
+              ariaLabel={`${mediaType === "manga" ? "chapter" : "episode"} progress`}
+            />
           </div>
           {progressTotal > 0 && progress >= progressTotal && <p className="progress-editor-panel__complete"><Check size={13} /> All {mediaType === "manga" ? "chapters" : "episodes"} completed</p>}
         </section>
@@ -1362,13 +1364,14 @@ export const Watchlist: React.FC = () => {
             Sign in to track your personal anime watchlist, manage watching
             status, and save your progress across devices.
           </p>
-          <button
+          <SakugaButton
+            effect="slash"
             onClick={() => setAuthModalOpen(true)}
-            className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-bold px-6 py-2.5 rounded-full text-sm font-montserrat shadow-lg hover:scale-105 transition-all cursor-pointer"
+            className="px-6 py-2.5 text-sm shadow-lg"
           >
             <LogIn size={16} />
             <span>Sign In to View Watchlist</span>
-          </button>
+          </SakugaButton>
           <AuthModal
             isOpen={authModalOpen}
             onClose={() => setAuthModalOpen(false)}
@@ -1480,13 +1483,15 @@ export const Watchlist: React.FC = () => {
           url="https://animehelix.web.app/watchlist"
           noIndex
         />
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div className="flex items-center gap-3 flex-wrap">
-            <ListTodo size={30} className="text-[#ffd700]" />
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-wrap min-w-0">
+            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-[#ffd700]/35 bg-[#ffd700]/12 text-[#ffd700]">
+              <ListTodo size={20} />
+            </span>
             <h1 className="text-2xl sm:text-3xl font-bold font-montserrat text-white">
               My Watchlist
             </h1>
-            <span className="text-xs font-bold text-neutral-400 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold text-neutral-300 bg-white/5 border border-white/10 px-3 py-1 rounded-full whitespace-nowrap">
               {mediaTab === "anime"
                 ? `${watchlist.length} Anime`
                 : `${mangaWatchlist.length} Manga`}
@@ -1494,39 +1499,35 @@ export const Watchlist: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="flex rounded-full border border-white/10 bg-white/5 p-1 text-xs font-bold">
-              <button
-                onClick={() => {
-                  setMediaTab("anime");
-                  setListQuery("");
-                }}
-                className={`px-4 py-2 rounded-full ${mediaTab === "anime" ? "bg-[#ffd700] text-black" : "text-neutral-300"}`}
-              >
-                Anime
-              </button>
-              <button
-                onClick={() => {
-                  setMediaTab("manga");
-                  setListQuery("");
-                }}
-                className={`px-4 py-2 rounded-full ${mediaTab === "manga" ? "bg-[#ffd700] text-black" : "text-neutral-300"}`}
-              >
-                Manga
-              </button>
-            </div>
-            <button
+            <AnimatedTabs<"anime" | "manga">
+              layoutId="watchlist-media-tabs"
+              variant="pill"
+              ariaLabel="Choose watchlist type"
+              activeId={mediaTab}
+              onChange={(nextTab) => {
+                setMediaTab(nextTab);
+                setListQuery("");
+              }}
+              tabs={[
+                { id: "anime", label: "Anime" },
+                { id: "manga", label: "Manga" },
+              ]}
+            />
+            <SakugaButton
+              effect="slash"
               onClick={() => {
                 setAddQuery("");
                 setAddResults([]);
                 setAddModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd700] px-3.5 py-2 text-xs font-bold text-black"
+              className="px-3.5 py-2 text-xs"
             >
               <Plus size={15} /> Add {mediaTab === "anime" ? "Anime" : "Manga"}
-            </button>
+            </SakugaButton>
             <button
               onClick={() => setShareModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ffd700]/15 hover:bg-[#ffd700] border border-[#ffd700]/40 text-[#ffd700] hover:text-black font-montserrat font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer shadow-sm"
+              data-sakuga="impact"
+              className="sakuga-shine inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ffd700]/15 hover:bg-[#ffd700] border border-[#ffd700]/40 text-[#ffd700] hover:text-black font-montserrat font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer shadow-sm"
             >
               <Share2 size={15} />
               <span>Share Watchlist</span>

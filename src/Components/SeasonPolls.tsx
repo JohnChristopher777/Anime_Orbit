@@ -114,7 +114,7 @@ export default function SeasonPolls() {
   };
 
   return (
-    <section className="season-poll" aria-labelledby="fall-poll-title">
+    <section className="season-poll frosted-liquid rounded-3xl" aria-labelledby="fall-poll-title">
       <header className="season-poll__header">
         <div>
           <h2 id="fall-poll-title">Vote Now - Which Fall anime owns this week?</h2>

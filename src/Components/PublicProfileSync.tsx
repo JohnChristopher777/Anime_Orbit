@@ -102,6 +102,7 @@ const PublicProfileSync: React.FC = () => {
             averageScore: rated.length
               ? Math.round((rated.reduce((sum, item) => sum + item.userScore, 0) / rated.length) * 100) / 100
               : 0,
+            equippedAura: sanitizeInput(privateProfile.equippedAura || "ember", 32),
           },
           libraryUpdatedAt: now,
           updatedAt: now,

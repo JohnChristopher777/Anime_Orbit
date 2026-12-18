@@ -8,6 +8,8 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import AppDropdown from "./AppDropdown";
 import ProgressiveImage from "./ProgressiveImage";
+import SpotlightCard from "./ui/SpotlightCard";
+import SakugaButton from "./ui/SakugaButton";
 
 export const Manga: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -66,7 +68,7 @@ export const Manga: React.FC = () => {
   const handleSortChange = (value: string) => setSearchParams({ sort: value });
 
   return (
-    <div className="manga-catalog-page min-h-screen bg-[#07070b] text-white flex flex-col font-inter">
+    <div className="manga-catalog-page min-h-screen bg-transparent text-white flex flex-col font-inter">
       <SEO
         title="Manga Universe - Popular Series, Origins & Story Genesis | Anime Helix"
         description="Explore top-rated manga masterpieces, original source stories, light novels, and character genesis across all genres on Anime Helix."
@@ -89,8 +91,8 @@ export const Manga: React.FC = () => {
 
       <main className="manga-catalog-shell max-w-7xl mx-auto px-3 sm:px-8 pt-4 sm:pt-8 pb-16 flex-1 w-full space-y-5 sm:space-y-8">
         {/* Header Title & Filter Bar */}
-        <header className="manga-catalog-header">
-          <div className="space-y-1">
+        <header className="manga-catalog-header liquid-glass rounded-2xl p-4 sm:p-6">
+          <div className="space-y-1 min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-[#ffd700] uppercase tracking-wider font-montserrat">
               <BookOpen size={15} />
               <span>Explore Manga</span>
@@ -106,9 +108,9 @@ export const Manga: React.FC = () => {
           <div className="flex w-full sm:w-auto flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <label className="relative block min-w-0 sm:w-72">
               <span className="sr-only">Search manga</span>
-              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
-              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search any manga..." className="w-full rounded-xl border border-white/15 bg-[#17171d] py-2.5 pl-10 pr-9 text-sm text-white outline-none transition-colors placeholder:text-neutral-500 focus:border-[#ffd700]" />
-              {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear manga search" className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-neutral-400 hover:bg-white/10 hover:text-white"><X size={14} /></button>}
+              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-[#ffd700]/75" />
+              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search any manga..." className="w-full rounded-xl border border-white/15 bg-[#12121a]/90 py-2.5 pl-10 pr-9 text-sm text-white outline-none transition-colors placeholder:text-neutral-500 focus:border-[#ffd700]" />
+              {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear manga search" className="absolute right-2 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-neutral-400 hover:bg-white/10 hover:text-white"><X size={14} /></button>}
             </label>
             <div className="flex items-center gap-2 text-xs">
               <Filter size={14} className="text-[#ffd700]" />
@@ -129,29 +131,32 @@ export const Manga: React.FC = () => {
             ))}
           </div>
         ) : mangaList.length === 0 ? (
-          <div className="text-center py-24 bg-[#12121a]/80 rounded-3xl border border-white/10 space-y-4 max-w-md mx-auto">
-            <BookOpen size={48} className="mx-auto text-neutral-600" />
+          <SpotlightCard className="text-center py-20 px-6 bg-[#0f0f15]/95 rounded-3xl border border-white/10 space-y-4 max-w-md mx-auto">
+            <BookOpen size={44} className="mx-auto text-[#ffd700]/70" />
             <h3 className="font-montserrat font-bold text-lg text-white">No Manga Found</h3>
             <p className="text-xs text-neutral-400">
               Try adjusting your filter or return to discovery.
             </p>
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <button
+            <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
+              <SakugaButton
+                variant="ghost"
+                effect="pulse"
                 onClick={() => window.history.back()}
-                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-montserrat font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer"
+                className="text-xs px-4 py-2"
               >
                 <ArrowLeft size={13} />
                 <span>Go Back</span>
-              </button>
+              </SakugaButton>
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 bg-[#ffd700] text-black font-montserrat font-bold text-xs px-5 py-2 rounded-full transition-all hover:scale-105 shadow-md"
+                data-sakuga="slash"
+                className="sakuga-shine inline-flex items-center gap-1.5 bg-[#ffd700] text-black font-montserrat font-bold text-xs px-5 py-2.5 rounded-full transition-transform hover:scale-105 shadow-md"
               >
                 <Home size={13} />
                 <span>Return Home</span>
               </Link>
             </div>
-          </div>
+          </SpotlightCard>
         ) : (
           <>
             <div className="manga-catalog-results-header">
@@ -167,7 +172,8 @@ export const Manga: React.FC = () => {
                   <Link
                     key={`manga-${item.mal_id}`}
                     to={`/manga/${item.mal_id}`}
-                    className="manga-catalog-card group"
+                    data-sakuga="pulse"
+                    className="manga-catalog-card sakuga-shine group"
                     aria-label={`Open ${title}${item.format ? `, ${item.format}` : ""}${item.score ? `, score ${item.score} out of 10` : ""}`}
                   >
                     {/* Cover Artwork */}
@@ -212,14 +218,15 @@ export const Manga: React.FC = () => {
             {/* Manual Locked Load More */}
             {hasNextPage && !activeSearch && (
               <div className="flex justify-center pt-8">
-                <button
+                <SakugaButton
                   onClick={handleLoadMore}
                   disabled={loading}
-                  className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] disabled:opacity-50 text-black font-montserrat font-bold text-xs sm:text-sm px-8 py-3.5 rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  effect="slash"
+                  className="px-8 py-3.5 text-xs sm:text-sm shadow-xl"
                 >
                   <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                   <span>{loading ? "Loading More Manga..." : `Load More Manga (${mangaList.length} loaded)`}</span>
-                </button>
+                </SakugaButton>
               </div>
             )}
           </>

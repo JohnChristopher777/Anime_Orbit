@@ -9,6 +9,9 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import ProgressiveImage from "./ProgressiveImage";
 import AppDropdown from "./AppDropdown";
+import AnimatedTabs from "./ui/AnimatedTabs";
+import SakugaButton from "./ui/SakugaButton";
+import SpotlightCard from "./ui/SpotlightCard";
 
 interface GenreCategory {
   id: number;
@@ -346,7 +349,7 @@ export const Genres: React.FC = () => {
           {/* 🌌 Left / Primary Column: Results & Hero Lore */}
           <main className="flex-1 w-full min-w-0 order-2 lg:order-1 space-y-8">
             
-            <div className="genre-hero relative rounded-2xl overflow-hidden border border-white/10 p-6 sm:p-8 bg-[#17171c] flex items-end">
+            <SpotlightCard className="genre-hero relative rounded-2xl overflow-hidden border border-white/10 p-6 sm:p-8 bg-[#0f0f15] flex items-end min-w-0">
               {activeHeroImage ? (
                 <ProgressiveImage
                   key={`${activeGenre}-${activeHeroImage}`}
@@ -359,12 +362,14 @@ export const Genres: React.FC = () => {
                   className="w-full h-full object-cover"
                 />
               ) : <span className="genre-hero-placeholder image-skeleton" aria-hidden="true" />}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#111116] via-[#111116]/90 to-black/25 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/88 to-black/25 pointer-events-none" />
 
-              <div className="relative z-10">
-                <span className="text-xs font-bold text-[#ffd700]">Fan favorite: {featuredTitle}</span>
+              <div className="relative z-10 min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd700]/35 bg-[#ffd700]/12 px-2.5 py-0.5 text-[11px] font-montserrat font-bold text-[#ffd700]">
+                  Fan favorite: {featuredTitle}
+                </span>
 
-                <h1 className="mt-2 text-3xl sm:text-4xl font-bold font-montserrat text-white">
+                <h1 className="mt-2.5 text-3xl sm:text-4xl font-bold font-montserrat text-white break-words">
                   {activeGenre} {activeMedia === "manga" ? "Manga" : "Anime"}
                 </h1>
 
@@ -372,11 +377,11 @@ export const Genres: React.FC = () => {
                   {currentGenreMeta.tagline}
                 </p>
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* Results Title Bar & Sorter */}
-            <div id="genre-results-section" className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/10 scroll-mt-24">
-              <div>
+            <div id="genre-results-section" className="liquid-glass rounded-2xl px-4 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 scroll-mt-24 min-w-0">
+              <div className="min-w-0">
                 <h2 className="font-montserrat font-bold text-xl sm:text-2xl text-white">
                   Best {activeGenre} {activeMedia === "manga" ? "Manga" : "Anime"}
                 </h2>
@@ -387,10 +392,17 @@ export const Genres: React.FC = () => {
 
               {/* Sort Filter Dropdown */}
               <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
-                <div className="genre-media-switch" aria-label="Choose media type">
-                  <button type="button" aria-pressed={activeMedia === "anime"} className={activeMedia === "anime" ? "is-active" : ""} onClick={() => setSearchParams({ genre: activeGenre, sort: sortOption, media: "anime" })}>Anime</button>
-                  <button type="button" aria-pressed={activeMedia === "manga"} className={activeMedia === "manga" ? "is-active" : ""} onClick={() => setSearchParams({ genre: activeGenre, sort: sortOption, media: "manga" })}>Manga</button>
-                </div>
+                <AnimatedTabs<"anime" | "manga">
+                  layoutId="genre-media-switch"
+                  variant="pill"
+                  ariaLabel="Choose media type"
+                  activeId={activeMedia}
+                  onChange={(media) => setSearchParams({ genre: activeGenre, sort: sortOption, media })}
+                  tabs={[
+                    { id: "anime", label: "Anime" },
+                    { id: "manga", label: "Manga" },
+                  ]}
+                />
                 <Filter size={15} className="text-[#ffd700]" />
                 <AppDropdown ariaLabel="Sort genre results" className="w-44" value={sortOption} onChange={setSortOption} options={[{ value: "FAVOURITES_DESC", label: "Most Popular" }, { value: "SCORE_DESC", label: "Highest Rated" }, { value: "POPULARITY_DESC", label: "Most Watched" }, { value: "START_DATE_DESC", label: "Newest Releases" }]} />
               </div>
@@ -402,21 +414,11 @@ export const Genres: React.FC = () => {
                 {Array.from({ length: 10 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-80 bg-neutral-900/60 rounded-2xl p-3 border border-white/5"
+                    className="frosted-liquid rounded-2xl p-3 space-y-3"
                   >
-                    <Skeleton
-                      height={200}
-                      borderRadius={12}
-                      baseColor="#262626"
-                      highlightColor="#3a3a3a"
-                    />
-                    <Skeleton
-                      width="80%"
-                      height={18}
-                      baseColor="#262626"
-                      highlightColor="#3a3a3a"
-                      className="mt-3"
-                    />
+                    <div className="aspect-[2/3] w-full rounded-xl image-skeleton-card" />
+                    <div className="h-3.5 w-4/5 rounded-full image-skeleton-card" />
+                    <div className="h-3 w-2/5 rounded-full image-skeleton-card" />
                   </div>
                 ))}
               </div>
@@ -430,10 +432,11 @@ export const Genres: React.FC = () => {
 
                 {hasNextPage && (
                   <div className="flex flex-col items-center justify-center py-8 gap-3">
-                    <button
+                    <SakugaButton
                       onClick={handleLoadMore}
                       disabled={loading}
-                      className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] disabled:opacity-50 text-black font-bold px-8 py-3 rounded-full text-sm font-montserrat shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      effect="slash"
+                      className="px-8 py-3 text-sm shadow-xl"
                     >
                       <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                       <span>
@@ -441,23 +444,23 @@ export const Genres: React.FC = () => {
                           ? "Fetching More..."
                           : `Load More ${activeMedia === "manga" ? "Manga" : "Anime"} (${animeList.length} loaded)`}
                       </span>
-                    </button>
+                    </SakugaButton>
                   </div>
                 )}
               </>
             ) : (
-              <div className="text-center py-20 bg-[#12121c]/80 rounded-3xl border border-white/10 space-y-4 max-w-md mx-auto">
-                {activeMedia === "manga" ? <BookOpen size={48} className="mx-auto text-neutral-600" /> : <Compass size={48} className="mx-auto text-neutral-600" />}
+              <SpotlightCard className="text-center py-20 px-6 bg-[#0f0f15]/95 rounded-3xl border border-white/10 space-y-4 max-w-md mx-auto">
+                {activeMedia === "manga" ? <BookOpen size={44} className="mx-auto text-[#ffd700]/70" /> : <Compass size={44} className="mx-auto text-[#ffd700]/70" />}
                 <h3 className="font-montserrat font-bold text-lg text-white">No {activeMedia === "manga" ? "Manga" : "Anime"} Found</h3>
                 <p className="text-xs text-neutral-400">
                   No {activeMedia} found for genre "{activeGenre}". Try another genre above.
                 </p>
-              </div>
+              </SpotlightCard>
             )}
           </main>
 
-          {/* 🧭 Right Column: Square Genre Selector (Transparent BG, Titles Outside Div, No Cutout) */}
-          <aside className="relative w-full min-w-0 lg:w-72 lg:flex-shrink-0 order-1 lg:order-2 lg:sticky lg:top-24 rounded-2xl border border-white/10 bg-[#17171b] p-3 sm:p-4">
+          {/* Right Column: Genre Selector */}
+          <aside className="liquid-glass relative w-full min-w-0 lg:w-72 lg:flex-shrink-0 order-1 lg:order-2 lg:sticky lg:top-24 rounded-2xl p-3 sm:p-4">
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
               <h2 className="min-w-0 font-montserrat font-bold text-sm sm:text-base text-white flex items-center gap-2 whitespace-nowrap">
                 <Layers size={18} className="text-[#ffd700]" />
@@ -465,26 +468,27 @@ export const Genres: React.FC = () => {
               </h2>
               <div className="flex flex-shrink-0 items-center gap-1.5">
                 <span className="text-[11px] font-bold text-neutral-500" title={`${GENRE_CATEGORIES.length} genres`}>{GENRE_CATEGORIES.length}</span>
-                <button type="button" onClick={() => moveGenreRail(-1)} aria-label="Previous genres" className="genre-rail-button">
-                  <ArrowLeft size={15} className="lg:hidden" /><ArrowUp size={15} className="hidden lg:block" />
+                <button type="button" data-sakuga="pulse" onClick={() => moveGenreRail(-1)} aria-label="Previous genres" className="genre-rail-button lg:hidden">
+                  <ArrowLeft size={15} />
                 </button>
-                <button type="button" onClick={() => moveGenreRail(1)} aria-label="More genres" className="genre-rail-button">
-                  <ArrowRight size={15} className="lg:hidden" /><ArrowDown size={15} className="hidden lg:block" />
+                <button type="button" data-sakuga="pulse" onClick={() => moveGenreRail(1)} aria-label="More genres" className="genre-rail-button lg:hidden">
+                  <ArrowRight size={15} />
                 </button>
               </div>
             </div>
 
-            {/* 2-Column Square Cards on Desktop / Horizontal Scroll on Mobile */}
-            <div ref={genreRailRef} onScroll={(event) => { const rail = event.currentTarget; const desktop = window.matchMedia("(min-width: 1024px)").matches; const max = desktop ? rail.scrollHeight - rail.clientHeight : rail.scrollWidth - rail.clientWidth; const current = desktop ? rail.scrollTop : rail.scrollLeft; setGenreScrollProgress(max > 0 ? current / max : 0); }} className="genre-category-rail flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto lg:max-h-[66vh] pt-3 pb-2 scroll-smooth">
+            {/* Horizontal Scroll on Mobile / Full Non-Trapping List on Desktop (eliminates double vertical scroll) */}
+            <div ref={genreRailRef} onScroll={(event) => { const rail = event.currentTarget; const desktop = window.matchMedia("(min-width: 1024px)").matches; const max = desktop ? 0 : rail.scrollWidth - rail.clientWidth; const current = desktop ? 0 : rail.scrollLeft; setGenreScrollProgress(max > 0 ? current / max : 0); }} className="genre-category-rail flex lg:grid lg:grid-cols-1 gap-2 overflow-x-auto lg:overflow-visible pt-3 pb-2 scroll-smooth">
               {GENRE_CATEGORIES.map((cat) => {
                 const isSelected = cat.name === activeGenre;
                 const categoryCover = exactGenreCovers[cat.mediaId];
                 return (
                   <button
                     key={cat.name}
+                    data-sakuga="impact"
                     onClick={() => handleSelectGenre(cat.name)}
-                    className={`relative flex w-[190px] min-w-[190px] lg:w-full lg:min-w-0 flex-shrink-0 items-center gap-3 rounded-xl p-2 text-left border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd700] ${
-                      isSelected ? "bg-[#25251e] text-white border-[#ffd700]" : "bg-white/[0.03] text-white border-transparent hover:bg-white/[0.08]"
+                    className={`sakuga-shine relative flex w-[190px] min-w-[190px] lg:w-full lg:min-w-0 flex-shrink-0 items-center gap-3 rounded-xl p-2 text-left border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd700] ${
+                      isSelected ? "bg-[#ffd700]/12 text-white border-[#ffd700]/70" : "bg-white/[0.03] text-white border-transparent hover:bg-white/[0.08] hover:border-white/15"
                     }`}
                   >
                     {categoryCover ? (
@@ -504,7 +508,7 @@ export const Genres: React.FC = () => {
                 );
               })}
             </div>
-            <div className="genre-scroll-indicator" style={{ "--genre-progress": Math.max(.12, genreScrollProgress) } as React.CSSProperties} aria-hidden="true"><span /><small>Browse more <ArrowRight size={12} /></small></div>
+            <div className="genre-scroll-indicator lg:hidden" style={{ "--genre-progress": Math.max(.12, genreScrollProgress) } as React.CSSProperties} aria-hidden="true"><span /><small>Browse more <ArrowRight size={12} /></small></div>
           </aside>
 
         </div>

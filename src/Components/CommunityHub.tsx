@@ -1,45 +1,68 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   collection,
   getDocs,
   limit,
   orderBy,
   query,
+  where,
 } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
 import SEO from "./SEO";
 import Footer from "./Footer";
 import ProgressiveImage from "./ProgressiveImage";
+import SpotlightCard from "./ui/SpotlightCard";
+import AnimatedTabs from "./ui/AnimatedTabs";
+import SakugaButton from "./ui/SakugaButton";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
+import {
+  extractInlineMediaUrls,
+  formatCommentScopeLabel,
+  isMovieFormat,
+} from "../utils/mediaLinks";
 import {
   resolveCommunityIdentity,
   usePublicCommunityIdentities,
 } from "../hooks/usePublicCommunityIdentities";
 import {
-  Activity,
+  ArrowUpRight,
   BookOpen,
-  ExternalLink,
-  Globe,
-  MessageCircle,
+  Film,
+  Info,
   MessageSquare,
   RefreshCw,
   Search,
   Star,
   ThumbsUp,
   Tv,
-  User,
-  Users,
   X,
 } from "lucide-react";
 
 const COMMUNITY_CACHE_TTL_MS = 60_000;
-let cachedCommunitySnapshot: {
+let cachedThreadsSnapshot: {
   fetchedAt: number;
-  reviews: any[];
   comments: any[];
 } | null = null;
+
+interface SeriesThreadGroup {
+  key: string;
+  id: string;
+  isManga: boolean;
+  title: string;
+  image: string;
+  isMovie: boolean;
+  route: string;
+  comments: any[];
+  rootCount: number;
+  replyCount: number;
+  totalLikes: number;
+  contributors: number;
+  latestAt: unknown;
+  latestMillis: number;
+  scopes: string[];
+}
 
 const resolveEntryMedia = (entry: any) => {
   const isManga = entry.mediaType === "MANGA" || Boolean(entry.mangaId);
@@ -49,43 +72,50 @@ const resolveEntryMedia = (entry: any) => {
   return {
     isManga,
     id: mediaId,
+    isMovie: !isManga && isMovieFormat(entry.animeType),
     title:
       entry.mangaTitle ||
       entry.animeTitle ||
       entry.title ||
-      (isManga ? "Manga details" : "Anime details"),
+      (isManga ? "Manga thread" : "Anime thread"),
     image: entry.mangaImage || entry.animeImage || "",
     route: isManga ? `/manga/${mediaId}` : `/anime/${mediaId}`,
   };
 };
 
+const toMillis = (val: any): number => {
+  if (!val) return 0;
+  if (typeof val.toMillis === "function") return val.toMillis();
+  if (typeof val.toDate === "function") return val.toDate().getTime();
+  const parsed = Date.parse(String(val));
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
 export const CommunityHub: React.FC = () => {
   const { currentUser } = useAuth();
-  const [reviews, setReviews] = useState<any[]>(
-    () => cachedCommunitySnapshot?.reviews || [],
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const viewMode = searchParams.get("view") === "history" ? "history" : "threads";
+
   const [comments, setComments] = useState<any[]>(
-    () => cachedCommunitySnapshot?.comments || [],
+    () => cachedThreadsSnapshot?.comments || [],
   );
-  const [loading, setLoading] = useState(!cachedCommunitySnapshot);
+  const [myComments, setMyComments] = useState<any[]>([]);
+  const [myReviews, setMyReviews] = useState<any[]>([]);
+  const [loading, setLoading] = useState(!cachedThreadsSnapshot);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [activeTab, setActiveTab] = useState<"reviews" | "discussions">(
-    "reviews",
-  );
-  const [mediaFilter, setMediaFilter] = useState<"all" | "anime" | "manga">(
-    "all",
-  );
-  const [scope, setScope] = useState<"all" | "mine">("all");
+  const [mediaFilter, setMediaFilter] = useState<"all" | "anime" | "manga" | "movie">("all");
+  const [scopeFilter, setScopeFilter] = useState<string>("all");
+  const [historyTab, setHistoryTab] = useState<"comments" | "reviews">("comments");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const loadCommunityData = async (forceRefresh = false) => {
+  const loadThreads = async (forceRefresh = false) => {
     if (
       !forceRefresh &&
-      cachedCommunitySnapshot &&
-      Date.now() - cachedCommunitySnapshot.fetchedAt < COMMUNITY_CACHE_TTL_MS
+      cachedThreadsSnapshot &&
+      Date.now() - cachedThreadsSnapshot.fetchedAt < COMMUNITY_CACHE_TTL_MS
     ) {
-      setReviews(cachedCommunitySnapshot.reviews);
-      setComments(cachedCommunitySnapshot.comments);
+      setComments(cachedThreadsSnapshot.comments);
       setLoading(false);
       return;
     }
@@ -93,504 +123,539 @@ export const CommunityHub: React.FC = () => {
     setLoading(true);
     setLoadError("");
     try {
-      const reviewsQuery = query(
-        collection(db, "reviews"),
-        orderBy("createdAt", "desc"),
-        limit(60),
-      );
       const commentsQuery = query(
         collection(db, "comments"),
         orderBy("createdAt", "desc"),
-        limit(80),
+        limit(120),
       );
-
-      const [reviewsSnap, commentsSnap] = await Promise.all([
-        getDocs(reviewsQuery),
-        getDocs(commentsQuery),
-      ]);
-
-      const fetchedReviews = reviewsSnap.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-      }));
-      const fetchedComments = commentsSnap.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
-      }));
-
-      cachedCommunitySnapshot = {
-        fetchedAt: Date.now(),
-        reviews: fetchedReviews,
-        comments: fetchedComments,
-      };
-      setReviews(fetchedReviews);
-      setComments(fetchedComments);
+      const snap = await getDocs(commentsQuery);
+      const fetched = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      cachedThreadsSnapshot = { fetchedAt: Date.now(), comments: fetched };
+      setComments(fetched);
     } catch {
-      setLoadError(
-        "Could not load community activity right now. Please try again.",
-      );
+      setLoadError("Could not load discussions right now. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadCommunityData(false);
+    void loadThreads(false);
   }, []);
 
+  useEffect(() => {
+    if (!currentUser) {
+      setMyComments([]);
+      setMyReviews([]);
+      return;
+    }
+    let active = true;
+    setHistoryLoading(true);
+    Promise.all([
+      getDocs(query(collection(db, "comments"), where("userId", "==", currentUser.uid), limit(30))),
+      getDocs(query(collection(db, "reviews"), where("userId", "==", currentUser.uid), limit(30))),
+    ])
+      .then(([commSnap, revSnap]) => {
+        if (!active) return;
+        setMyComments(
+          commSnap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => toMillis((b as any).createdAt) - toMillis((a as any).createdAt)),
+        );
+        setMyReviews(
+          revSnap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => toMillis((b as any).createdAt) - toMillis((a as any).createdAt)),
+        );
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
+
   const publicIdentities = usePublicCommunityIdentities([
-    ...reviews,
     ...comments,
+    ...myComments,
+    ...myReviews,
   ]);
 
-  const metrics = useMemo(() => {
-    const rated = reviews.filter((r) => Number(r.rating) > 0);
-    const avgScore = rated.length
-      ? (
-          rated.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
-          rated.length
-        ).toFixed(1)
-      : "—";
+  const seriesThreads = useMemo<SeriesThreadGroup[]>(() => {
+    const map = new Map<string, SeriesThreadGroup>();
+    comments.forEach((comm) => {
+      const media = resolveEntryMedia(comm);
+      if (!media.id) return;
+      const key = `${media.isManga ? "manga" : "anime"}-${media.id}`;
+      const existing = map.get(key);
+      const millis = toMillis(comm.createdAt);
+      const scopeLabel = formatCommentScopeLabel(comm);
+      const likes = Array.isArray(comm.likes) ? comm.likes.length : 0;
+
+      if (!existing) {
+        map.set(key, {
+          key,
+          id: media.id,
+          isManga: media.isManga,
+          title: media.title,
+          image: media.image,
+          isMovie: media.isMovie,
+          route: media.route,
+          comments: [comm],
+          rootCount: comm.parentId ? 0 : 1,
+          replyCount: comm.parentId ? 1 : 0,
+          totalLikes: likes,
+          contributors: comm.userId ? 1 : 0,
+          latestAt: comm.createdAt,
+          latestMillis: millis,
+          scopes: [scopeLabel],
+        });
+      } else {
+        existing.comments.push(comm);
+        if (comm.parentId) existing.replyCount += 1;
+        else existing.rootCount += 1;
+        existing.totalLikes += likes;
+        if (millis > existing.latestMillis) {
+          existing.latestMillis = millis;
+          existing.latestAt = comm.createdAt;
+        }
+        if (!existing.scopes.includes(scopeLabel)) {
+          existing.scopes.push(scopeLabel);
+        }
+        if (!existing.image && media.image) existing.image = media.image;
+      }
+    });
+
+    return Array.from(map.values())
+      .map((group) => ({
+        ...group,
+        contributors: new Set(group.comments.map((c) => c.userId).filter(Boolean)).size,
+      }))
+      .sort((a, b) => b.latestMillis - a.latestMillis);
+  }, [comments]);
+
+  const stats = useMemo(() => {
     const totalLikes = comments.reduce(
       (sum, c) => sum + (Array.isArray(c.likes) ? c.likes.length : 0),
       0,
     );
-    const contributors = new Set<string>();
-    reviews.forEach((r) => r.userId && contributors.add(String(r.userId)));
-    comments.forEach((c) => c.userId && contributors.add(String(c.userId)));
     return {
-      totalInteractions: reviews.length + comments.length + totalLikes,
-      reviewsCount: reviews.length,
-      avgScore,
-      commentsCount: comments.length,
-      totalLikes,
-      contributorsCount: contributors.size,
+      series: seriesThreads.length,
+      threads: comments.filter((c) => !c.parentId).length,
+      replies: comments.filter((c) => Boolean(c.parentId)).length,
+      likes: totalLikes,
     };
-  }, [reviews, comments]);
+  }, [comments, seriesThreads.length]);
 
-  const filterEntry = (entry: any) => {
-    const media = resolveEntryMedia(entry);
-    if (mediaFilter === "anime" && media.isManga) return false;
-    if (mediaFilter === "manga" && !media.isManga) return false;
-    if (scope === "mine" && currentUser && entry.userId !== currentUser.uid) {
-      return false;
-    }
+  const filteredThreads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    const identity = resolveCommunityIdentity(entry, publicIdentities);
-    return [
-      media.title,
-      entry.text,
-      entry.content,
-      identity.displayName,
-      identity.profileHandle,
-    ]
-      .filter(Boolean)
-      .some((val) => String(val).toLowerCase().includes(q));
-  };
+    return seriesThreads.filter((group) => {
+      if (mediaFilter === "anime" && group.isManga) return false;
+      if (mediaFilter === "manga" && !group.isManga) return false;
+      if (mediaFilter === "movie" && !group.isMovie) return false;
+      if (
+        scopeFilter !== "all" &&
+        !group.scopes.some((s) => s.toLowerCase().startsWith(scopeFilter))
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        group.title.toLowerCase().includes(q) ||
+        group.comments.some((c) =>
+          String(c.text || c.content || "").toLowerCase().includes(q),
+        )
+      );
+    });
+  }, [seriesThreads, mediaFilter, scopeFilter, searchQuery]);
 
-  const filteredReviews = useMemo(
-    () => reviews.filter(filterEntry),
-    [reviews, mediaFilter, scope, currentUser, searchQuery, publicIdentities],
-  );
-  const filteredComments = useMemo(
-    () => comments.filter(filterEntry),
-    [comments, mediaFilter, scope, currentUser, searchQuery, publicIdentities],
-  );
+  const switchView = (next: "threads" | "history") => {
+    const params = new URLSearchParams(searchParams);
+    if (next === "history") params.set("view", "history");
+    else params.delete("view");
+    setSearchParams(params, { replace: true });
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
       <SEO
-        title="Community Reviews & Discussions | Anime Helix"
-        description="Explore public anime and manga reviews, ratings, spoiler-safe discussions, and live community engagement metrics on Anime Helix."
-        keywords="anime reviews, manga reviews, anime discussions, community ratings, Anime Helix"
+        title="Community Discussions | Anime Helix"
+        description="Join series-grouped anime and manga discussions by episode, season, chapter, or movie on Anime Helix. Open to read without signing in."
+        keywords="anime discussions, episode threads, manga chapters discussion, Anime Helix community"
         url="https://animehelix.web.app/community"
         pageType="CollectionPage"
       />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-14 space-y-6 w-full flex-1">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/10">
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#ffd700]/15 border border-[#ffd700]/35 text-[#ffd700] flex-shrink-0">
-              <Globe size={22} />
-            </span>
-            <div>
-              <h1 className="font-montserrat text-2xl sm:text-3xl font-extrabold text-white">
-                Community Reviews & Discussions
-              </h1>
-              <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-                Browse public reviews, ratings, and discussions across anime and
-                manga—no sign-in required to explore.
-              </p>
-            </div>
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-16 space-y-5 w-full flex-1">
+        {/* Clean editorial header — inline metrics, zero bloated KPI cards */}
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-white/10">
+          <div className="min-w-0">
+            <h1 className="font-montserrat text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              {viewMode === "history" ? "My Activity" : "Community Discussions"}
+            </h1>
+            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+              {viewMode === "history"
+                ? `${myComments.length} comments · ${myReviews.length} reviews — click any entry to jump to its series page`
+                : `${stats.series} active series · ${stats.threads} threads · ${stats.replies} replies · ${stats.likes} likes`}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             {currentUser && (
-              <>
-                <Link
-                  to="/my-reviews"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 hover:border-[#ffd700] hover:text-[#ffd700] px-3.5 py-2 text-xs font-bold text-neutral-200 transition-colors"
-                >
-                  <MessageCircle size={14} />
-                  <span>My Reviews</span>
-                </Link>
-                <Link
-                  to="/my-comments"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 hover:border-[#ffd700] hover:text-[#ffd700] px-3.5 py-2 text-xs font-bold text-neutral-200 transition-colors"
-                >
-                  <MessageSquare size={14} />
-                  <span>My Comments</span>
-                </Link>
-              </>
+              <AnimatedTabs
+                layoutId="community-view-mode"
+                activeId={viewMode}
+                onChange={switchView}
+                ariaLabel="Community view mode"
+                tabs={[
+                  { id: "threads", label: "Discussions" },
+                  { id: "history", label: "My Activity", count: myComments.length + myReviews.length },
+                ]}
+              />
             )}
-            <button
-              type="button"
-              onClick={() => void loadCommunityData(true)}
+            <SakugaButton
+              variant="ghost"
+              onClick={() => void loadThreads(true)}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd700]/35 bg-[#ffd700]/10 hover:bg-[#ffd700] text-[#ffd700] hover:text-black px-3.5 py-2 text-xs font-bold transition-colors disabled:opacity-50"
+              aria-label="Refresh discussions"
+              className="!px-3.5 !py-2 !text-xs"
             >
               <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-              <span>Refresh</span>
-            </button>
+              <span className="hidden sm:inline">Refresh</span>
+            </SakugaButton>
           </div>
         </header>
 
-        {/* Community Engagement Metrics */}
-        <section
-          aria-label="Global community engagement metrics"
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
-        >
-          <div className="rounded-2xl border border-white/10 bg-black/25 backdrop-blur-xl p-3.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <Activity size={13} className="text-[#ffd700]" />
-              Total Interactions
-            </span>
-            <strong className="mt-1.5 block font-montserrat text-xl font-extrabold text-white">
-              {metrics.totalInteractions}
-            </strong>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/25 backdrop-blur-xl p-3.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <MessageCircle size={13} className="text-[#ffd700]" />
-              Reviews
-            </span>
-            <strong className="mt-1.5 block font-montserrat text-xl font-extrabold text-white">
-              {metrics.reviewsCount}
-            </strong>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/25 backdrop-blur-xl p-3.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <Star size={13} className="text-[#ffd700]" />
-              Avg Rating
-            </span>
-            <strong className="mt-1.5 block font-montserrat text-xl font-extrabold text-[#ffd700]">
-              {metrics.avgScore}
-              {metrics.avgScore !== "—" ? " / 10" : ""}
-            </strong>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/25 backdrop-blur-xl p-3.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <MessageSquare size={13} className="text-[#ffd700]" />
-              Discussions
-            </span>
-            <strong className="mt-1.5 block font-montserrat text-xl font-extrabold text-white">
-              {metrics.commentsCount}
-            </strong>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/25 backdrop-blur-xl p-3.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <ThumbsUp size={13} className="text-[#ffd700]" />
-              Likes
-            </span>
-            <strong className="mt-1.5 block font-montserrat text-xl font-extrabold text-white">
-              {metrics.totalLikes}
-            </strong>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-black/25 backdrop-blur-xl p-3.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <Users size={13} className="text-[#ffd700]" />
-              Contributors
-            </span>
-            <strong className="mt-1.5 block font-montserrat text-xl font-extrabold text-white">
-              {metrics.contributorsCount}
-            </strong>
-          </div>
-        </section>
-
-        {/* Controls: Tabs + Media Filter + Personal vs Community + Search */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setActiveTab("reviews")}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-bold font-montserrat transition-all ${
-                  activeTab === "reviews"
-                    ? "bg-[#ffd700] text-black shadow-md"
-                    : "bg-white/5 text-neutral-300 hover:text-white"
-                }`}
-              >
-                <Star size={14} />
-                <span>All Reviews ({filteredReviews.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("discussions")}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-bold font-montserrat transition-all ${
-                  activeTab === "discussions"
-                    ? "bg-[#ffd700] text-black shadow-md"
-                    : "bg-white/5 text-neutral-300 hover:text-white"
-                }`}
-              >
-                <MessageSquare size={14} />
-                <span>All Discussions ({filteredComments.length})</span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-1 text-xs font-bold">
-                {(["all", "anime", "manga"] as const).map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    onClick={() => setMediaFilter(kind)}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 capitalize transition-colors ${
-                      mediaFilter === kind
-                        ? "bg-[#ffd700] text-black"
-                        : "text-neutral-300 hover:text-white"
-                    }`}
-                  >
-                    {kind === "anime" && <Tv size={12} />}
-                    {kind === "manga" && <BookOpen size={12} />}
-                    <span>{kind}</span>
-                  </button>
-                ))}
-              </div>
-
-              {currentUser && (
-                <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-1 text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setScope("all")}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors ${
-                      scope === "all"
-                        ? "bg-[#ffd700] text-black"
-                        : "text-neutral-300 hover:text-white"
-                    }`}
-                  >
-                    <Globe size={12} />
-                    <span>Community</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScope("mine")}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors ${
-                      scope === "mine"
-                        ? "bg-[#ffd700] text-black"
-                        : "text-neutral-300 hover:text-white"
-                    }`}
-                  >
-                    <User size={12} />
-                    <span>Mine</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="relative">
-            <Search
-              size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-            />
-            <input
-              type="text"
-              inputMode="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by series title, reviewer, or keywords..."
-              aria-label="Search community reviews and discussions"
-              className="w-full rounded-xl border border-white/10 bg-black/30 py-2.5 pl-10 pr-10 text-sm text-white placeholder-neutral-500 outline-none focus:border-[#ffd700]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear community search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-        </section>
-
-        {loadError && (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200 flex items-center justify-between gap-3">
-            <span>{loadError}</span>
-            <button
-              type="button"
-              onClick={() => void loadCommunityData(true)}
-              className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-bold hover:bg-red-500/30"
-            >
-              Retry
-            </button>
+        {!currentUser && viewMode === "threads" && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#121218]/90 px-3.5 py-2.5 text-xs text-neutral-300">
+            <Info size={14} className="text-[#ffd700] flex-shrink-0" />
+            <span>Open to read without signing in. Sign in on any title page only to post, reply, or paste an inline GIF/image URL.</span>
           </div>
         )}
 
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-36 rounded-2xl bg-white/[0.04] animate-pulse"
-              />
-            ))}
-          </div>
-        ) : activeTab === "reviews" ? (
-          filteredReviews.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {filteredReviews.map((rev) => {
-                const media = resolveEntryMedia(rev);
-                const identity = resolveCommunityIdentity(rev, publicIdentities);
-                const reviewRoute = `${media.route}?tab=reviews#review-${encodeURIComponent(rev.id)}`;
-                return (
-                  <article
-                    key={rev.id}
-                    className="rounded-2xl border border-white/10 bg-neutral-900/60 hover:border-[#ffd700]/35 p-4 sm:p-5 flex gap-4 transition-all"
-                  >
-                    {media.image && (
-                      <Link to={reviewRoute} className="flex-shrink-0">
-                        <ProgressiveImage
-                          src={media.image}
-                          alt={media.title}
-                          wrapperClassName="w-16 h-24 rounded-xl border border-white/10"
-                          className="w-full h-full object-cover"
-                        />
+        {viewMode === "history" && currentUser ? (
+          <section className="space-y-4">
+            <AnimatedTabs
+              layoutId="history-subtabs"
+              variant="underline"
+              activeId={historyTab}
+              onChange={setHistoryTab}
+              ariaLabel="Your activity type"
+              tabs={[
+                { id: "comments", label: "Comments", count: myComments.length },
+                { id: "reviews", label: "Reviews", count: myReviews.length },
+              ]}
+            />
+
+            {historyLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-28 rounded-2xl bg-white/[0.04] animate-pulse" />
+                ))}
+              </div>
+            ) : historyTab === "comments" ? (
+              myComments.length === 0 ? (
+                <div className="rounded-2xl border border-white/10 bg-[#111116]/90 py-14 text-center text-sm text-neutral-400">
+                  No comments yet. Open any series thread to start a conversation.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {myComments.map((entry) => {
+                    const media = resolveEntryMedia(entry);
+                    const target = `${media.route}?tab=discussion#comment-${encodeURIComponent(entry.id)}`;
+                    return (
+                      <Link key={entry.id} to={target} className="block">
+                        <SpotlightCard className="rounded-2xl p-4 flex gap-3.5 h-full">
+                          {media.image && (
+                            <ProgressiveImage
+                              src={media.image}
+                              alt={media.title}
+                              wrapperClassName="w-12 aspect-[2/3] rounded-lg border border-white/10 flex-shrink-0"
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-montserrat font-bold text-sm text-white truncate">
+                                {media.title}
+                              </span>
+                              <span className="text-[10px] font-bold text-[#ffd700] bg-[#ffd700]/10 border border-[#ffd700]/25 px-2 py-0.5 rounded-full flex-shrink-0">
+                                {formatCommentScopeLabel(entry)}
+                              </span>
+                            </div>
+                            <p className="text-xs text-neutral-300 line-clamp-2 leading-relaxed">
+                              {entry.text || entry.content}
+                            </p>
+                            <p className="text-[11px] text-neutral-500 pt-1">
+                              {formatDateDDMMYYYY(entry.createdAt) || "Recently"} · Open thread →
+                            </p>
+                          </div>
+                        </SpotlightCard>
                       </Link>
-                    )}
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <Link
-                            to={reviewRoute}
-                            className="font-montserrat font-bold text-sm sm:text-base text-white hover:text-[#ffd700] inline-flex items-center gap-1 truncate max-w-full"
-                          >
-                            <span className="truncate">{media.title}</span>
-                            <ExternalLink size={13} className="flex-shrink-0" />
-                          </Link>
-                          <div className="flex items-center gap-2 text-xs text-neutral-400 mt-0.5 flex-wrap">
-                            <Link
-                              to={`/user/${encodeURIComponent(identity.profileHandle)}`}
-                              className="font-semibold text-neutral-200 hover:text-[#ffd700]"
-                            >
-                              {identity.displayName}
-                            </Link>
-                            <span>·</span>
-                            <span>
-                              {formatDateDDMMYYYY(
-                                rev.updatedAt || rev.createdAt,
-                              ) || "Recently"}
+                    );
+                  })}
+                </div>
+              )
+            ) : myReviews.length === 0 ? (
+              <div className="rounded-2xl border border-white/10 bg-[#111116]/90 py-14 text-center text-sm text-neutral-400">
+                No reviews yet. Visit any anime or manga page to share your rating.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {myReviews.map((entry) => {
+                  const media = resolveEntryMedia(entry);
+                  const target = `${media.route}?tab=reviews#review-${encodeURIComponent(entry.id)}`;
+                  return (
+                    <Link key={entry.id} to={target} className="block">
+                      <SpotlightCard className="rounded-2xl p-4 flex gap-3.5 h-full">
+                        {media.image && (
+                          <ProgressiveImage
+                            src={media.image}
+                            alt={media.title}
+                            wrapperClassName="w-12 aspect-[2/3] rounded-lg border border-white/10 flex-shrink-0"
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-montserrat font-bold text-sm text-white truncate">
+                              {media.title}
                             </span>
-                            <span className="uppercase text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
-                              {media.isManga ? "Manga" : "Anime"}
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#ffd700] bg-[#ffd700]/10 border border-[#ffd700]/25 px-2 py-0.5 rounded-full flex-shrink-0">
+                              <Star size={11} fill="#ffd700" />
+                              {entry.rating}/10
                             </span>
                           </div>
+                          <p className="text-xs text-neutral-300 line-clamp-3 leading-relaxed">
+                            {entry.text || entry.content}
+                          </p>
+                          <p className="text-[11px] text-neutral-500 pt-1">
+                            {formatDateDDMMYYYY(entry.updatedAt || entry.createdAt) || "Recently"} · Edit review →
+                          </p>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ffd700]/15 border border-[#ffd700]/35 px-2.5 py-1 text-xs font-bold text-[#ffd700] flex-shrink-0">
-                          <Star size={12} fill="#ffd700" />
-                          {Number(rev.rating || 0)}/10
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed line-clamp-4 whitespace-pre-line">
-                        {rev.text || rev.content}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-white/10 bg-neutral-900/40 py-16 text-center text-sm text-neutral-400">
-              No community reviews match this filter yet.
-            </div>
-          )
-        ) : filteredComments.length > 0 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {filteredComments.map((comm) => {
-              const media = resolveEntryMedia(comm);
-              const identity = resolveCommunityIdentity(comm, publicIdentities);
-              const discussionRoute = `${media.route}?tab=discussion#comment-${encodeURIComponent(comm.id)}`;
-              return (
-                <article
-                  key={comm.id}
-                  className="rounded-2xl border border-white/10 bg-neutral-900/60 hover:border-[#ffd700]/35 p-4 sm:p-5 flex gap-4 transition-all"
-                >
-                  {media.image && (
-                    <Link to={discussionRoute} className="flex-shrink-0">
-                      <ProgressiveImage
-                        src={media.image}
-                        alt={media.title}
-                        wrapperClassName="w-16 h-24 rounded-xl border border-white/10"
-                        className="w-full h-full object-cover"
-                      />
+                      </SpotlightCard>
                     </Link>
-                  )}
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <Link
-                          to={discussionRoute}
-                          className="font-montserrat font-bold text-sm sm:text-base text-white hover:text-[#ffd700] inline-flex items-center gap-1 truncate max-w-full"
-                        >
-                          <span className="truncate">{media.title}</span>
-                          <ExternalLink size={13} className="flex-shrink-0" />
-                        </Link>
-                        <div className="flex items-center gap-2 text-xs text-neutral-400 mt-0.5 flex-wrap">
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        ) : (
+          <>
+            {/* Single compact, responsive toolbar — content immediately visible above the fold */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <AnimatedTabs
+                layoutId="community-media-filter"
+                activeId={mediaFilter}
+                onChange={setMediaFilter}
+                ariaLabel="Filter discussions by format"
+                tabs={[
+                  { id: "all", label: "All" },
+                  { id: "anime", label: "Anime", icon: <Tv size={13} /> },
+                  { id: "manga", label: "Manga", icon: <BookOpen size={13} /> },
+                  { id: "movie", label: "Movie", icon: <Film size={13} /> },
+                ]}
+              />
+
+              <div className="relative w-full md:w-72">
+                <Search
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10 text-neutral-400 pointer-events-none"
+                />
+                <input
+                  type="text"
+                  inputMode="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter series or keywords..."
+                  className="w-full rounded-full border border-white/12 bg-[#111116]/95 py-2 pl-9 pr-9 text-xs sm:text-sm text-white placeholder-neutral-500 outline-none focus:border-[#ffd700]/70 transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear filter"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {(["all", "overall", "season", "ep", "ch", "movie"] as const).map((sc) => (
+                <button
+                  key={sc}
+                  type="button"
+                  onClick={() => setScopeFilter(sc)}
+                  className={`flex-shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold capitalize border transition-colors ${
+                    scopeFilter === sc
+                      ? "bg-[#ffd700]/15 text-[#ffd700] border-[#ffd700]/45"
+                      : "bg-transparent text-neutral-400 border-white/10 hover:text-white hover:border-white/25"
+                  }`}
+                >
+                  {sc === "ep" ? "Episode" : sc === "ch" ? "Chapter" : sc}
+                </button>
+              ))}
+            </div>
+
+            {loadError && (
+              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs sm:text-sm text-red-200 flex items-center justify-between gap-3">
+                <span>{loadError}</span>
+                <button
+                  type="button"
+                  onClick={() => void loadThreads(true)}
+                  className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-bold"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {/* Series Thread Feed — straight into the actual anime/manga conversations */}
+            {loading ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="h-52 rounded-2xl bg-white/[0.04] animate-pulse" />
+                ))}
+              </div>
+            ) : filteredThreads.length > 0 ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {filteredThreads.map((group) => {
+                  const previewComments = group.comments
+                    .filter((c) => !c.parentId)
+                    .slice(0, 2);
+                  return (
+                    <SpotlightCard
+                      key={group.key}
+                      as="article"
+                      className="rounded-2xl p-4 sm:p-5 flex flex-col gap-4"
+                    >
+                      <div className="flex gap-3.5 items-start">
+                        {group.image && (
                           <Link
-                            to={`/user/${encodeURIComponent(identity.profileHandle)}`}
-                            className="font-semibold text-neutral-200 hover:text-[#ffd700]"
+                            to={`${group.route}?tab=discussion`}
+                            className="flex-shrink-0 group"
                           >
-                            {identity.displayName}
+                            <ProgressiveImage
+                              src={group.image}
+                              alt={group.title}
+                              wrapperClassName="w-16 sm:w-[72px] aspect-[2/3] rounded-xl border border-white/10"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
                           </Link>
-                          <span>·</span>
-                          <span>
-                            {formatDateDDMMYYYY(comm.createdAt) || "Recently"}
-                          </span>
-                          {comm.parentId && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
-                              Reply
+                        )}
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <Link
+                              to={`${group.route}?tab=discussion`}
+                              className="font-montserrat font-extrabold text-base sm:text-lg text-white hover:text-[#ffd700] leading-snug line-clamp-1 transition-colors"
+                            >
+                              {group.title}
+                            </Link>
+                            <span className="flex-shrink-0 rounded-md border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-300">
+                              {group.isManga ? "Manga" : group.isMovie ? "Movie" : "Anime"}
                             </span>
-                          )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
+                            <span className="inline-flex items-center gap-1">
+                              <MessageSquare size={12} className="text-neutral-500" />
+                              {group.rootCount} {group.rootCount === 1 ? "thread" : "threads"}
+                            </span>
+                            <span>{group.replyCount} {group.replyCount === 1 ? "reply" : "replies"}</span>
+                            <span className="inline-flex items-center gap-1">
+                              <ThumbsUp size={12} className="text-[#ffd700]" />
+                              {group.totalLikes}
+                            </span>
+                            <span>{formatDateDDMMYYYY(group.latestAt) || "Recent"}</span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {group.scopes.slice(0, 4).map((sc) => (
+                              <span
+                                key={sc}
+                                className="rounded-full bg-[#ffd700]/10 border border-[#ffd700]/25 px-2 py-0.5 text-[10px] font-semibold text-[#ffd700]"
+                              >
+                                {sc}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-xs font-semibold text-neutral-300 flex-shrink-0">
-                        <ThumbsUp size={12} className="text-[#ffd700]" />
-                        {comm.likes?.length || 0}
-                      </span>
-                    </div>
-                    {comm.isSpoiler ? (
-                      <Link
-                        to={discussionRoute}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-200"
-                      >
-                        Spoiler-protected comment · Open discussion to view
-                      </Link>
-                    ) : (
-                      <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed line-clamp-3 whitespace-pre-line">
-                        {comm.text || comm.content}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-white/10 bg-neutral-900/40 py-16 text-center text-sm text-neutral-400">
-            No community discussions match this filter yet.
-          </div>
+
+                      <div className="space-y-2 border-t border-white/[0.08] pt-3">
+                        {previewComments.map((comm) => {
+                          const identity = resolveCommunityIdentity(comm, publicIdentities);
+                          const mediaUrls = comm.isSpoiler
+                            ? []
+                            : extractInlineMediaUrls(String(comm.text || comm.content || ""), 1);
+                          return (
+                            <Link
+                              key={comm.id}
+                              to={`${group.route}?tab=discussion#comment-${encodeURIComponent(comm.id)}`}
+                              className="block rounded-xl border border-white/[0.07] bg-white/[0.025] hover:bg-white/[0.05] hover:border-white/20 px-3 py-2.5 transition-colors"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span className="font-semibold text-neutral-200 truncate">
+                                  {identity.displayName}
+                                  <span className="text-neutral-500 font-normal ml-1.5">
+                                    · {formatCommentScopeLabel(comm)}
+                                  </span>
+                                </span>
+                                <span className="text-neutral-500 flex-shrink-0">
+                                  {formatDateDDMMYYYY(comm.createdAt) || "Recent"}
+                                </span>
+                              </div>
+                              {comm.isSpoiler ? (
+                                <p className="text-xs text-amber-300/90 mt-1">
+                                  Spoiler-protected — open thread to reveal
+                                </p>
+                              ) : (
+                                <>
+                                  <p className="text-xs sm:text-[13px] text-neutral-300 line-clamp-2 mt-1 leading-relaxed">
+                                    {comm.text || comm.content}
+                                  </p>
+                                  {mediaUrls.length > 0 && (
+                                    <img
+                                      src={mediaUrls[0]}
+                                      alt="Shared GIF or image"
+                                      className="mt-2 max-h-32 rounded-lg border border-white/10 object-cover"
+                                      loading="lazy"
+                                      onError={(e) => {
+                                        e.currentTarget.style.display = "none";
+                                      }}
+                                    />
+                                  )}
+                                </>
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex justify-end pt-0.5">
+                        <Link
+                          to={`${group.route}?tab=discussion`}
+                          className="inline-flex items-center gap-1 text-xs font-montserrat font-bold text-[#ffd700] hover:text-[#ffe96b] transition-colors"
+                        >
+                          <span>Open discussion</span>
+                          <ArrowUpRight size={14} />
+                        </Link>
+                      </div>
+                    </SpotlightCard>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-white/10 bg-[#111116]/90 py-16 text-center text-sm text-neutral-400">
+                No discussion threads match this filter yet.
+              </div>
+            )}
+          </>
         )}
       </main>
       <Footer />

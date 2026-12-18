@@ -54,7 +54,7 @@ const SharedFavourites: React.FC = () => {
         {payload && <SharedOwnerCard owner={payload.owner} />}
 
         {!payload ? (
-          <section className="shared-list-empty">
+          <section className="shared-list-empty frosted-liquid rounded-3xl">
             <Heart size={38} />
             <h2>This shared tier list is unavailable</h2>
             <p>The link may be incomplete, invalid or from an older format.</p>

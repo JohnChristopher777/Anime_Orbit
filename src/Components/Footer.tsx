@@ -1,6 +1,22 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, Compass, Heart, ListTodo, User, Flame, Calendar, Layers, BookOpen, Brain, MessageCircle, GitBranch, Bell } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  Brain,
+  Calendar,
+  Compass,
+  Flame,
+  GitBranch,
+  Globe,
+  Heart,
+  Layers,
+  ListTodo,
+  MessageCircle,
+  User,
+} from "lucide-react";
+import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
+import DayModeToggle from "./ui/DayModeToggle";
 
 export const Footer: React.FC = () => {
   const handleScrollTop = () => {
@@ -8,10 +24,8 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="relative bg-[#0c0c10] border-t-2 border-[#ffd700]/30 pt-14 pb-8 px-6 sm:px-12 text-white font-inter mt-auto overflow-hidden">
-      {/* Golden Cosmic Ambient Glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-32 bg-[#ffd700]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-32 bg-[#ffea00]/10 rounded-full blur-3xl pointer-events-none" />
+    <footer className="relative bg-[#07070c] pt-14 pb-8 px-6 sm:px-10 text-white font-inter mt-auto overflow-hidden">
+      <div className="absolute top-0 left-1/4 w-96 h-28 bg-[#ffd700]/[0.07] rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 mb-10 relative z-10">
         {/* Col 1: Brand & Tagline */}
@@ -19,58 +33,53 @@ export const Footer: React.FC = () => {
           <Link
             to="/"
             onClick={handleScrollTop}
-            className="flex items-center gap-1.5 font-montserrat font-bold text-2xl tracking-tight"
+            data-sakuga="slash"
+            className="inline-flex items-center gap-1 font-montserrat font-extrabold text-2xl tracking-tight"
           >
-            <span className="text-[#ffd700] drop-shadow-[0_0_18px_rgba(255,215,0,0.7)]">
-              ANIME
+            <span className="text-[#ffd700] drop-shadow-[0_0_16px_rgba(255,215,0,0.5)]">
+              ANiME
             </span>
-            <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-              Helix
-            </span>
+            <span className="text-white">Helix</span>
           </Link>
-          <p className="text-sm text-neutral-300 leading-relaxed max-w-xs">
-            Follow every strand of your anime and manga journey. Track episodes and chapters, keep notes, build tier lists, and explore connected stories.
+          <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">
+            Follow every strand of your anime and manga journey. Track episodes and chapters, keep notes, build tier lists, and join threaded discussions.
           </p>
           <p className="text-xs text-neutral-500">Formerly Anime Orbit.</p>
-          <div className="pt-1 flex items-center gap-2 text-sm font-bold text-[#ffd700]">
-            <Sparkles size={14} className="text-[#ffd700] animate-pulse" />
-            <span>Built for true anime enthusiasts</span>
-          </div>
         </div>
 
         {/* Col 2: Explore Channels */}
         <div>
-          <h4 className="font-montserrat font-bold text-sm text-[#ffd700] uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Compass size={15} />
-            <span>Explore Universe</span>
+          <h4 className="font-montserrat font-bold text-xs text-[#ffd700] uppercase tracking-[0.14em] mb-4 flex items-center gap-2">
+            <Compass size={14} />
+            <span>Explore</span>
           </h4>
           <ul className="space-y-2.5 text-sm text-neutral-300">
             <li>
-              <Link to="/popular" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/popular" onClick={handleScrollTop} className="helix-link">
                 <Flame size={13} className="text-[#ffd700]" />
                 <span>Popular Anime</span>
               </Link>
             </li>
             <li>
-              <Link to="/airing" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/airing" onClick={handleScrollTop} className="helix-link">
                 <Flame size={13} className="text-[#ffd700]" />
                 <span>Top Airing Series</span>
               </Link>
             </li>
             <li>
-              <Link to="/upcoming" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/upcoming" onClick={handleScrollTop} className="helix-link">
                 <Calendar size={13} className="text-[#ffd700]" />
                 <span>Upcoming Releases</span>
               </Link>
             </li>
             <li>
-              <Link to="/genres" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/genres" onClick={handleScrollTop} className="helix-link">
                 <Layers size={13} className="text-[#ffd700]" />
-                <span>Genre Universe Explorer</span>
+                <span>Genre Explorer</span>
               </Link>
             </li>
             <li>
-              <Link to="/franchises" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/franchises" onClick={handleScrollTop} className="helix-link">
                 <GitBranch size={13} className="text-[#ffd700]" />
                 <span>Franchise Guides</span>
               </Link>
@@ -80,31 +89,31 @@ export const Footer: React.FC = () => {
 
         {/* Col 3: Personal Hub */}
         <div>
-          <h4 className="font-montserrat font-bold text-sm text-[#ffd700] uppercase tracking-wider mb-4 flex items-center gap-2">
-            <User size={15} />
+          <h4 className="font-montserrat font-bold text-xs text-[#ffd700] uppercase tracking-[0.14em] mb-4 flex items-center gap-2">
+            <User size={14} />
             <span>Personal Hub</span>
           </h4>
           <ul className="space-y-2.5 text-sm text-neutral-300">
             <li>
-              <Link to="/watchlist" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/watchlist" onClick={handleScrollTop} className="helix-link">
                 <ListTodo size={13} className="text-[#ffd700]" />
                 <span>My Watchlist</span>
               </Link>
             </li>
             <li>
-              <Link to="/favourites" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/favourites" onClick={handleScrollTop} className="helix-link">
                 <Heart size={13} className="text-[#ffd700]" />
                 <span>Favorites & Tier List</span>
               </Link>
             </li>
             <li>
-              <Link to="/profile" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/profile" onClick={handleScrollTop} className="helix-link">
                 <User size={13} className="text-[#ffd700]" />
-                <span>Profile & Custom Avatar</span>
+                <span>Profile & Stats</span>
               </Link>
             </li>
             <li>
-              <Link to="/about" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/about" onClick={handleScrollTop} className="helix-link">
                 <Compass size={13} className="text-[#ffd700]" />
                 <span>About Anime Helix</span>
               </Link>
@@ -114,56 +123,62 @@ export const Footer: React.FC = () => {
 
         {/* Col 4: Manga & Community */}
         <div>
-          <h4 className="font-montserrat font-bold text-sm text-[#ffd700] uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Sparkles size={15} />
+          <h4 className="font-montserrat font-bold text-xs text-[#ffd700] uppercase tracking-[0.14em] mb-4 flex items-center gap-2">
+            <Globe size={14} />
             <span>Manga & Community</span>
           </h4>
           <ul className="space-y-2.5 text-sm text-neutral-300">
             <li>
-              <Link to="/manga" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/manga" onClick={handleScrollTop} className="helix-link">
                 <BookOpen size={13} className="text-[#ffd700]" />
                 <span>Browse Manga</span>
               </Link>
             </li>
             <li>
-              <Link to="/discovery" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/discovery" onClick={handleScrollTop} className="helix-link">
                 <Brain size={13} className="text-[#ffd700]" />
                 <span>Anime Discovery</span>
               </Link>
             </li>
             <li>
-              <Link to="/digest" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/digest" onClick={handleScrollTop} className="helix-link">
                 <Bell size={13} className="text-[#ffd700]" />
-                <span>Anime Digest</span>
+                <span>Notifications & Digest</span>
               </Link>
             </li>
             <li>
-              <Link to="/my-reviews" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
+              <Link to="/community" onClick={handleScrollTop} className="helix-link">
+                <Globe size={13} className="text-[#ffd700]" />
+                <span>Community Threads</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/community?view=history" onClick={handleScrollTop} className="helix-link">
                 <MessageCircle size={13} className="text-[#ffd700]" />
-                <span>My Anime Reviews</span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/my-comments" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
-                <Sparkles size={13} className="text-[#ffd700]" />
-                <span>Community Discussions</span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/about" onClick={handleScrollTop} className="hover:text-[#ffd700] transition-colors flex items-center gap-2">
-                <Compass size={13} className="text-[#ffd700]" />
-                <span>How Stories Are Born</span>
+                <span>My Activity</span>
               </Link>
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto border-t border-[#ffd700]/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-sm text-neutral-400">
+      {/* Signature Dot-Matrix Halftone Wordmark Branding */}
+      <div className="max-w-7xl mx-auto pt-4 pb-6 select-none overflow-hidden" aria-hidden="true">
+        <div className="helix-dot-brand">ANIME HELIX</div>
+      </div>
+
+      <div className="max-w-7xl mx-auto border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-neutral-500 relative z-10">
         <div>
-          © {new Date().getFullYear()} <span className="text-[#ffd700] font-bold">Anime Helix</span> | All anime, manga artwork, and metadata belong to their respective creators.
+          © {new Date().getFullYear()}{" "}
+          <span className="font-bold" style={{ color: "var(--helix-active-accent, #ffd700)" }}>Anime Helix</span> · Artwork and metadata belong to their respective creators.
         </div>
-     
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <DayModeToggle />
+          <SeasonSwitcher />
+          <span className="tracking-widest uppercase text-[10px] text-neutral-600">
+            Orbit · Discover · Track · Discuss
+          </span>
+        </div>
       </div>
     </footer>
   );

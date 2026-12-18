@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { registerCachedArt } from "../utils/cachedMediaArt";
 
 interface ProgressiveImageProps
   extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> {
@@ -96,6 +97,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
         className={`${className} ${isLoading ? "opacity-0" : "opacity-100"}`}
         onLoad={(event) => {
           setIsLoading(false);
+          if (!usingFallback && resolvedSrc) registerCachedArt(resolvedSrc);
           onLoad?.(event);
         }}
         onError={(event) => {

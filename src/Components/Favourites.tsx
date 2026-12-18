@@ -51,6 +51,9 @@ import {
 import { usePublicShareOwner } from "../hooks/usePublicShareOwner";
 import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
+import AnimatedTabs from "./ui/AnimatedTabs";
+import SakugaButton from "./ui/SakugaButton";
+import SpotlightCard from "./ui/SpotlightCard";
 
 interface Tier {
   id: string;
@@ -1322,7 +1325,7 @@ export const Favourites: React.FC = () => {
     }
     if (rank === 4 || rank === 5) {
       return (
-        <div className="absolute top-1 left-1 z-20 flex items-center gap-0.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-[10px] px-1.5 py-0.5 rounded-md shadow-md border border-purple-300">
+        <div className="absolute top-1 left-1 z-20 flex items-center gap-0.5 bg-[#1b1b24] text-[#ffd700] font-bold text-[10px] px-1.5 py-0.5 rounded-md shadow-md border border-[#ffd700]/55">
           <Sparkles size={9} />
           <span>#{rank}</span>
         </div>
@@ -1440,13 +1443,15 @@ export const Favourites: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 space-y-6 sm:space-y-8 flex-1 w-full">
         {/* Header & Controls */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <Heart size={30} className="text-yellow-500 fill-yellow-500" />
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-[#ffd700]/35 bg-[#ffd700]/12 text-[#ffd700]">
+              <Heart size={20} className="fill-[#ffd700]" />
+            </span>
             <h1 className="text-2xl sm:text-3xl font-bold font-montserrat text-white">
               Favorites
             </h1>
-            <span className="text-xs font-bold text-neutral-400 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold text-neutral-300 bg-white/5 border border-white/10 px-3 py-1 rounded-full whitespace-nowrap">
               {favoriteMedia === "anime"
                 ? `${favourites.length} Anime`
                 : `${mangaFavourites.length} Manga`}
@@ -1454,86 +1459,67 @@ export const Favourites: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="flex rounded-full border border-white/10 bg-white/5 p-1 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedAnimeId(null);
-                  setFavoriteMedia("anime");
-                }}
-                className={`rounded-full px-4 py-1.5 ${favoriteMedia === "anime" ? "bg-[#ffd700] text-black" : "text-neutral-300"}`}
-              >
-                Anime
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedAnimeId(null);
-                  setFavoriteMedia("manga");
-                  setMergeFranchises(false);
-                }}
-                className={`rounded-full px-4 py-1.5 ${favoriteMedia === "manga" ? "bg-[#ffd700] text-black" : "text-neutral-300"}`}
-              >
-                Manga
-              </button>
-            </div>
-            {/* Add Anime to Pool Button */}
+            <AnimatedTabs<"anime" | "manga">
+              layoutId="favourites-media-tabs"
+              variant="pill"
+              ariaLabel="Choose favorites type"
+              activeId={favoriteMedia}
+              onChange={(nextMedia) => {
+                setSelectedAnimeId(null);
+                setFavoriteMedia(nextMedia);
+                if (nextMedia === "manga") setMergeFranchises(false);
+              }}
+              tabs={[
+                { id: "anime", label: "Anime" },
+                { id: "manga", label: "Manga" },
+              ]}
+            />
+            {/* Add Anime/Manga to Pool Button */}
             {favoriteMedia === "anime" ? (
-              <button
+              <SakugaButton
+                effect="slash"
                 onClick={() => setShowAddAnimeModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ffd700] hover:bg-[#ffea00] text-black font-montserrat font-bold text-xs transition-all shadow-[0_0_12px_rgba(255,215,0,0.3)] hover:scale-105 cursor-pointer"
+                className="px-3.5 py-1.5 text-xs"
               >
                 <Plus size={14} />
                 <span>Add Anime</span>
-              </button>
+              </SakugaButton>
             ) : (
-              <button
-                type="button"
+              <SakugaButton
+                effect="slash"
                 onClick={() => {
                   setMangaSearchQuery("");
                   setShowAddMangaModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd700] px-3.5 py-2 text-xs font-bold text-black"
+                className="px-3.5 py-1.5 text-xs"
               >
                 <Plus size={14} />
-                Add Manga
-              </button>
+                <span>Add Manga</span>
+              </SakugaButton>
             )}
 
             {/* View Toggle */}
-            <div className="bg-white/5 p-1 rounded-full border border-white/10 flex items-center">
-              <button
-                onClick={() => setViewMode("tier")}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-montserrat font-bold text-xs transition-all cursor-pointer ${
-                  viewMode === "tier"
-                    ? "bg-[#ffd700] text-black shadow-md"
-                    : "text-neutral-300 hover:text-white"
-                }`}
-              >
-                <Layers size={14} />
-                <span>Tier List</span>
-              </button>
-              <button
-                onClick={() => setViewMode("grid")}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-montserrat font-bold text-xs transition-all cursor-pointer ${
-                  viewMode === "grid"
-                    ? "bg-[#ffd700] text-black shadow-md"
-                    : "text-neutral-300 hover:text-white"
-                }`}
-              >
-                <Grid size={14} />
-                <span>Grid View</span>
-              </button>
-            </div>
+            <AnimatedTabs<"tier" | "grid">
+              layoutId="favourites-view-tabs"
+              variant="pill"
+              ariaLabel="Choose favorites layout"
+              activeId={viewMode}
+              onChange={setViewMode}
+              tabs={[
+                { id: "tier", label: "Tier List", icon: <Layers size={13} /> },
+                { id: "grid", label: "Grid View", icon: <Grid size={13} /> },
+              ]}
+            />
 
             {favoriteMedia === "anime" && (
               <button
                 type="button"
+                data-sakuga="impact"
                 onClick={() => setMergeFranchises((value) => !value)}
                 aria-pressed={mergeFranchises}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border font-montserrat font-bold text-xs transition-colors ${
                   mergeFranchises
-                    ? "bg-violet-400/20 border-violet-300/60 text-violet-200"
+                    ? "bg-[#ffd700]/15 border-[#ffd700]/55 text-[#ffd700]"
                     : "bg-white/5 border-white/15 text-neutral-300 hover:text-white"
                 }`}
               >
@@ -1748,7 +1734,7 @@ export const Favourites: React.FC = () => {
           </div>
         ) : viewMode === "grid" && !mergeFranchises ? (
           activeGridItems.length === 0 ? (
-            <div className="text-center py-20 bg-neutral-900/40 rounded-2xl border border-white/5 space-y-4">
+            <SpotlightCard className="text-center py-20 px-6 bg-[#0f0f15]/90 rounded-2xl border border-white/10 space-y-4">
               {favoriteMedia === "manga" ? (
                 <BookOpen size={35} className="mx-auto text-[#ffd700]" />
               ) : (
@@ -1757,19 +1743,19 @@ export const Favourites: React.FC = () => {
               <p className="font-montserrat font-bold text-lg text-white">
                 No favorite {favoriteMedia} yet
               </p>
-              <button
-                type="button"
+              <SakugaButton
+                effect="slash"
                 onClick={() =>
                   favoriteMedia === "manga"
                     ? setShowAddMangaModal(true)
                     : setShowAddAnimeModal(true)
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-[#ffd700] px-5 py-2.5 text-xs font-bold text-black"
+                className="px-5 py-2.5 text-xs"
               >
                 <Plus size={14} /> Add{" "}
                 {favoriteMedia === "manga" ? "Manga" : "Anime"}
-              </button>
-            </div>
+              </SakugaButton>
+            </SpotlightCard>
           ) : (
             <div className="favorite-grid-view">
               {activeGridItems.map((item: any) => {
@@ -1784,7 +1770,7 @@ export const Favourites: React.FC = () => {
                     : linearRankMap.has(item.mal_id);
                 return (
                   <article key={item.mal_id} className="favorite-grid-card">
-                    <Link to={`/${favoriteMedia}/${item.mal_id}`}>
+                    <Link to={`/${favoriteMedia}/${item.mal_id}`} data-sakuga="pulse" className="sakuga-shine">
                       <ProgressiveImage
                         src={image}
                         fallbackSrc="/lost.jpg"

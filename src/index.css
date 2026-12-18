@@ -19723,3 +19723,2145 @@ a,
         display: none !important;
     }
 }
+
+/* ============================================================================
+   Anime Helix — Frosted Liquid Glass, Pill Nav & Mobile-Safe Sakuga VFX
+   ============================================================================ */
+:root {
+    --helix-bg: #0b0b0f;
+    --helix-glass: rgba(18, 18, 24, 0.58);
+    --helix-glass-strong: rgba(15, 15, 20, 0.78);
+    --helix-tint: rgba(255, 215, 0, 0.08);
+    --helix-gold: #ffd700;
+    --helix-border: rgba(255, 255, 255, 0.14);
+    --helix-border-gold: rgba(255, 215, 0, 0.36);
+    --helix-specular: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --helix-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.07) 100%);
+    backdrop-filter: blur(28px) saturate(210%);
+    -webkit-backdrop-filter: blur(28px) saturate(210%);
+    border: none !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 1px 0 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 40px rgba(0, 0, 0, 0.36);
+    transition: background-color 200ms var(--helix-ease),
+        box-shadow 200ms var(--helix-ease),
+        transform 200ms var(--helix-ease);
+}
+
+.liquid-glass-pill {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.08) 100%);
+    backdrop-filter: blur(30px) saturate(220%);
+    -webkit-backdrop-filter: blur(30px) saturate(220%);
+    border: none !important;
+    border-radius: 9999px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 14px 38px rgba(0, 0, 0, 0.4);
+}
+
+.liquid-glass-pill--top {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border: none !important;
+    border-radius: 9999px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 10px 28px rgba(0, 0, 0, 0.3);
+}
+
+/* Hidden scrollbar utility for horizontal pill/tab strips */
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Aceternity Spotlight Card */
+.aceternity-spotlight {
+    position: relative;
+    overflow: hidden;
+    background: rgba(15, 15, 20, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition: border-color 200ms var(--helix-ease),
+        transform 200ms var(--helix-ease),
+        box-shadow 200ms var(--helix-ease);
+}
+
+.aceternity-spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        var(--spot-color, rgba(255, 215, 0, 0.1)),
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 260ms ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .aceternity-spotlight:hover::before {
+        opacity: 1;
+    }
+    .aceternity-spotlight:hover {
+        border-color: rgba(255, 215, 0, 0.32);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+}
+
+.aceternity-spotlight > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Sakuga 2-frame impact ring */
+@keyframes sakuga-impact {
+    0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+    }
+}
+
+.sakuga-impact-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    animation: sakuga-impact 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 0;
+}
+
+/* Sakuga key-frame diagonal gold sheen sweep (GPU transform only) */
+.sakuga-shine {
+    position: relative;
+    overflow: hidden;
+}
+
+.sakuga-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        115deg,
+        transparent 28%,
+        rgba(255, 215, 0, 0.18) 50%,
+        transparent 72%
+    );
+    transform: translateX(-125%);
+    transition: transform 520ms var(--helix-ease);
+    pointer-events: none;
+}
+
+.sakuga-shine:hover::after {
+    transform: translateX(125%);
+}
+
+/* Aceternity-inspired hover card border glow */
+.sakuga-card {
+    position: relative;
+    transition: transform 240ms var(--helix-ease),
+        border-color 240ms var(--helix-ease),
+        box-shadow 240ms var(--helix-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .sakuga-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--helix-border-gold);
+        box-shadow:
+            var(--helix-specular),
+            0 14px 36px rgba(0, 0, 0, 0.45),
+            0 0 22px rgba(255, 215, 0, 0.1);
+    }
+}
+
+/* Ambient live pulse for active community threads */
+@keyframes helix-pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.86);
+    }
+}
+
+.helix-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--helix-gold);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+    animation: helix-pulse 2.2s ease-in-out infinite;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* Inline pasted GIF/image attachment preview inside discussions */
+.comment-media-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+}
+
+.comment-media-preview {
+    max-width: min(100%, 340px);
+    max-height: 240px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    object-fit: cover;
+    background: rgba(0, 0, 0, 0.4);
+    display: block;
+}
+
+/* Clamp backdrop blur on mobile GPUs to keep scrolling smooth */
+@media (max-width: 767px) {
+    .liquid-glass,
+    .liquid-glass-pill,
+    .liquid-glass-pill--top {
+        backdrop-filter: blur(10px) saturate(150%);
+        -webkit-backdrop-filter: blur(10px) saturate(150%);
+    }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .sakuga-shine::after,
+    .helix-live-dot,
+    .helix-orbit-ring,
+    .helix-beam,
+    .helix-sparkle,
+    .moving-border-beam {
+        animation: none !important;
+        transition: none !important;
+    }
+    .sakuga-card:hover {
+        transform: none;
+    }
+}
+
+/* Force whisper-thin neutral dark scrollbars across every container (overrides legacy yellow theme rules) */
+html,
+body,
+* {
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+    width: 6px !important;
+    height: 6px !important;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+    background: transparent !important;
+    border: none !important;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-radius: 9999px !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 215, 0, 0.45) !important;
+}
+
+/* ============================================================================
+   3D Orbital Helix Background (HelixOrbitalBackground.tsx)
+   ============================================================================ */
+.helix-bg-scene {
+    background: #07070c;
+}
+
+.helix-bg-base {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 215, 0, 0.14), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 25%, rgba(255, 166, 0, 0.08), transparent 60%),
+        radial-gradient(ellipse 60% 55% at 15% 75%, rgba(148, 163, 184, 0.06), transparent 60%),
+        linear-gradient(180deg, #090910 0%, #07070c 55%, #060609 100%);
+}
+
+.helix-orbit-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1100px;
+    transform-style: preserve-3d;
+}
+
+.helix-orbit-ring {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 215, 0, 0.18);
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.helix-orbit-ring--outer {
+    width: min(88vw, 980px);
+    height: min(88vw, 980px);
+    transform: rotateX(72deg) rotateZ(0deg);
+    animation: helix-orbit-spin-outer 38s linear infinite;
+    box-shadow: inset 0 0 40px rgba(255, 215, 0, 0.05), 0 0 50px rgba(255, 215, 0, 0.04);
+}
+
+.helix-orbit-ring--inner {
+    width: min(62vw, 680px);
+    height: min(62vw, 680px);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: rotateX(68deg) rotateY(22deg) rotateZ(0deg);
+    animation: helix-orbit-spin-inner 28s linear infinite reverse;
+}
+
+.helix-orbit-ring--vertical {
+    width: min(44vw, 520px);
+    height: min(44vw, 520px);
+    border-color: rgba(255, 215, 0, 0.1);
+    border-style: dashed;
+    transform: rotateX(76deg) rotateY(-28deg);
+    animation: helix-orbit-spin-outer 46s linear infinite reverse;
+}
+
+.helix-orbit-node {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #ffd700;
+    box-shadow: 0 0 18px 4px rgba(255, 215, 0, 0.65);
+    transform: translateX(-50%);
+}
+
+.helix-orbit-node--opposite {
+    top: auto;
+    bottom: -4px;
+    width: 6px;
+    height: 6px;
+    background: #fff3b0;
+}
+
+@keyframes helix-orbit-spin-outer {
+    from {
+        transform: rotateX(72deg) rotateZ(0deg);
+    }
+    to {
+        transform: rotateX(72deg) rotateZ(360deg);
+    }
+}
+
+@keyframes helix-orbit-spin-inner {
+    from {
+        transform: rotateX(68deg) rotateY(22deg) rotateZ(0deg);
+    }
+    to {
+        transform: rotateX(68deg) rotateY(22deg) rotateZ(360deg);
+    }
+}
+
+.helix-grid-floor {
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    bottom: -18%;
+    height: 58%;
+    background-image:
+        linear-gradient(rgba(255, 215, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 215, 0, 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    transform: perspective(600px) rotateX(62deg);
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
+}
+
+.helix-beam {
+    position: absolute;
+    width: 36vw;
+    height: 140vh;
+    top: -20vh;
+    filter: blur(42px);
+    opacity: 0.35;
+    transform: rotate(-28deg);
+    will-change: transform, opacity;
+}
+
+.helix-beam--one {
+    left: 6%;
+    background: linear-gradient(180deg, transparent, rgba(255, 215, 0, 0.22), transparent);
+    animation: helix-beam-drift 14s ease-in-out infinite alternate;
+}
+
+.helix-beam--two {
+    right: 8%;
+    background: linear-gradient(180deg, transparent, rgba(255, 174, 0, 0.16), transparent);
+    animation: helix-beam-drift 18s ease-in-out infinite alternate-reverse;
+}
+
+.helix-beam--three {
+    left: 44%;
+    width: 24vw;
+    background: linear-gradient(180deg, transparent, rgba(226, 232, 240, 0.08), transparent);
+    animation: helix-beam-drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes helix-beam-drift {
+    from {
+        transform: rotate(-28deg) translateX(-4%);
+        opacity: 0.22;
+    }
+    to {
+        transform: rotate(-24deg) translateX(6%);
+        opacity: 0.44;
+    }
+}
+
+.helix-sparkle {
+    position: absolute;
+    border-radius: 9999px;
+    background: #ffe885;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+    animation: helix-twinkle ease-in-out infinite;
+}
+
+@keyframes helix-twinkle {
+    0%, 100% {
+        opacity: 0.15;
+        transform: scale(0.7);
+    }
+    50% {
+        opacity: 0.9;
+        transform: scale(1.25);
+    }
+}
+
+.helix-bg-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(7, 7, 12, 0.55) 0%, transparent 18%, transparent 82%, rgba(7, 7, 12, 0.72) 100%),
+        radial-gradient(ellipse at center, transparent 48%, rgba(5, 5, 9, 0.65) 100%);
+}
+
+/* ============================================================================
+   Aceternity Card3D & Moving Border Primitives
+   ============================================================================ */
+.card3d-container {
+    perspective: 900px;
+}
+
+.card3d-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.card3d-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        260px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.16),
+        transparent 62%
+    );
+    opacity: var(--glare-opacity, 0);
+    transition: opacity 220ms ease;
+    z-index: 4;
+}
+
+.moving-border-shell {
+    position: relative;
+    padding: 1.5px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.moving-border-beam {
+    position: absolute;
+    inset: -80%;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(255, 215, 0, 0.9) 52deg,
+        rgba(255, 244, 179, 0.95) 68deg,
+        transparent 115deg,
+        transparent 360deg
+    );
+    animation: moving-border-spin 5.5s linear infinite;
+}
+
+@keyframes moving-border-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.moving-border-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(1.25rem - 1.5px);
+    background: #0d0d13;
+}
+
+@media (max-width: 767px) {
+    .helix-orbit-ring--vertical {
+        display: none;
+    }
+    .helix-beam {
+        filter: blur(28px);
+        opacity: 0.25;
+    }
+}
+
+/* ============================================================================
+   macOS / iPadOS Adaptive Frosted Dot Pointer (desktop fine pointers only)
+   ============================================================================ */
+@media (hover: hover) and (pointer: fine) {
+    body.has-macos-dot,
+    body.has-macos-dot a,
+    body.has-macos-dot button,
+    body.has-macos-dot [role="button"],
+    body.has-macos-dot [role="tab"] {
+        cursor: none !important;
+    }
+    body.has-macos-dot input[type="text"],
+    body.has-macos-dot input[type="search"],
+    body.has-macos-dot input[type="number"],
+    body.has-macos-dot input[type="email"],
+    body.has-macos-dot input[type="password"],
+    body.has-macos-dot input[type="url"],
+    body.has-macos-dot textarea {
+        cursor: none !important;
+    }
+}
+
+/* Pure Neutral macOS Dot Cursor (NO color, NO glow, NO blur) */
+.macos-dot-cursor {
+    background: rgba(255, 255, 255, 0.36);
+    border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    transition: opacity 110ms ease, background-color 140ms ease;
+    will-change: transform, width, height, border-radius, opacity;
+}
+
+.macos-dot-cursor[data-mode="snap"] {
+    background: rgba(255, 255, 255, 0.11);
+    border: none;
+    box-shadow: none;
+}
+
+.macos-dot-cursor[data-mode="text"] {
+    background: rgba(255, 255, 255, 0.85);
+    border: none;
+    box-shadow: none;
+}
+
+html[data-display-mode="classical"] .macos-dot-cursor {
+    background: rgba(28, 24, 20, 0.32);
+    border: none;
+    box-shadow: none;
+}
+
+html[data-display-mode="classical"] .macos-dot-cursor[data-mode="snap"] {
+    background: rgba(28, 24, 20, 0.08);
+    border: none;
+    box-shadow: none;
+}
+
+html[data-display-mode="classical"] .macos-dot-cursor[data-mode="text"] {
+    background: rgba(28, 24, 20, 0.82);
+}
+
+/* Smoky-Gray Frosted Liquid Glass — neutral gray tint eliminates color aberration & keeps dropdowns/sidebar readable */
+.frosted-liquid {
+    background: linear-gradient(
+        145deg,
+        rgba(38, 40, 48, 0.74) 0%,
+        rgba(24, 26, 32, 0.66) 55%,
+        rgba(32, 34, 42, 0.72) 100%
+    );
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: none !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+        0 18px 42px rgba(0, 0, 0, 0.36);
+}
+
+/* Full rich backing for all floating overlays, dropdowns, sidebar & modals (never transparent!) */
+.helix-sidebar,
+.nav-profile-dropdown,
+.nav-search-results,
+.app-dropdown__menu,
+.stat-enlarge-modal,
+.tracker-editor-modal,
+.quick-roadmap,
+.media-entry-dialog,
+.home-progress-editor > form {
+    background: linear-gradient(
+        160deg,
+        rgba(32, 34, 42, 0.92) 0%,
+        rgba(20, 22, 28, 0.94) 100%
+    ) !important;
+    backdrop-filter: blur(24px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+    border: none !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 22px 52px rgba(0, 0, 0, 0.62) !important;
+}
+
+html[data-display-mode="classical"] .frosted-liquid {
+    background: linear-gradient(
+        145deg,
+        rgba(248, 245, 238, 0.86) 0%,
+        rgba(238, 233, 224, 0.8) 100%
+    ) !important;
+    backdrop-filter: blur(20px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+    border: none !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(28, 24, 20, 0.05),
+        0 14px 34px rgba(28, 24, 20, 0.09) !important;
+}
+
+html[data-display-mode="classical"] .helix-sidebar,
+html[data-display-mode="classical"] .nav-profile-dropdown,
+html[data-display-mode="classical"] .nav-search-results,
+html[data-display-mode="classical"] .app-dropdown__menu,
+html[data-display-mode="classical"] .stat-enlarge-modal,
+html[data-display-mode="classical"] .tracker-editor-modal,
+html[data-display-mode="classical"] .quick-roadmap,
+html[data-display-mode="classical"] .media-entry-dialog,
+html[data-display-mode="classical"] .home-progress-editor > form {
+    background: linear-gradient(
+        160deg,
+        rgba(250, 246, 238, 0.96) 0%,
+        rgba(240, 235, 225, 0.95) 100%
+    ) !important;
+    color: #1c1814 !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 20px 48px rgba(28, 24, 20, 0.16) !important;
+}
+
+/* Zero-visual horizontal scrollbars across every horizontal scrollable strip */
+.no-scrollbar,
+.film-strip__viewport,
+.catalog-row,
+.tracker-filters,
+.genre-category-rail,
+[role="tablist"] {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.film-strip__viewport::-webkit-scrollbar,
+.catalog-row::-webkit-scrollbar,
+.tracker-filters::-webkit-scrollbar,
+.genre-category-rail::-webkit-scrollbar,
+[role="tablist"]::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Lightweight ZERO-nested-blur Game Stat Tile (silky 60fps on low-end mobile GPUs!) */
+.game-stat-tile,
+.profile-insights__stats > button.game-stat-tile,
+.profile-viewing-breakdown > div > button.game-stat-tile {
+    background: rgba(52, 56, 68, 0.34);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.game-stat-tile:hover,
+.profile-insights__stats > button.game-stat-tile:hover,
+.profile-viewing-breakdown > div > button.game-stat-tile:hover {
+    background: rgba(68, 72, 88, 0.46);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.game-stat-tile.is-hours {
+    background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 14%, rgba(52, 56, 68, 0.38));
+}
+
+html[data-display-mode="classical"] .game-stat-tile,
+html[data-display-mode="classical"] .profile-insights__stats > button.game-stat-tile,
+html[data-display-mode="classical"] .profile-viewing-breakdown > div > button.game-stat-tile {
+    background: rgba(28, 24, 20, 0.055) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+html[data-display-mode="classical"] .game-stat-tile:hover {
+    background: rgba(28, 24, 20, 0.09) !important;
+}
+
+/* Shared pages smoky-gray frosted polish */
+.shared-list-summary,
+.shared-list-grid article,
+.shared-tier-row,
+.shared-owner-card,
+.shared-list-empty {
+    background: linear-gradient(145deg, rgba(38, 40, 48, 0.72), rgba(24, 26, 32, 0.66)) !important;
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-display-mode="classical"] .shared-list-summary,
+html[data-display-mode="classical"] .shared-list-grid article,
+html[data-display-mode="classical"] .shared-tier-row,
+html[data-display-mode="classical"] .shared-owner-card,
+html[data-display-mode="classical"] .shared-list-empty {
+    background: linear-gradient(145deg, rgba(248, 245, 238, 0.86), rgba(238, 233, 224, 0.8)) !important;
+    color: #1c1814 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 26px rgba(28, 24, 20, 0.07) !important;
+}
+
+/* Low-end mobile & reduced-transparency GPU budget: keep clean frosted blur fast */
+@media (max-width: 767px) {
+    .frosted-liquid,
+    .liquid-glass,
+    .liquid-glass-pill,
+    .liquid-glass-pill--top {
+        backdrop-filter: blur(10px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+    }
+    .helix-sidebar,
+    .nav-profile-dropdown,
+    .nav-search-results,
+    .app-dropdown__menu,
+    .stat-enlarge-modal,
+    .tracker-editor-modal,
+    .quick-roadmap,
+    .media-entry-dialog,
+    .home-progress-editor > form {
+        backdrop-filter: blur(12px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    }
+    .helix-edge-art {
+        display: none;
+    }
+    .helix-aurora-layer {
+        filter: blur(20px);
+        opacity: 0.45;
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .frosted-liquid,
+    .helix-sidebar,
+    .nav-profile-dropdown,
+    .nav-search-results,
+    .app-dropdown__menu,
+    .stat-enlarge-modal,
+    .tracker-editor-modal,
+    .quick-roadmap,
+    .media-entry-dialog {
+        background: #1a1c24 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* Guaranteed crisp fill inside the spinning navbar aura ring */
+.nav-profile-aura-wrap > button.nav-profile-trigger {
+    background: rgba(14, 14, 22, 0.9) !important;
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    color: #ffffff !important;
+}
+
+html[data-display-mode="classical"] .nav-profile-aura-wrap > button.nav-profile-trigger {
+    background: rgba(252, 246, 236, 0.95) !important;
+    color: #1c1814 !important;
+}
+
+/* Protect Roadmap button from any legacy circular control rule */
+button.helix-roadmap-pill {
+    width: auto !important;
+    min-width: fit-content !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 9999px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+/* Reusable Frosted Shimmer Skeleton */
+.image-skeleton-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.image-skeleton-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    animation: image-skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+html[data-display-mode="classical"] .image-skeleton-card {
+    background: rgba(28, 24, 20, 0.08);
+}
+
+html[data-display-mode="classical"] .image-skeleton-card::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+}
+
+/* ============================================================================
+   Universal Cinema Film-Strip Horizontal Scroller (TapePullStrip.tsx)
+   ============================================================================ */
+.film-strip {
+    position: relative;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    padding: 0;
+}
+
+.film-strip__sprockets {
+    position: relative;
+    height: 11px;
+    width: 100%;
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 10px,
+        rgba(255, 255, 255, 0.14) 10px,
+        rgba(255, 255, 255, 0.14) 22px,
+        transparent 22px,
+        transparent 34px
+    );
+    opacity: 0.72;
+}
+
+.film-strip__sprockets--top {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.film-strip__sprockets--bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+html[data-display-mode="classical"] .film-strip__sprockets {
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 10px,
+        rgba(28, 24, 20, 0.14) 10px,
+        rgba(28, 24, 20, 0.14) 22px,
+        transparent 22px,
+        transparent 34px
+    );
+}
+
+.film-strip__progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--helix-active-accent, #ffd700);
+    transition: width 140ms ease-out;
+}
+
+.film-strip__body {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px;
+}
+
+.film-strip--cinema .film-strip__body {
+    padding: 12px 10px;
+}
+
+.film-strip__viewport {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    cursor: grab;
+    user-select: none;
+    padding: 2px;
+}
+
+.film-strip.is-dragging .film-strip__viewport {
+    cursor: grabbing;
+    scroll-behavior: auto;
+}
+
+.film-strip__viewport.catalog-row {
+    display: flex;
+    gap: clamp(12px, 1.5vw, 18px);
+    padding: 6px 4px 10px;
+}
+
+.film-strip__viewport.catalog-row .catalog-row__item {
+    flex: 0 0 clamp(148px, 15.5vw, 196px);
+}
+
+.film-strip__viewport.catalog-row .catalog-row__more {
+    flex: 0 0 clamp(148px, 14vw, 180px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 6px;
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.film-strip__btn {
+    flex: 0 0 auto;
+    width: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+.film-strip--cinema .film-strip__btn {
+    width: 40px;
+}
+
+.film-strip__btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 24%, rgba(255, 255, 255, 0.12));
+    color: var(--helix-active-accent, #ffd700);
+}
+
+.film-strip__btn:disabled {
+    opacity: 0.24;
+    cursor: not-allowed;
+}
+
+html[data-display-mode="classical"] .film-strip__btn {
+    background: rgba(28, 24, 20, 0.07);
+    color: #1c1814;
+}
+
+/* ============================================================================
+   Dynamic Cached Artwork Edge Mosaic & React Bits Aurora Backdrop
+   ============================================================================ */
+.helix-aurora-layer {
+    position: absolute;
+    inset: -12% -10% auto;
+    height: 62%;
+    background:
+        radial-gradient(ellipse 55% 65% at 18% 20%, var(--page-edge-a, rgba(255, 215, 0, 0.16)), transparent 65%),
+        radial-gradient(ellipse 48% 60% at 84% 25%, var(--page-edge-b, rgba(251, 146, 60, 0.12)), transparent 68%),
+        radial-gradient(ellipse 42% 55% at 50% 0%, var(--season-accent, rgba(255, 215, 0, 0.09)), transparent 62%);
+    filter: blur(44px);
+    opacity: 0.72;
+    animation: helix-aurora-drift 18s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+@keyframes helix-aurora-drift {
+    from {
+        transform: translate3d(-2%, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(2.5%, 3%, 0) scale(1.06);
+    }
+}
+
+.helix-edge-mosaic {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.helix-edge-art {
+    position: absolute;
+    width: clamp(180px, 22vw, 340px);
+    aspect-ratio: 2 / 3;
+    border-radius: 28px;
+    overflow: hidden;
+    opacity: 0.16;
+    filter: blur(22px) saturate(155%);
+    transform-origin: center;
+    transition: opacity 600ms ease;
+    mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+}
+
+.helix-edge-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.helix-edge-art--tl { top: 4%; left: -4%; transform: rotate(-11deg); }
+.helix-edge-art--tr { top: 6%; right: -5%; transform: rotate(10deg); }
+.helix-edge-art--ml { top: 38%; left: -8%; transform: rotate(7deg); opacity: 0.12; }
+.helix-edge-art--mr { top: 42%; right: -7%; transform: rotate(-9deg); opacity: 0.12; }
+.helix-edge-art--bl { bottom: -4%; left: 2%; transform: rotate(-6deg); opacity: 0.13; }
+.helix-edge-art--br { bottom: -5%; right: 1%; transform: rotate(8deg); opacity: 0.13; }
+
+html[data-display-mode="classical"] .helix-edge-art {
+    opacity: 0.11;
+    filter: blur(26px) saturate(130%);
+}
+
+/* Per-page nature edge palettes */
+.helix-page-shell[data-page-theme="popular"] {
+    --page-edge-a: rgba(239, 68, 68, 0.24);
+    --page-edge-b: rgba(245, 158, 11, 0.18);
+}
+.helix-page-shell[data-page-theme="upcoming"] {
+    --page-edge-a: rgba(56, 189, 248, 0.2);
+    --page-edge-b: rgba(255, 215, 0, 0.14);
+}
+.helix-page-shell[data-page-theme="airing"] {
+    --page-edge-a: rgba(250, 204, 21, 0.2);
+    --page-edge-b: rgba(251, 146, 60, 0.14);
+}
+.helix-page-shell[data-page-theme="community"] {
+    --page-edge-a: rgba(244, 114, 182, 0.16);
+    --page-edge-b: rgba(255, 215, 0, 0.14);
+}
+.helix-page-shell[data-page-theme="franchise"] {
+    --page-edge-a: rgba(251, 191, 36, 0.2);
+    --page-edge-b: rgba(56, 189, 248, 0.12);
+}
+.helix-page-shell[data-page-theme="manga"] {
+    --page-edge-a: rgba(255, 255, 255, 0.1);
+    --page-edge-b: rgba(255, 215, 0, 0.14);
+}
+.helix-page-shell[data-page-theme="discovery"] {
+    --page-edge-a: rgba(56, 189, 248, 0.2);
+    --page-edge-b: rgba(45, 212, 191, 0.14);
+}
+.helix-page-shell[data-page-theme="ledger"] {
+    --page-edge-a: rgba(52, 211, 153, 0.14);
+    --page-edge-b: rgba(255, 215, 0, 0.14);
+}
+.helix-page-shell[data-page-theme="profile"] {
+    --page-edge-a: rgba(251, 146, 60, 0.18);
+    --page-edge-b: rgba(255, 215, 0, 0.16);
+}
+
+@media (max-width: 767px) {
+    .helix-edge-art {
+        filter: blur(18px) saturate(140%);
+        opacity: 0.12;
+    }
+    .helix-aurora-layer {
+        filter: blur(30px);
+    }
+    .film-strip__btn {
+        width: 30px;
+    }
+}
+
+html[data-display-mode="classical"] .scroll-top-pill span.text-white {
+    color: #1c1814 !important;
+}
+
+@media (max-width: 767px) {
+    .frosted-liquid {
+        backdrop-filter: blur(14px) saturate(170%);
+        -webkit-backdrop-filter: blur(14px) saturate(170%);
+    }
+}
+
+/* Protect +5 jump button from legacy .media-progress__controls button fixed width */
+.media-progress__controls button.helix-jump-btn,
+.progress-editor-panel__controls button.helix-jump-btn,
+button.helix-jump-btn {
+    width: auto !important;
+    min-width: 44px !important;
+    height: 34px !important;
+    padding: 0 12px !important;
+    border-radius: 9999px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+/* Blazing aura ring wrapping the ENTIRE navbar profile pill button */
+.nav-profile-aura-wrap {
+    position: relative;
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 9999px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.nav-profile-aura-wrap .nav-profile-aura-spin {
+    position: absolute;
+    inset: -120%;
+    background: conic-gradient(
+        from 0deg,
+        var(--aura-primary, #f97316),
+        var(--aura-secondary, #ffd700),
+        transparent 140deg,
+        var(--aura-primary, #f97316) 240deg,
+        transparent 360deg
+    );
+    animation: aura-spin 3.2s linear infinite;
+    z-index: 0;
+}
+
+.nav-profile-aura-wrap > button {
+    position: relative;
+    z-index: 1;
+    border: none !important;
+}
+
+/* Sakuga Slider rolling cumulus smoke puff keyframes */
+@keyframes sakuga-smoke-puff {
+    0% {
+        opacity: 0.72;
+        transform: translate(-50%, -50%) scale(0.45);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--puff-dx, -10px)), calc(-50% + var(--puff-dy, -16px))) scale(1.65);
+    }
+}
+
+.sakuga-smoke-puff {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.82) 0%, rgba(235, 235, 245, 0.36) 60%, transparent 100%);
+    pointer-events: none;
+    animation: sakuga-smoke-puff 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ============================================================================
+   Modern Numeric Stepper Counter (.helix-counter)
+   ============================================================================ */
+/* Borderless frosted refraction for numeric stepper counter */
+.helix-counter {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    width: fit-content;
+    border-radius: 9999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    gap: 0;
+}
+
+.media-progress__controls .helix-counter button,
+.progress-editor-panel__controls .helix-counter button,
+.helix-counter button {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    min-width: 32px;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #e4e4ec;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.media-progress__controls .helix-counter button:hover:not(:disabled),
+.progress-editor-panel__controls .helix-counter button:hover:not(:disabled),
+.helix-counter button:hover:not(:disabled) {
+    background: rgba(255, 215, 0, 0.18);
+    color: #ffd700;
+}
+
+.helix-counter button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.media-progress__controls .helix-counter input[type="number"],
+.progress-editor-panel__controls .helix-counter input[type="number"],
+.helix-counter input[type="number"] {
+    width: 50px;
+    min-width: 44px;
+    height: 100%;
+    padding: 0 4px;
+    border-radius: 0;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-family: "Montserrat", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.helix-counter input[type="number"]::-webkit-outer-spin-button,
+.helix-counter input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ============================================================================
+   Transition Hyperlinks (.helix-link) & Dot-Matrix Footer Branding
+   ============================================================================ */
+.helix-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #c8c8d2;
+    padding-bottom: 2px;
+    transition: color 180ms ease, transform 180ms ease;
+}
+
+.helix-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, #ffd700, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.helix-link:hover {
+    color: #ffd700;
+    transform: translateX(3px);
+}
+
+.helix-link:hover::after {
+    transform: scaleX(1);
+}
+
+.helix-dot-brand {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.6rem, 11vw, 9.5rem);
+    line-height: 0.9;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
+    background-image: radial-gradient(rgba(255, 215, 0, 0.34) 1.6px, transparent 1.7px);
+    background-size: 6px 6px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
+}
+
+/* ============================================================================
+   Natural Expanding Dialog Entrance
+   ============================================================================ */
+@keyframes helix-dialog-expand {
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.media-entry-dialog {
+    animation: helix-dialog-expand 260ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    transform-origin: center;
+}
+
+/* ============================================================================
+   Per-Page Theme Atmosphere Framing (data-page-theme on App shell)
+   ============================================================================ */
+.helix-page-shell[data-page-theme="manga"] .helix-bg-base {
+    background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.03) 1px, transparent 1.2px) 0 0 / 18px 18px,
+        radial-gradient(ellipse 65% 50% at 50% -5%, rgba(255, 215, 0, 0.09), transparent 62%),
+        linear-gradient(180deg, #0b0a0c 0%, #07070a 100%);
+}
+
+.helix-page-shell[data-page-theme="discovery"] .helix-bg-base {
+    background:
+        radial-gradient(ellipse 65% 50% at 50% 0%, rgba(56, 189, 248, 0.1), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 85% 65%, rgba(255, 215, 0, 0.08), transparent 60%),
+        linear-gradient(180deg, #070a11 0%, #06070c 100%);
+}
+
+.helix-page-shell[data-page-theme="ledger"] .helix-bg-base {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 100% 44px,
+        radial-gradient(ellipse 70% 45% at 50% -5%, rgba(255, 215, 0, 0.1), transparent 62%),
+        linear-gradient(180deg, #0a0a0f 0%, #07070b 100%);
+}
+
+.helix-page-shell[data-page-theme="profile"] .helix-bg-base {
+    background:
+        radial-gradient(ellipse 70% 50% at 25% 10%, rgba(255, 215, 0, 0.13), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 80% 70%, rgba(255, 138, 0, 0.08), transparent 60%),
+        linear-gradient(180deg, #0a090d 0%, #060609 100%);
+}
+
+/* ============================================================================
+   Interactive Rank Accent Variable + Japanese Sprite Keyframes + Shiki Seasons
+   ============================================================================ */
+:root {
+    --helix-active-accent: #ffd700;
+    --season-accent: #bae6fd;
+}
+
+@keyframes sprite-steam-rise {
+    0% {
+        transform: translateY(2px);
+        opacity: 0.45;
+    }
+    50% {
+        transform: translateY(-2px);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(2px);
+        opacity: 0.45;
+    }
+}
+
+.sprite-steam {
+    animation: sprite-steam-rise 2.2s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.sprite-steam--delay {
+    animation-delay: -0.9s;
+}
+
+@keyframes sprite-flicker-kf {
+    0%, 100% {
+        transform: scale(1) rotate(-1deg);
+    }
+    50% {
+        transform: scale(1.08) rotate(2deg);
+    }
+}
+
+.sprite-flicker {
+    animation: sprite-flicker-kf 0.65s ease-in-out infinite;
+    transform-origin: 50% 80%;
+}
+
+@keyframes sprite-sway-kf {
+    0%, 100% {
+        transform: rotate(-7deg);
+    }
+    50% {
+        transform: rotate(7deg);
+    }
+}
+
+.sprite-sway {
+    animation: sprite-sway-kf 2.6s ease-in-out infinite;
+    transform-origin: 50% 10%;
+}
+
+@keyframes sprite-spin-slow-kf {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.sprite-spin-slow {
+    animation: sprite-spin-slow-kf 11s linear infinite;
+}
+
+@keyframes sprite-pop-kf {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.16);
+    }
+}
+
+.sprite-pop {
+    animation: sprite-pop-kf 1.2s ease-in-out infinite;
+}
+
+@keyframes sprite-float-kf {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+
+.sprite-float {
+    animation: sprite-float-kf 2.2s ease-in-out infinite;
+}
+
+/* Shiki Four-Seasons drifting particles */
+.helix-season-particle {
+    position: absolute;
+    will-change: transform, opacity;
+}
+
+.helix-season-particle--fall {
+    top: -36px;
+    animation: helix-season-fall linear infinite;
+}
+
+.helix-season-particle--rise {
+    bottom: -32px;
+    animation: helix-season-rise ease-in-out infinite;
+}
+
+@keyframes helix-season-fall {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(var(--drift-x, 28px), 52vh, 0) rotate(140deg);
+    }
+    100% {
+        transform: translate3d(0, 108vh, 0) rotate(320deg);
+    }
+}
+
+@keyframes helix-season-rise {
+    0% {
+        transform: translate3d(0, 0, 0) scale(0.7);
+        opacity: 0;
+    }
+    20% {
+        opacity: 0.45;
+    }
+    80% {
+        opacity: 0.35;
+    }
+    100% {
+        transform: translate3d(var(--drift-x, 24px), -95vh, 0) scale(1.15);
+        opacity: 0;
+    }
+}
+
+/* Completely hide native & legacy range thumb inside SakugaSlider so only our crisp custom thumb renders */
+.helix-range-overlay,
+.media-progress input[type="range"].helix-range-overlay,
+.progress-editor-panel input[type="range"].helix-range-overlay {
+    position: absolute !important;
+    inset: -8px 0 !important;
+    width: 100% !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    cursor: pointer !important;
+    z-index: 5 !important;
+}
+
+.helix-range-overlay::-webkit-slider-runnable-track {
+    background: transparent !important;
+    border: none !important;
+    height: 28px !important;
+}
+
+.helix-range-overlay::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 24px !important;
+    height: 24px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+}
+
+.helix-range-overlay::-moz-range-track {
+    background: transparent !important;
+    border: none !important;
+}
+
+.helix-range-overlay::-moz-range-thumb {
+    width: 24px !important;
+    height: 24px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+}
+
+/* LeetCode-style minimal top seasonal sediment specks */
+.helix-top-speck {
+    position: absolute;
+    will-change: transform;
+}
+
+.helix-top-speck__drift {
+    animation: helix-top-sway ease-in-out infinite alternate;
+}
+
+@keyframes helix-top-sway {
+    from {
+        transform: translate3d(-4px, -2px, 0) rotate(-10deg);
+    }
+    to {
+        transform: translate3d(5px, 4px, 0) rotate(12deg);
+    }
+}
+
+/* Popular "half-burning" ember-to-obsidian atmospheric header (borderless frosted refraction) */
+.popular-ember-banner {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 60% 130% at 0% 110%, rgba(239, 68, 68, 0.28), transparent 60%),
+        radial-gradient(ellipse 48% 120% at 18% 120%, rgba(245, 158, 11, 0.22), transparent 62%),
+        rgba(20, 16, 20, 0.56) !important;
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 38px rgba(0, 0, 0, 0.36);
+}
+
+.popular-ember-banner::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #ef4444, #f59e0b 32%, transparent 72%);
+    pointer-events: none;
+}
+
+/* Upcoming "release radar" timeline clock banner (borderless frosted refraction) */
+.upcoming-radar-banner {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 55% 125% at 100% 0%, rgba(56, 189, 248, 0.18), transparent 62%),
+        radial-gradient(ellipse 45% 100% at 0% 100%, rgba(255, 215, 0, 0.12), transparent 60%),
+        rgba(16, 19, 26, 0.56) !important;
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 38px rgba(0, 0, 0, 0.36);
+}
+
+.upcoming-radar-banner::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 22%, #38bdf8 65%, #ffd700 100%);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .helix-top-speck__drift {
+        animation: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .helix-season-particle,
+    .sprite-steam,
+    .sprite-flicker,
+    .sprite-sway,
+    .sprite-spin-slow,
+    .sprite-pop,
+    .sprite-float,
+    .helix-aura-ring,
+    .helix-aura-flames {
+        animation: none !important;
+    }
+}
+
+/* ============================================================================
+   Interactive Fire / Spirit Avatar Auras (AuraAvatar + AuraEquipPicker)
+   ============================================================================ */
+.helix-aura-avatar {
+    cursor: pointer;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.helix-aura-avatar.is-flared {
+    transform: scale(1.06);
+}
+
+.helix-aura-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 9999px;
+    background: conic-gradient(
+        from 0deg,
+        var(--aura-primary, #f97316),
+        var(--aura-secondary, #fbbf24),
+        transparent 160deg,
+        var(--aura-primary, #f97316) 240deg,
+        var(--aura-secondary, #fbbf24) 360deg
+    );
+    animation: aura-spin 3.2s linear infinite;
+    filter: blur(0.4px);
+    box-shadow: 0 0 22px var(--aura-glow, rgba(249, 115, 22, 0.5));
+    z-index: 1;
+    transition: inset 220ms ease, box-shadow 220ms ease;
+}
+
+.helix-aura-ring--outer {
+    inset: -10px;
+    opacity: 0.65;
+    animation: aura-spin 4.6s linear infinite reverse;
+    border: 1.5px dashed var(--aura-primary, #ffd700);
+    background: transparent;
+}
+
+.helix-aura-flames {
+    position: absolute;
+    inset: -9px;
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle at 50% 60%,
+        transparent 52%,
+        var(--aura-glow, rgba(249, 115, 22, 0.55)) 68%,
+        transparent 82%
+    );
+    animation: aura-pulse 1.6s ease-in-out infinite;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.helix-aura-avatar.is-flared .helix-aura-ring {
+    inset: -8px;
+    box-shadow: 0 0 38px var(--aura-glow, rgba(249, 115, 22, 0.78)), 0 0 18px var(--aura-primary, #f97316);
+}
+
+.helix-aura-avatar.is-flared .helix-aura-flames {
+    inset: -14px;
+    opacity: 1;
+}
+
+.helix-aura-avatar.is-sakura_aura .helix-aura-ring {
+    animation-duration: 6s;
+}
+
+@keyframes aura-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes aura-pulse {
+    0%, 100% {
+        transform: scale(0.96);
+        opacity: 0.65;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+/* ============================================================================
+   Classical Day Mode (古典昼 — Old Anime Cel & Traditional Washi Paper)
+   ============================================================================ */
+html[data-display-mode="classical"],
+html[data-display-mode="classical"] body {
+    background-color: #f3ecdc !important;
+    color: #1c1814 !important;
+    --helix-active-accent: #b8321e;
+}
+
+html[data-display-mode="classical"] .helix-page-shell {
+    background: #f3ecdc !important;
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .helix-bg-base {
+    background:
+        /* Traditional Japanese Seigaiha-inspired subtle wave arc watermark */
+        radial-gradient(circle at 50% 100%, transparent 18px, rgba(28, 24, 20, 0.035) 19px, rgba(28, 24, 20, 0.035) 20px, transparent 21px) 0 0 / 48px 28px,
+        /* Nostalgic cel-paper warm wash */
+        radial-gradient(ellipse 75% 55% at 50% -10%, rgba(184, 50, 30, 0.07), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 85% 80%, rgba(148, 107, 26, 0.08), transparent 60%),
+        linear-gradient(180deg, #f6efe0 0%, #efe4cc 55%, #ebe0c4 100%) !important;
+}
+
+html[data-display-mode="classical"] .helix-orbit-ring {
+    border-color: rgba(184, 50, 30, 0.2) !important;
+}
+
+html[data-display-mode="classical"] .helix-orbit-node {
+    background: #b8321e !important;
+    box-shadow: 0 0 12px rgba(184, 50, 30, 0.45) !important;
+}
+
+html[data-display-mode="classical"] .helix-grid-floor {
+    background-image:
+        linear-gradient(rgba(28, 24, 20, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(28, 24, 20, 0.065) 1px, transparent 1px) !important;
+}
+
+html[data-display-mode="classical"] .helix-beam {
+    opacity: 0.14 !important;
+}
+
+html[data-display-mode="classical"] .helix-bg-vignette {
+    background:
+        radial-gradient(ellipse at center, transparent 58%, rgba(62, 46, 26, 0.16) 100%) !important;
+}
+
+/* Smooth global theme switch transition */
+html,
+body,
+.helix-page-shell,
+.frosted-liquid,
+.liquid-glass,
+.liquid-glass-pill,
+.liquid-glass-pill--top {
+    transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+/* Borderless frosted liquid-glass refraction across Classical Day & Night modes */
+html[data-display-mode="classical"] .liquid-glass,
+html[data-display-mode="classical"] .liquid-glass-pill,
+html[data-display-mode="classical"] .liquid-glass-pill--top {
+    background: rgba(255, 250, 242, 0.64) !important;
+    backdrop-filter: blur(24px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(195%) !important;
+    border: none !important;
+    color: #1c1814 !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(28, 24, 20, 0.05),
+        0 12px 32px rgba(28, 24, 20, 0.09) !important;
+}
+
+html[data-display-mode="classical"] .aceternity-spotlight,
+html[data-display-mode="classical"] .profile-card,
+html[data-display-mode="classical"] .stat-enlarge-modal,
+html[data-display-mode="classical"] .nav-profile-dropdown,
+html[data-display-mode="classical"] .nav-search-results,
+html[data-display-mode="classical"] .app-dropdown__menu,
+html[data-display-mode="classical"] .manga-chapter-guide,
+html[data-display-mode="classical"] .quick-roadmap,
+html[data-display-mode="classical"] .media-entry-dialog,
+html[data-display-mode="classical"] .tracker-card,
+html[data-display-mode="classical"] .manga-catalog-card,
+html[data-display-mode="classical"] .tape-pull-strip,
+html[data-display-mode="classical"] .finder-panel,
+html[data-display-mode="classical"] .popular-ember-banner,
+html[data-display-mode="classical"] .upcoming-radar-banner,
+html[data-display-mode="classical"] .helix-sidebar,
+html[data-display-mode="classical"] footer {
+    background: rgba(255, 249, 240, 0.72) !important;
+    background-image: none !important;
+    backdrop-filter: blur(24px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+    border: none !important;
+    color: #1c1814 !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        0 14px 34px rgba(28, 24, 20, 0.08) !important;
+}
+
+/* Force-theme dark Tailwind utility surfaces globally in Classical Day (borderless warm frosted washi) */
+html[data-display-mode="classical"] [class*="bg-[#0"],
+html[data-display-mode="classical"] [class*="bg-[#1"],
+html[data-display-mode="classical"] [class*="bg-[#2"],
+html[data-display-mode="classical"] [class*="bg-neutral-9"],
+html[data-display-mode="classical"] [class*="bg-zinc-9"],
+html[data-display-mode="classical"] [class*="bg-slate-9"],
+html[data-display-mode="classical"] [class*="bg-gray-9"],
+html[data-display-mode="classical"] .home-progress-deck,
+html[data-display-mode="classical"] .home-progress-deck > *,
+html[data-display-mode="classical"] .home-progress-card,
+html[data-display-mode="classical"] .profile-insights,
+html[data-display-mode="classical"] .profile-insights__stats,
+html[data-display-mode="classical"] .profile-completion,
+html[data-display-mode="classical"] .profile-genres,
+html[data-display-mode="classical"] .profile-radar,
+html[data-display-mode="classical"] .profile-viewing-breakdown,
+html[data-display-mode="classical"] .media-progress,
+html[data-display-mode="classical"] .manga-detail-facts,
+html[data-display-mode="classical"] .season-poll,
+html[data-display-mode="classical"] .season-poll__options > button,
+html[data-display-mode="classical"] .franchise-ranking,
+html[data-display-mode="classical"] .franchise-ranking__grid > a,
+html[data-display-mode="classical"] .franchise-page__grid > a,
+html[data-display-mode="classical"] .franchise-detail__stats,
+html[data-display-mode="classical"] .franchise-timeline__list article,
+html[data-display-mode="classical"] .home-feature-story,
+html[data-display-mode="classical"] .genre-hero,
+html[data-display-mode="classical"] .franchise-page__catalog-head {
+    background: rgba(252, 245, 232, 0.78) !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    color: #1c1814 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 8px 22px rgba(28, 24, 20, 0.05) !important;
+}
+
+/* Soft translucent pill/card fills in Classical Day (avoid invisible white-on-cream) */
+html[data-display-mode="classical"] [class*="bg-white/["],
+html[data-display-mode="classical"] .bg-white\/5,
+html[data-display-mode="classical"] .bg-white\/10 {
+    background-color: rgba(28, 24, 20, 0.055) !important;
+}
+
+/* Soften stray hard borders globally in Classical Day */
+html[data-display-mode="classical"] [class*="border-white/"],
+html[data-display-mode="classical"] [class*="border-neutral-"],
+html[data-display-mode="classical"] [class*="border-[#ffd700]"] {
+    border-color: rgba(28, 24, 20, 0.09) !important;
+}
+
+/* Navbar crisp ink legibility in Classical Day */
+html[data-display-mode="classical"] nav a,
+html[data-display-mode="classical"] nav button,
+html[data-display-mode="classical"] .nav-digest-bell,
+html[data-display-mode="classical"] .nav-profile-label {
+    color: #241d17 !important;
+}
+
+html[data-display-mode="classical"] nav a:hover,
+html[data-display-mode="classical"] nav button:hover {
+    color: #b8321e !important;
+}
+
+html[data-display-mode="classical"] nav a span.text-\[\#ffd700\],
+html[data-display-mode="classical"] .text-\[\#ffd700\],
+html[data-display-mode="classical"] .text-amber-300,
+html[data-display-mode="classical"] .text-amber-400,
+html[data-display-mode="classical"] .text-yellow-300,
+html[data-display-mode="classical"] .text-yellow-400 {
+    color: #b8321e !important;
+}
+
+html[data-display-mode="classical"] nav input,
+html[data-display-mode="classical"] input,
+html[data-display-mode="classical"] textarea,
+html[data-display-mode="classical"] select {
+    background: rgba(28, 24, 20, 0.06) !important;
+    border-color: transparent !important;
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] nav input::placeholder,
+html[data-display-mode="classical"] input::placeholder,
+html[data-display-mode="classical"] textarea::placeholder {
+    color: #6b5f50 !important;
+}
+
+html[data-display-mode="classical"] .nav-profile-trigger {
+    background: rgba(252, 246, 236, 0.94) !important;
+    border: none !important;
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .tape-end-strap {
+    background: rgba(28, 24, 20, 0.07) !important;
+    color: #1c1814 !important;
+    border: none !important;
+}
+
+html[data-display-mode="classical"] .text-white,
+html[data-display-mode="classical"] .text-neutral-100,
+html[data-display-mode="classical"] [class*="text-neutral-2"],
+html[data-display-mode="classical"] [class*="text-slate-1"],
+html[data-display-mode="classical"] [class*="text-slate-2"],
+html[data-display-mode="classical"] [class*="text-white/"] {
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .text-neutral-300,
+html[data-display-mode="classical"] .text-neutral-400,
+html[data-display-mode="classical"] .text-slate-300,
+html[data-display-mode="classical"] .text-slate-400 {
+    color: #4f463b !important;
+}
+
+html[data-display-mode="classical"] .text-neutral-500,
+html[data-display-mode="classical"] .text-neutral-600 {
+    color: #6b5f50 !important;
+}
+
+html[data-display-mode="classical"] .app-dropdown > button {
+    background: rgba(28, 24, 20, 0.06) !important;
+    border: none !important;
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .home-rail__link,
+html[data-display-mode="classical"] .home-rail__actions > button,
+html[data-display-mode="classical"] .franchise-detail__back,
+html[data-display-mode="classical"] .franchise-ranking__controls > a {
+    background: rgba(28, 24, 20, 0.06) !important;
+    border: none !important;
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .tracker-card__summary p,
+html[data-display-mode="classical"] .season-poll__title strong,
+html[data-display-mode="classical"] .franchise-ranking__grid h3,
+html[data-display-mode="classical"] .franchise-detail__stats strong {
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .helix-dot-brand {
+    background-image: radial-gradient(rgba(184, 50, 30, 0.34) 1.6px, transparent 1.7px) !important;
+    -webkit-text-stroke: 1px rgba(28, 24, 20, 0.12) !important;
+}
+
+/* Preserve white typography strictly over dark photographic hero scrims */
+html[data-display-mode="classical"] .hero-shell h1,
+html[data-display-mode="classical"] .hero-shell p,
+html[data-display-mode="classical"] .hero-shell .hero-meta,
+html[data-display-mode="classical"] .anime-detail-hero h1,
+html[data-display-mode="classical"] .anime-detail-hero p,
+html[data-display-mode="classical"] .manga-detail-hero h1,
+html[data-display-mode="classical"] .manga-detail-hero p,
+html[data-display-mode="classical"] .franchise-detail__hero h1,
+html[data-display-mode="classical"] .franchise-detail__hero p,
+html[data-display-mode="classical"] .public-profile-hero h1,
+html[data-display-mode="classical"] .public-profile-hero p {
+    color: #ffffff !important;
+}
+
+/* Makimono wooden/brass scroll rod crown for Log Book dialog */
+.helix-scroll-rod {
+    height: 8px;
+    width: 100%;
+    background: linear-gradient(90deg, #5c3a1e 0%, #b88a44 12%, #f0c975 50%, #b88a44 88%, #5c3a1e 100%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Smoky-gray frosted cards (balanced tint prevents color aberration, keeps backdrop crisp) */
+.media-progress,
+.digest-hero,
+.digest-notifications,
+.digest-news,
+.digest-quote,
+.digest-facts,
+.voice-detail-hero,
+.finder-panel,
+.tracker-card,
+.franchise-page__grid > a,
+.franchise-detail__stats,
+.franchise-timeline__list article {
+    background: linear-gradient(
+        145deg,
+        rgba(38, 40, 48, 0.74) 0%,
+        rgba(24, 26, 32, 0.68) 100%
+    ) !important;
+    backdrop-filter: blur(22px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+    border: none !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 16px 38px rgba(0, 0, 0, 0.36) !important;
+}
+
+/* Full rich backing on EVERY dropdown, sidebar, search panel & dialog (ZERO bleed-through transparency!) */
+.helix-sidebar,
+.nav-profile-dropdown,
+.app-dropdown__menu,
+.nav-search-results,
+.stat-enlarge-modal,
+.tracker-editor-modal,
+.quick-roadmap,
+.media-entry-dialog,
+.home-progress-editor > form {
+    background: linear-gradient(
+        160deg,
+        rgba(30, 32, 40, 0.94) 0%,
+        rgba(18, 20, 26, 0.96) 100%
+    ) !important;
+    backdrop-filter: blur(24px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+    border: none !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 22px 52px rgba(0, 0, 0, 0.62) !important;
+}
+
+.app-dropdown__menu button:hover {
+    background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 16%, transparent) !important;
+    color: #ffffff !important;
+}
+
+html[data-display-mode="classical"] .media-progress,
+html[data-display-mode="classical"] .digest-hero,
+html[data-display-mode="classical"] .digest-notifications,
+html[data-display-mode="classical"] .digest-news,
+html[data-display-mode="classical"] .digest-quote,
+html[data-display-mode="classical"] .digest-facts,
+html[data-display-mode="classical"] .voice-detail-hero,
+html[data-display-mode="classical"] .finder-panel,
+html[data-display-mode="classical"] .tracker-card,
+html[data-display-mode="classical"] .franchise-page__grid > a,
+html[data-display-mode="classical"] .franchise-detail__stats,
+html[data-display-mode="classical"] .franchise-timeline__list article {
+    background: linear-gradient(145deg, rgba(248, 245, 238, 0.88), rgba(238, 233, 224, 0.82)) !important;
+    color: #1c1814 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 30px rgba(28, 24, 20, 0.08) !important;
+}
+
+html[data-display-mode="classical"] .helix-sidebar,
+html[data-display-mode="classical"] .nav-profile-dropdown,
+html[data-display-mode="classical"] .app-dropdown__menu,
+html[data-display-mode="classical"] .nav-search-results,
+html[data-display-mode="classical"] .stat-enlarge-modal,
+html[data-display-mode="classical"] .tracker-editor-modal,
+html[data-display-mode="classical"] .quick-roadmap,
+html[data-display-mode="classical"] .media-entry-dialog,
+html[data-display-mode="classical"] .home-progress-editor > form {
+    background: linear-gradient(160deg, rgba(250, 246, 238, 0.97), rgba(240, 235, 225, 0.96)) !important;
+    color: #1c1814 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 48px rgba(28, 24, 20, 0.16) !important;
+}
+
+html[data-display-mode="classical"] .app-dropdown__menu button,
+html[data-display-mode="classical"] .digest-news h3,
+html[data-display-mode="classical"] .digest-notifications h2,
+html[data-display-mode="classical"] .voice-detail-hero h1,
+html[data-display-mode="classical"] .home-progress-editor h2 {
+    color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .app-dropdown__menu button:hover {
+    background: rgba(184, 50, 30, 0.12) !important;
+    color: #b8321e !important;
+}
+
+html[data-display-mode="classical"] .helix-counter {
+    background: rgba(28, 24, 20, 0.08) !important;
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+html[data-display-mode="classical"] .helix-counter input[type="number"],
+html[data-display-mode="classical"] .helix-counter button {
+    color: #1c1814 !important;
+    border-color: rgba(28, 24, 20, 0.1) !important;
+}
+
+html[data-display-mode="classical"] .profile-insights__stats > button strong,
+html[data-display-mode="classical"] .profile-viewing-breakdown > div > button strong {
+    color: #1c1814 !important;
+}
+
+/* Low-end mobile GPU budget: crisp smoky-gray frosted blur capped at 10px–12px (zero frame drops!) */
+@media (max-width: 767px) {
+    .liquid-glass,
+    .liquid-glass-pill,
+    .liquid-glass-pill--top,
+    .media-progress,
+    .digest-hero,
+    .digest-notifications,
+    .digest-news,
+    .digest-quote,
+    .digest-facts,
+    .voice-detail-hero,
+    .finder-panel,
+    .tracker-card,
+    .franchise-page__grid > a,
+    .franchise-detail__stats,
+    .franchise-timeline__list article,
+    .popular-ember-banner,
+    .upcoming-radar-banner {
+        backdrop-filter: blur(10px) saturate(135%) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+    }
+    .helix-sidebar,
+    .nav-profile-dropdown,
+    .app-dropdown__menu,
+    .nav-search-results,
+    .stat-enlarge-modal,
+    .tracker-editor-modal,
+    .quick-roadmap,
+    .media-entry-dialog,
+    .home-progress-editor > form {
+        backdrop-filter: blur(12px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    }
+}

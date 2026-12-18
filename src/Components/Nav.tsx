@@ -9,22 +9,32 @@ import { db } from "../firebase/config";
 import { doc, getDoc } from "firebase/firestore";
 import ProgressiveImage from "./ProgressiveImage";
 import { useNotifications } from "../hooks/useNotifications";
+import { useWatchlist } from "../context/WatchlistContext";
+import { calculateWatchHours } from "../utils/watchRank";
+import {
+  AURA_CHANGE_EVENT,
+  getAuraById,
+  PROFILE_AURAS,
+  readSavedAura,
+  saveLocalAura,
+  type ProfileAuraId,
+} from "../utils/profileAura";
+import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
+import DayModeToggle from "./ui/DayModeToggle";
 import {
   User,
   LogOut,
   Heart,
   Menu,
   Search,
-  TrendingUp,
   ListTodo,
   Star,
   ChevronDown,
   MessageCircle,
-  MessageSquare,
-  Compass,
   X,
-  BookOpen,
   Bell,
+  Globe,
+  Flame,
 } from "lucide-react";
 
 export const Nav: React.FC = () => {
@@ -40,9 +50,12 @@ export const Nav: React.FC = () => {
 
   const { currentUser, logout } = useAuth();
   const { unreadCount } = useNotifications();
+  const { watchlist } = useWatchlist();
   const { searchAnime, setSearch } = useGlobalContext();
   const navigate = useNavigate();
   const location = useLocation();
+  const [equippedAura, setEquippedAura] = useState<ProfileAuraId>(() => readSavedAura());
+  const watchHours = React.useMemo(() => calculateWatchHours(watchlist), [watchlist]);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
@@ -69,10 +82,18 @@ export const Nav: React.FC = () => {
             setUserPhoto(data.avatarUrl);
             setAvatarImgError(false);
           }
+          if (data.equippedAura) {
+            setEquippedAura(data.equippedAura as ProfileAuraId);
+            saveLocalAura(data.equippedAura as ProfileAuraId);
+          }
         }
       })
       .catch(() => {});
 
+    const handleAuraChange = (e: Event) => {
+      const next = (e as CustomEvent<ProfileAuraId>).detail;
+      if (next) setEquippedAura(next);
+    };
     const handleProfileUpdated = (e: any) => {
       if (e.detail && "avatarUrl" in e.detail) {
         setUserPhoto(e.detail.avatarUrl || "");
@@ -81,7 +102,11 @@ export const Nav: React.FC = () => {
     };
 
     window.addEventListener("orbit_profile_updated", handleProfileUpdated);
-    return () => window.removeEventListener("orbit_profile_updated", handleProfileUpdated);
+    window.addEventListener(AURA_CHANGE_EVENT, handleAuraChange);
+    return () => {
+      window.removeEventListener("orbit_profile_updated", handleProfileUpdated);
+      window.removeEventListener(AURA_CHANGE_EVENT, handleAuraChange);
+    };
   }, [currentUser]);
 
   useEffect(() => {
@@ -187,103 +212,70 @@ export const Nav: React.FC = () => {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 h-[64px] sm:h-[70px] z-50 transition-all duration-300 ${
-          isScrolled
-            ? "bg-[#141414]/75 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_25px_rgba(0,0,0,0.55)]"
-            : "bg-gradient-to-b from-black/90 via-black/50 to-transparent border-b border-transparent"
-        }`}
+        className="fixed top-0 left-0 right-0 z-50 px-2 sm:px-4 pt-2 sm:pt-2.5 transition-all duration-300 pointer-events-none"
       >
-        <div className="w-full h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 max-w-7xl mx-auto">
-          {/* Left Section: Menu Toggle & Glowing Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 min-w-0">
+        <div
+          className={`pointer-events-auto relative w-full h-[50px] sm:h-[54px] px-2.5 sm:px-4 flex items-center justify-between gap-2 max-w-[1160px] mx-auto transition-all duration-300 ${
+            isScrolled ? "liquid-glass-pill" : "liquid-glass-pill--top"
+          }`}
+        >
+          {/* Left Section: Menu Toggle & Compact Glowing Logo */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open Navigation Menu"
               aria-expanded={sidebarOpen}
-              className="hidden md:inline-flex p-1.5 sm:p-2 rounded-xl bg-[#ffd700]/10 border border-[#ffd700]/30 text-[#ffd700] hover:bg-[#ffd700]/20 hover:border-[#ffd700] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex-shrink-0"
+              data-sakuga="pulse"
+              className="hidden md:inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-[#ffd700] hover:bg-white/[0.16] active:scale-95 transition-all duration-200 cursor-pointer flex-shrink-0"
             >
-              <Menu size={18} className="sm:w-5 sm:h-5" />
+              <Menu size={16} />
             </button>
 
             <Link
               to="/"
               onClick={() => setSearch("")}
-              className="flex items-center gap-1 font-montserrat font-extrabold text-lg sm:text-2xl tracking-tight transition-transform hover:scale-105 whitespace-nowrap flex-shrink-0"
+              data-sakuga="slash"
+              className="flex items-center gap-0.5 font-montserrat font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap flex-shrink-0"
             >
-              <span className="text-[#ffd700] drop-shadow-[0_0_15px_rgba(255,215,0,0.6)] ">
+              <span className="text-[#ffd700] drop-shadow-[0_0_12px_rgba(255,215,0,0.45)]">
                 ANiME
               </span>
-              <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+              <span className="text-white">
                 Helix
               </span>
             </Link>
           </div>
 
-          {/* Center / Navigation Links (Visible on Large Screens) */}
-          <div className="hidden xl:flex items-center gap-2 flex-shrink-0">
-            <Link
-              to="/popular"
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-montserrat font-semibold text-sm transition-all duration-200 border ${
-                location.pathname === "/popular"
-                  ? "bg-[#ffd700]/15 border-[#ffd700]/40 text-[#ffd700] shadow-[0_0_12px_rgba(255,215,0,0.2)]"
-                  : "border-transparent text-white/80 hover:text-[#ffd700] hover:bg-[#ffd700]/10"
-              }`}
-            >
-              <Star size={16} />
-              <span>Popular</span>
-            </Link>
-
-            <Link
-              to="/airing"
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-montserrat font-semibold text-sm transition-all duration-200 border ${
-                location.pathname === "/airing"
-                  ? "bg-[#ffd700]/15 border-[#ffd700]/40 text-[#ffd700] shadow-[0_0_12px_rgba(255,215,0,0.2)]"
-                  : "border-transparent text-white/80 hover:text-[#ffd700] hover:bg-[#ffd700]/10"
-              }`}
-            >
-              <TrendingUp size={16} />
-              <span>Airing</span>
-            </Link>
-
-            <Link
-              to="/manga"
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-montserrat font-semibold text-sm transition-all duration-200 border ${
-                location.pathname === "/manga"
-                  ? "bg-[#ffd700]/15 border-[#ffd700]/40 text-[#ffd700] shadow-[0_0_12px_rgba(255,215,0,0.2)]"
-                  : "border-transparent text-white/80 hover:text-[#ffd700] hover:bg-[#ffd700]/10"
-              }`}
-            >
-              <BookOpen size={16} />
-              <span>Manga</span>
-            </Link>
-
-            <Link
-              to="/discovery"
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-montserrat font-semibold text-sm transition-all duration-200 border ${
-                location.pathname === "/discovery"
-                  ? "bg-[#ffd700]/15 border-[#ffd700]/40 text-[#ffd700] shadow-[0_0_12px_rgba(255,215,0,0.2)]"
-                  : "border-transparent text-white/80 hover:text-[#ffd700] hover:bg-[#ffd700]/10"
-              }`}
-            >
-              <Compass size={16} />
-              <span>Discover</span>
-            </Link>
-
-            <Link
-              to="/watchlist"
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-montserrat font-semibold text-sm transition-all duration-200 border ${
-                location.pathname === "/watchlist"
-                  ? "bg-[#ffd700]/15 border-[#ffd700]/40 text-[#ffd700] shadow-[0_0_12px_rgba(255,215,0,0.2)]"
-                  : "border-transparent text-white/80 hover:text-[#ffd700] hover:bg-[#ffd700]/10"
-              }`}
-            >
-              <ListTodo size={16} />
-              <span>Watchlist</span>
-            </Link>
+          {/* Center Navigation Links — mathematically sized so the pill NEVER overflows after login */}
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0 flex-shrink">
+            {[
+              { to: "/popular", label: "Popular" },
+              { to: "/airing", label: "Airing" },
+              { to: "/manga", label: "Manga" },
+              { to: "/discovery", label: "Discover" },
+              { to: "/watchlist", label: "Watchlist" },
+              { to: "/community", label: "Community" },
+            ].map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  data-sakuga="pulse"
+                  className={`px-2.5 xl:px-3 py-1 rounded-full font-montserrat font-semibold text-xs xl:text-[13px] whitespace-nowrap transition-all duration-200 ${
+                    active
+                      ? "bg-[#ffd700]/16 text-[#ffd700]"
+                      : "text-white/80 hover:text-[#ffd700] hover:bg-white/[0.07]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
 
-          {/* Right Section: Search & User Auth */}
-          <div className="mr-11 flex flex-shrink-0 items-center gap-1.5 sm:gap-3 md:mr-0">
+          {/* Right Section: Compact Search, Bell & Overflow-Safe User Chip */}
+          <div className="mr-10 flex flex-shrink-0 items-center gap-1.5 sm:gap-2 md:mr-0">
             {/* Desktop / Tablet Search Input (md and up) */}
             <div ref={searchRef} className="hidden md:block relative">
               <form
@@ -291,20 +283,20 @@ export const Nav: React.FC = () => {
                 className="relative flex items-center"
               >
                 <Search
-                  size={15}
-                  className="absolute left-3.5 z-10 text-neutral-300 pointer-events-none"
+                  size={14}
+                  className="absolute left-3 z-10 text-neutral-300 pointer-events-none"
                 />
                 <input
                   id="navbar-search-input"
                   name="navbarSearch"
                   type="text"
-                  placeholder="Search anime..."
+                  placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => {
                     if (suggestions.length > 0) setShowSuggestions(true);
                   }}
-                  className="w-44 lg:w-64 bg-white/[0.09] backdrop-blur-xl border border-white/20 focus:border-[#ffd700] text-white text-xs sm:text-sm pl-9 pr-8 py-1.5 sm:py-2 rounded-full outline-none transition-all duration-300 placeholder-neutral-400 focus:bg-white/[0.12] focus:shadow-[0_0_15px_rgba(255,215,0,0.18)]"
+                  className="w-32 lg:w-36 xl:w-44 bg-white/[0.08] focus:w-44 xl:focus:w-56 text-white text-xs pl-8 pr-7 py-1.5 rounded-full outline-none transition-all duration-200 placeholder-neutral-400 focus:bg-white/[0.14]"
                 />
                 {searchQuery && (
                   <button
@@ -323,7 +315,7 @@ export const Nav: React.FC = () => {
 
               {/* Desktop Suggestions Dropdown */}
               {showSuggestions && (suggestionsLoading || suggestions.length > 0) && (
-                <div className="nav-search-results absolute top-full left-0 right-0 mt-2 bg-[#111116]/95 backdrop-blur-2xl border border-white/15 rounded-xl shadow-[0_15px_40px_rgba(0,0,0,0.95)] overflow-hidden max-h-80 overflow-y-auto z-50 divide-y divide-white/10">
+                <div className="nav-search-results frosted-liquid absolute top-full left-0 right-0 mt-2 rounded-2xl overflow-hidden max-h-80 overflow-y-auto z-50 divide-y divide-white/[0.07]">
                   {suggestionsLoading && <div className="nav-search-results__loading"><span /><span /><span /></div>}
                   {!suggestionsLoading && Array.from(
                     new Map(suggestions.map((item) => [item.mal_id, item])).values()
@@ -337,13 +329,13 @@ export const Nav: React.FC = () => {
                       <div
                         key={`sugg-${anime.mal_id}-${idx}`}
                         onClick={() => handleSuggestionClick(anime.mal_id)}
-                        className="flex items-center gap-3 p-2.5 bg-[#0f0f14]/95 hover:bg-[#ffd700]/15 cursor-pointer transition-colors"
+                        className="flex items-center gap-3 p-2.5 hover:bg-white/[0.1] cursor-pointer transition-colors"
                       >
                         <ProgressiveImage
                           src={img}
                           alt={title}
-                          wrapperClassName="w-9 h-12 rounded border border-[#ffd700]/20 flex-shrink-0"
-                          className="w-9 h-12 object-cover rounded border border-[#ffd700]/20 flex-shrink-0"
+                          wrapperClassName="w-9 h-12 rounded-lg flex-shrink-0"
+                          className="w-9 h-12 object-cover rounded-lg flex-shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="text-white text-xs sm:text-sm font-semibold truncate">
@@ -371,10 +363,10 @@ export const Nav: React.FC = () => {
             <button
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
               aria-label="Toggle Search Bar"
-              className={`md:hidden p-2 rounded-full border transition-all cursor-pointer ${
+              className={`md:hidden p-2 rounded-full transition-all cursor-pointer ${
                 mobileSearchOpen
-                  ? "bg-[#ffd700] text-black border-[#ffd700]"
-                  : "bg-white/5 border-white/15 text-neutral-300 hover:text-[#ffd700]"
+                  ? "bg-[#ffd700] text-black"
+                  : "bg-white/[0.08] text-neutral-300 hover:text-[#ffd700]"
               }`}
             >
               <Search size={16} />
@@ -393,37 +385,97 @@ export const Nav: React.FC = () => {
             {/* User Profile or Sign In Button */}
             {currentUser ? (
               <div ref={userMenuRef} className="relative flex-shrink-0">
-                <button
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 bg-[#ffd700]/10 border border-[#ffd700]/40 text-[#ffd700] hover:bg-[#ffd700]/20 hover:border-[#ffd700] px-2.5 sm:px-3 py-1 rounded-full font-montserrat font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex-shrink-0"
-                >
-                  <div className="w-6 h-6 rounded-full bg-[#ffd700]/20 border border-[#ffd700] flex items-center justify-center text-[#ffd700] overflow-hidden flex-shrink-0">
-                    {userPhoto && !avatarImgError ? (
-                      <img
-                        src={userPhoto}
-                        alt="Avatar"
-                        className="w-full h-full object-cover"
-                        onError={() => setAvatarImgError(true)}
-                      />
-                    ) : (
-                      <span className="font-montserrat font-bold text-[11px] text-[#ffd700]">
-                        {(currentUser.displayName || currentUser.email || "U")[0].toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-white font-bold tracking-tight text-xs sm:text-sm">
-                    {profileLabel}
-                  </span>
-                  <ChevronDown
-                    size={12}
-                    className={`transition-transform duration-200 text-[#ffd700] ${
-                      userMenuOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
+                {(() => {
+                  const activeAura = getAuraById(equippedAura);
+                  const showAura = equippedAura !== "none";
+                  return (
+                    <div
+                      className={
+                        showAura
+                          ? "nav-profile-aura-wrap"
+                          : "relative inline-flex flex-shrink-0"
+                      }
+                      style={
+                        {
+                          "--aura-primary": activeAura.primary,
+                          "--aura-secondary": activeAura.secondary,
+                        } as React.CSSProperties
+                      }
+                    >
+                      {showAura && (
+                        <span className="nav-profile-aura-spin" aria-hidden="true" />
+                      )}
+                      <button
+                        onClick={() => setUserMenuOpen(!userMenuOpen)}
+                        className="nav-profile-trigger flex items-center gap-2 bg-[#101018]/90 backdrop-blur-md text-white hover:bg-[#191926] px-2 sm:px-3 py-1 rounded-full font-montserrat font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex-shrink-0"
+                        style={{ background: "rgba(14, 14, 22, 0.9)" }}
+                      >
+                        <div className="w-6 h-6 rounded-full bg-white/[0.1] flex items-center justify-center text-[#ffd700] overflow-hidden flex-shrink-0">
+                          {userPhoto && !avatarImgError ? (
+                            <img
+                              src={userPhoto}
+                              alt="Avatar"
+                              className="w-full h-full object-cover"
+                              onError={() => setAvatarImgError(true)}
+                            />
+                          ) : (
+                            <span className="font-montserrat font-bold text-[11px] text-[#ffd700]">
+                              {(currentUser.displayName || currentUser.email || "U")[0].toUpperCase()}
+                            </span>
+                          )}
+                        </div>
+                        <span className="nav-profile-label hidden sm:inline max-w-[66px] truncate text-white font-bold tracking-tight text-xs">
+                          {profileLabel}
+                        </span>
+                        <ChevronDown
+                          size={12}
+                          className={`transition-transform duration-200 text-[#ffd700] ${
+                            userMenuOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  );
+                })()}
 
                 {userMenuOpen && (
-                  <div className="absolute top-full right-0 mt-2 w-52 sm:w-56 bg-[#1a1a1a] border border-[#ffd700]/60 rounded-2xl shadow-[0_10px_35px_rgba(0,0,0,0.8),0_0_20px_rgba(255,215,0,0.15)] p-2 z-50 flex flex-col gap-1 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="nav-profile-dropdown frosted-liquid absolute top-full right-0 mt-2.5 w-[276px] sm:w-72 rounded-2xl p-2.5 z-50 flex flex-col gap-1">
+                    {/* Mini Theme, Season & Aura Settings */}
+                    <div className="rounded-xl bg-white/[0.06] p-3 mb-1 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-nowrap">
+                        <DayModeToggle className="flex-shrink-0" />
+                        <SeasonSwitcher className="!py-1 !px-2.5 !text-[11px] flex-shrink-0" />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-montserrat font-bold uppercase tracking-wider text-neutral-400">
+                          <Flame size={11} className="text-[var(--helix-active-accent,#ffd700)]" />
+                          Aura
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {PROFILE_AURAS.slice(0, 6).map((aura) => {
+                            const unlocked = watchHours >= aura.minHours;
+                            const active = equippedAura === aura.id;
+                            return (
+                              <button
+                                key={aura.id}
+                                type="button"
+                                disabled={!unlocked}
+                                onClick={() => {
+                                  setEquippedAura(aura.id);
+                                  saveLocalAura(aura.id);
+                                }}
+                                title={unlocked ? `${aura.name} aura` : `${aura.name} (unlocks at ${aura.minHours}h)`}
+                                aria-label={`Equip ${aura.name} aura`}
+                                className={`h-4 w-4 rounded-full transition-transform cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed ${
+                                  active ? "scale-125 ring-2 ring-white/90 ring-offset-1 ring-offset-black/40" : "hover:scale-110"
+                                }`}
+                                style={{ background: aura.primary }}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
                     <Link
                       to="/profile"
                       onClick={() => setUserMenuOpen(false)}
@@ -457,20 +509,20 @@ export const Nav: React.FC = () => {
                       <span>My Watchlist</span>
                     </Link>
                     <Link
-                      to="/my-reviews"
+                      to="/community"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
+                    >
+                      <Globe size={16} />
+                      <span>Community</span>
+                    </Link>
+                    <Link
+                      to="/community?view=history"
                       onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
                     >
                       <MessageCircle size={16} />
-                      <span>My Reviews</span>
-                    </Link>
-                    <Link
-                      to="/my-comments"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <MessageSquare size={16} />
-                      <span>My Comments</span>
+                      <span>My Activity</span>
                     </Link>
                     <button
                       onClick={handleLogout}
@@ -494,23 +546,21 @@ export const Nav: React.FC = () => {
             )}
 
           </div>
+          {/* Mobile sidebar trigger inside the floating pill */}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open Navigation Menu"
+            aria-expanded={sidebarOpen}
+            className="mobile-sidebar-trigger absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-[#ffd700] transition-all duration-200 hover:bg-white/[0.16] active:scale-95 md:hidden"
+          >
+            <Menu size={18} />
+          </button>
         </div>
-
-        {/* This is a direct child of the navbar so auth/search flex overflow can
-            never move or cover the mobile drawer control. */}
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(true)}
-          aria-label="Open Navigation Menu"
-          aria-expanded={sidebarOpen}
-          className="mobile-sidebar-trigger absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl border border-[#ffd700]/35 bg-[#121214]/95 text-[#ffd700] shadow-lg transition-all duration-200 hover:border-[#ffd700] hover:bg-[#ffd700]/20 active:scale-95 md:hidden"
-        >
-          <Menu size={18} />
-        </button>
 
         {/* Compact mobile search below the navbar */}
         {mobileSearchOpen && (
-          <div ref={mobileSearchRef} className="md:hidden absolute top-full left-0 right-0 z-[60] border-b border-white/10 bg-[#141414]/95 px-3 py-2.5 shadow-[0_16px_35px_rgba(0,0,0,.65)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150" role="search" aria-label="Search anime">
+          <div ref={mobileSearchRef} className="pointer-events-auto md:hidden absolute top-[calc(100%+6px)] left-2 right-2 z-[60] frosted-liquid rounded-2xl px-3 py-2.5 animate-in fade-in slide-in-from-top-1 duration-150" role="search" aria-label="Search anime">
             <div className="w-full max-w-xl mx-auto">
             <div className="flex items-center gap-2">
             <form onSubmit={handleSearchSubmit} className="relative flex flex-1 items-center">
@@ -529,7 +579,7 @@ export const Nav: React.FC = () => {
                 onFocus={() => {
                   if (suggestions.length > 0) setShowSuggestions(true);
                 }}
-                className="w-full bg-white/[0.09] border border-white/20 focus:border-[#ffd700] text-white text-sm pl-10 pr-9 py-2.5 rounded-full outline-none transition-all placeholder-neutral-400 focus:bg-white/[0.12] focus:shadow-[0_0_16px_rgba(255,215,0,0.18)]"
+                className="w-full bg-white/[0.09] text-white text-sm pl-10 pr-9 py-2.5 rounded-full outline-none transition-all placeholder-neutral-400 focus:bg-white/[0.14]"
               />
               {searchQuery && (
                 <button
@@ -545,12 +595,12 @@ export const Nav: React.FC = () => {
                 </button>
               )}
             </form>
-            <button type="button" onClick={() => { setMobileSearchOpen(false); setShowSuggestions(false); }} className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full border border-white/20 bg-white/[0.09] text-neutral-300 hover:border-[#ffd700] hover:text-[#ffd700]" aria-label="Close search"><X size={17} /></button>
+            <button type="button" onClick={() => { setMobileSearchOpen(false); setShowSuggestions(false); }} className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-white/[0.09] text-neutral-300 hover:bg-white/[0.16] hover:text-[#ffd700]" aria-label="Close search"><X size={17} /></button>
             </div>
 
             {/* Mobile Suggestions Dropdown */}
             {showSuggestions && (suggestionsLoading || suggestions.length > 0) && (
-              <div className="nav-search-results mt-2.5 border border-white/15 rounded-xl overflow-hidden max-h-64 overflow-y-auto divide-y divide-white/10 shadow-2xl">
+              <div className="nav-search-results frosted-liquid mt-2.5 rounded-2xl overflow-hidden max-h-64 overflow-y-auto divide-y divide-white/[0.07]">
                 {suggestionsLoading && <div className="nav-search-results__loading"><span /><span /><span /></div>}
                 {!suggestionsLoading && Array.from(
                   new Map(suggestions.map((item) => [item.mal_id, item])).values()
@@ -569,13 +619,13 @@ export const Nav: React.FC = () => {
                         event.preventDefault();
                         handleSuggestionClick(Number(anime.mal_id));
                       }}
-                      className="flex w-full touch-manipulation items-center gap-3 bg-[#0f0f14]/95 p-3 text-left hover:bg-[#ffd700]/15 active:bg-[#ffd700]/25 cursor-pointer transition-colors"
+                      className="flex w-full touch-manipulation items-center gap-3 p-3 text-left hover:bg-white/[0.1] active:bg-white/[0.14] cursor-pointer transition-colors"
                     >
                       <ProgressiveImage
                         src={img}
                         alt={title}
-                        wrapperClassName="w-9 h-12 rounded-lg border border-[#ffd700]/30 flex-shrink-0"
-                        className="w-9 h-12 object-cover rounded-lg border border-[#ffd700]/30 flex-shrink-0"
+                        wrapperClassName="w-9 h-12 rounded-lg flex-shrink-0"
+                        className="w-9 h-12 object-cover rounded-lg flex-shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="text-white text-xs sm:text-sm font-semibold truncate">

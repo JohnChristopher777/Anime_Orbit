@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import ProgressiveImage from "./ProgressiveImage";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 export interface MediaGuideEntry {
   number: number | string;
@@ -42,17 +43,7 @@ interface MediaEntryDialogProps {
   loading?: boolean;
 }
 
-const readableDate = (value?: string | null) => {
-  if (!value) return "";
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime())
-    ? ""
-    : parsed.toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-};
+const readableDate = (value?: string | null) => formatDateDDMMYYYY(value);
 
 const MediaEntryDialog: React.FC<MediaEntryDialogProps> = ({
   entry,

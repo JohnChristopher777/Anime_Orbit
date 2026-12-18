@@ -219,16 +219,16 @@ const VoiceActorDetails: React.FC = () => {
 
         {loading && !actor ? (
           <section
-            className="voice-detail-hero voice-detail-hero--loading"
+            className="frosted-liquid rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row gap-6 items-center sm:items-start"
             aria-label="Loading voice actor"
           >
-            <span className="voice-detail-skeleton voice-detail-skeleton--portrait" />
-            <div>
-              <span className="voice-detail-skeleton is-short" />
-              <span className="voice-detail-skeleton is-title" />
-              <span className="voice-detail-skeleton is-medium" />
-              <span className="voice-detail-skeleton is-line" />
-              <span className="voice-detail-skeleton is-line" />
+            <span className="h-56 w-40 rounded-2xl image-skeleton-card flex-shrink-0" />
+            <div className="flex-1 w-full space-y-3">
+              <span className="block h-3.5 w-28 rounded-full image-skeleton-card" />
+              <span className="block h-9 w-2/3 rounded-xl image-skeleton-card" />
+              <span className="block h-4 w-1/3 rounded-full image-skeleton-card" />
+              <span className="block h-3.5 w-full rounded-full image-skeleton-card" />
+              <span className="block h-3.5 w-4/5 rounded-full image-skeleton-card" />
             </div>
           </section>
         ) : loadError && !actor ? (

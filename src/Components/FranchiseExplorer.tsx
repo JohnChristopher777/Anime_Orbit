@@ -18,6 +18,8 @@ import ProgressiveImage from "./ProgressiveImage";
 import SEO from "./SEO";
 import Footer from "./Footer";
 import AppDropdown from "./AppDropdown";
+import SakugaButton from "./ui/SakugaButton";
+import SpotlightCard from "./ui/SpotlightCard";
 
 const asFallbackGroups = (items: any[]) =>
   items.map((item) => ({
@@ -134,9 +136,9 @@ export default function FranchiseExplorer() {
           { name: "Franchise library", url: "https://animehelix.web.app/franchises" },
         ]}
       />
-      <main className="franchise-page">
-        <header className="franchise-page__hero franchise-page__catalog-head">
-          <div className="franchise-page__title-block">
+      <main className="franchise-page min-w-0">
+        <header className="franchise-page__hero franchise-page__catalog-head liquid-glass rounded-2xl p-4 sm:p-6">
+          <div className="franchise-page__title-block min-w-0">
             <span><Layers3 size={15} /> Explore connected Universes</span>
             <h1>Franchise Library</h1>
             <p>
@@ -146,25 +148,37 @@ export default function FranchiseExplorer() {
           </div>
           <div className="franchise-page__catalog-tools">
             <label className="franchise-page__search">
-              <Search size={17} />
+              <Search size={17} className="relative z-10 text-[#ffd700]/75" />
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search any anime franchise" />
-              {searching && <LoaderCircle size={15} className="animate-spin" />}
+              {searching && <LoaderCircle size={15} className="animate-spin text-[#ffd700]" />}
             </label>
             <div className="catalog-genre-filter"><Filter size={14} /><AppDropdown ariaLabel="Sort franchises" value={sort} onChange={setSort} options={[{ value: "AUDIENCE", label: "Largest audience" }, { value: "SCORE", label: "Highest rated" }, { value: "ENTRIES", label: "Most releases" }, { value: "TITLE", label: "Title A–Z" }]} /></div>
           </div>
         </header>
 
         {loading ? (
-          <div className="franchise-page__skeleton">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {Array.from({ length: 9 }).map((_, index) => (
-              <span key={index} />
+              <div key={index} className="frosted-liquid flex items-center gap-3.5 rounded-2xl p-3">
+                <span className="h-[118px] w-[94px] rounded-xl image-skeleton-card flex-shrink-0" />
+                <div className="flex-1 space-y-2.5">
+                  <span className="block h-3 w-1/3 rounded-full image-skeleton-card" />
+                  <span className="block h-4 w-4/5 rounded-full image-skeleton-card" />
+                  <span className="block h-3 w-1/2 rounded-full image-skeleton-card" />
+                </div>
+              </div>
             ))}
           </div>
         ) : visible.length > 0 ? (
           <>
             <div className="franchise-page__grid">
               {visible.map((group, index) => (
-                <Link to={`/franchise/${group.mal_id}`} key={group.mal_id}>
+                <Link
+                  to={`/franchise/${group.mal_id}`}
+                  key={group.mal_id}
+                  data-sakuga="pulse"
+                  className="sakuga-shine min-w-0"
+                >
                   <ProgressiveImage
                     src={
                       group.images?.jpg?.large_image_url ||
@@ -176,13 +190,13 @@ export default function FranchiseExplorer() {
                   />
                   <span className="franchise-page__rank">#{index + 1}</span>
                   <div className="franchise-page__card-shade" />
-                  <div className="franchise-page__card-copy">
+                  <div className="franchise-page__card-copy min-w-0">
                     <span>
                       {group.franchiseEntries > 1
                         ? `${group.franchiseEntries} connected releases`
                         : "Franchise guide"}
                     </span>
-                    <h2>{group.title_english || group.title}</h2>
+                    <h2 className="break-words">{group.title_english || group.title}</h2>
                     <p>
                       <span>
                         <Star size={12} fill="currentColor" />
@@ -201,28 +215,31 @@ export default function FranchiseExplorer() {
               ))}
             </div>
             {!searchResults && hasMore && (
-              <button
-                type="button"
-                className="franchise-page__more"
-                disabled={loadingMore}
-                onClick={() => void loadPage(page + 1, true)}
-              >
-                {loadingMore ? (
-                  <>
-                    <LoaderCircle size={16} className="animate-spin" />
-                    Loading more…
-                  </>
-                ) : (
-                  <>
-                     {visible.length} Frachise here. Load more<ArrowRight size={16} />
-                  </>
-                )}
-              </button>
+              <div className="flex justify-center pt-6">
+                <SakugaButton
+                  effect="slash"
+                  disabled={loadingMore}
+                  onClick={() => void loadPage(page + 1, true)}
+                  className="px-8 py-3.5 text-sm shadow-xl"
+                >
+                  {loadingMore ? (
+                    <>
+                      <LoaderCircle size={16} className="animate-spin" />
+                      <span>Loading more…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{visible.length} franchises loaded · Load more</span>
+                      <ArrowRight size={16} />
+                    </>
+                  )}
+                </SakugaButton>
+              </div>
             )}
           </>
         ) : (
-          <div className="franchise-page__empty">
-            <Layers3 size={34} />
+          <SpotlightCard className="franchise-page__empty frosted-liquid rounded-3xl">
+            <Layers3 size={34} className="text-[#ffd700]/75" />
             <strong>
               {search
                 ? "No matching franchise found"
@@ -233,7 +250,7 @@ export default function FranchiseExplorer() {
                 ? "Try another title or its English name."
                 : "Please try again shortly."}
             </p>
-          </div>
+          </SpotlightCard>
         )}
       </main>
       <Footer />

@@ -1,12 +1,14 @@
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect } from "react";
 import { useGlobalContext } from "../context/global";
 import AnimeCard from "./AnimeCard";
 import SEO from "./SEO";
 import Footer from "./Footer";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Calendar, Compass, Clock } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import CatalogGenreFilter, { filterCatalogByGenre } from "./CatalogGenreFilter";
+import SakugaButton from "./ui/SakugaButton";
+import SpotlightCard from "./ui/SpotlightCard";
 
 export const Upcoming: React.FC = () => {
   const [genre, setGenre] = React.useState("ALL");
@@ -18,6 +20,31 @@ export const Upcoming: React.FC = () => {
     loading,
   } = useGlobalContext();
   const visibleAnime = React.useMemo(() => filterCatalogByGenre(upcomingAnime, genre), [genre, upcomingAnime]);
+  const [countdownLabel, setCountdownLabel] = React.useState("");
+
+  React.useEffect(() => {
+    const computeNextSeason = () => {
+      const now = new Date();
+      const month = now.getMonth();
+      const year = now.getFullYear();
+      const nextQuarterStartMonth = month < 3 ? 3 : month < 6 ? 6 : month < 9 ? 9 : 0;
+      const nextYear = nextQuarterStartMonth === 0 ? year + 1 : year;
+      const target = new Date(nextYear, nextQuarterStartMonth, 1);
+      const diffDays = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86_400_000));
+      const seasonName =
+        nextQuarterStartMonth === 3
+          ? "Spring"
+          : nextQuarterStartMonth === 6
+            ? "Summer"
+            : nextQuarterStartMonth === 9
+              ? "Autumn"
+              : "Winter";
+      setCountdownLabel(`${diffDays} days until ${seasonName} ${nextYear}`);
+    };
+    computeNextSeason();
+    const timer = window.setInterval(computeNextSeason, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (upcomingAnime.length === 0) {
@@ -52,13 +79,37 @@ export const Upcoming: React.FC = () => {
           })),
         }}
       />
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 flex flex-col gap-6 sm:gap-8 flex-1 w-full">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
-          <h1 className="font-staatliches font-bold text-2xl sm:text-3xl text-[#ffd700] tracking-wider drop-shadow">
-            Upcoming Anime
-          </h1>
-          <div className="catalog-page-tools"><span className="catalog-count">{upcomingAnime.length} Titles Loaded</span><CatalogGenreFilter items={upcomingAnime} value={genre} onChange={setGenre} /></div>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 flex flex-col gap-6 sm:gap-8 flex-1 w-full min-w-0">
+        {/* Header with Upcoming Season Countdown */}
+        <div className="upcoming-radar-banner rounded-2xl px-5 sm:px-7 py-5 flex items-center justify-between flex-wrap gap-4 shadow-2xl">
+          <div className="relative z-10 min-w-0 flex items-center gap-4">
+            <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl border border-sky-400/45 bg-sky-500/15 text-sky-300">
+              <Calendar size={21} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-montserrat font-extrabold uppercase tracking-[0.14em] text-sky-300">
+                  Release Radar
+                </span>
+                {countdownLabel && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-montserrat font-bold text-sky-200">
+                    <Clock size={11} />
+                    {countdownLabel}
+                  </span>
+                )}
+              </div>
+              <h1 className="font-staatliches font-bold text-3xl sm:text-4xl text-white tracking-wider leading-tight">
+                Upcoming Anime
+              </h1>
+              <p className="text-xs text-neutral-300 mt-0.5">
+                Track announced seasons, premieres, and films before episode one airs.
+              </p>
+            </div>
+          </div>
+          <div className="catalog-page-tools relative z-10">
+            <span className="catalog-count">{upcomingAnime.length} Titles Loaded</span>
+            <CatalogGenreFilter items={upcomingAnime} value={genre} onChange={setGenre} />
+          </div>
         </div>
 
         {/* Grid */}
@@ -67,19 +118,19 @@ export const Upcoming: React.FC = () => {
             {Array.from({ length: 12 }).map((_, i) => (
               <div
                 key={i}
-                className="h-80 bg-neutral-900/60 rounded-xl p-3 border border-white/5"
+                className="h-80 bg-[#101016]/90 rounded-xl p-3 border border-white/[0.07]"
               >
                 <Skeleton
                   height={200}
                   borderRadius={8}
-                  baseColor="#262626"
-                  highlightColor="#3a3a3a"
+                  baseColor="#12121a"
+                  highlightColor="#1f1f2b"
                 />
                 <Skeleton
                   width="80%"
                   height={18}
-                  baseColor="#262626"
-                  highlightColor="#3a3a3a"
+                  baseColor="#12121a"
+                  highlightColor="#1f1f2b"
                   className="mt-3"
                 />
               </div>
@@ -96,10 +147,11 @@ export const Upcoming: React.FC = () => {
 
             {hasMoreUpcoming && (
               <div className="flex flex-col items-center justify-center py-8 gap-3">
-                <button
+                <SakugaButton
                   onClick={handleLoadMore}
                   disabled={loading}
-                  className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] disabled:opacity-50 text-black font-bold px-8 py-3.5 rounded-full text-sm font-montserrat shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  effect="slash"
+                  className="px-8 py-3.5 text-sm shadow-xl"
                 >
                   <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                   <span>
@@ -107,14 +159,20 @@ export const Upcoming: React.FC = () => {
                       ? "Loading more..."
                       : `Load More (${upcomingAnime.length} loaded)`}
                   </span>
-                </button>
+                </SakugaButton>
               </div>
             )}
           </>
         ) : (
-          <div className="text-center py-16 text-neutral-400 font-medium">
-            No upcoming anime found at this time.
-          </div>
+          <SpotlightCard className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#0f0f15]/90 px-6 py-14 text-center space-y-3">
+            <Compass size={38} className="mx-auto text-[#ffd700]/70" />
+            <p className="font-montserrat font-bold text-base text-white">
+              No upcoming anime listed yet
+            </p>
+            <p className="text-xs text-neutral-400">
+              Check back soon for the next seasonal announcement feed.
+            </p>
+          </SpotlightCard>
         )}
       </div>
 

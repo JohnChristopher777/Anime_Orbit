@@ -82,7 +82,21 @@ import { useProfileIdentity } from "../hooks/useProfileIdentity";
 import { resolveCommunityIdentity, usePublicCommunityIdentities } from "../hooks/usePublicCommunityIdentities";
 import { deleteCommunityEntryTree } from "../services/communityModeration";
 import SeriesEngagementBar from "./SeriesEngagementBar";
+import AnimatedTabs from "./ui/AnimatedTabs";
+import SakugaButton from "./ui/SakugaButton";
+import Card3D from "./ui/Card3D";
+import HankoCounter from "./ui/HankoCounter";
+import SakugaSlider from "./ui/SakugaSlider";
+import StatusStampPicker from "./ui/StatusStampPicker";
+import TapePullStrip from "./ui/TapePullStrip";
+import { triggerSakugaFromElement } from "./ui/SakugaCanvas";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
+import {
+  extractInlineMediaUrls,
+  formatCommentScopeLabel,
+  isMovieFormat,
+  type DiscussionScope,
+} from "../utils/mediaLinks";
 
 const PLATFORM_COLORS: Record<string, string> = {
   crunchyroll: "#f47521",
@@ -160,6 +174,9 @@ export const AnimeItem: React.FC = () => {
   const [comments, setComments] = useState<any[]>([]);
   const [newComment, setNewComment] = useState("");
   const [isCommentSpoiler, setIsCommentSpoiler] = useState(false);
+  const [commentScope, setCommentScope] = useState<DiscussionScope>("overall");
+  const [commentScopeNumber, setCommentScopeNumber] = useState("");
+  const [commentScopeFilter, setCommentScopeFilter] = useState<"all" | DiscussionScope>("all");
   const [revealedSpoilers, setRevealedSpoilers] = useState<
     Record<string, boolean>
   >({});
@@ -641,11 +658,20 @@ export const AnimeItem: React.FC = () => {
 
     const cleanText = sanitizeInput(newComment, 2000);
     if (!cleanText) return;
+    const isMovie = isMovieFormat(type);
+    const resolvedScope: DiscussionScope = isMovie && commentScope === "episode" ? "movie" : commentScope;
+    const parsedScopeNumber =
+      (resolvedScope === "episode" || resolvedScope === "season") && Number(commentScopeNumber) > 0
+        ? Math.floor(Number(commentScopeNumber))
+        : null;
 
     try {
       setPostingComment(true);
       await addDoc(collection(db, "comments"), {
         animeId: id?.toString(),
+        animeType: type || "TV",
+        scope: resolvedScope,
+        scopeNumber: parsedScopeNumber,
         userId: currentUser.uid,
         userName: profileIdentity.displayName,
         userAvatar: profileIdentity.avatarUrl,
@@ -662,6 +688,7 @@ export const AnimeItem: React.FC = () => {
         createdAt: serverTimestamp(),
       });
       setNewComment("");
+      setCommentScopeNumber("");
       setIsCommentSpoiler(false);
       toast.success("Comment posted successfully!");
     } catch {
@@ -1158,16 +1185,19 @@ export const AnimeItem: React.FC = () => {
 
       <HeroSection>
         <PosterWrapper>
-          <ProgressiveImage
-            src={images?.jpg?.large_image_url}
-            alt={displayTitle}
-            loading="eager"
-            wrapperClassName="w-full aspect-[2/3] rounded-2xl border-2 border-[#ffd700]/40 shadow-2xl"
-            className="w-full h-full object-cover cursor-pointer"
-            onClick={() => openLightboxAt(images?.jpg?.large_image_url)}
-          />
+          <Card3D className="w-full rounded-2xl">
+            <ProgressiveImage
+              src={images?.jpg?.large_image_url}
+              alt={displayTitle}
+              loading="eager"
+              wrapperClassName="w-full aspect-[2/3] rounded-2xl border-2 border-[#ffd700]/45 shadow-2xl"
+              className="w-full h-full object-cover cursor-pointer"
+              onClick={() => openLightboxAt(images?.jpg?.large_image_url)}
+            />
+          </Card3D>
           {mergedGalleryImages.length > 0 && (
             <GalleryTriggerBtn
+              data-sakuga="pulse"
               onClick={() => openLightboxAt(images?.jpg?.large_image_url)}
             >
               <ImageIcon size={16} />
@@ -1209,11 +1239,13 @@ export const AnimeItem: React.FC = () => {
               <Badge>
                 <Film size={15} color="#ffd700" />
                 <span>
-                  {anime.isOngoing
-                    ? totalEpisodes
-                      ? `${totalEpisodes}+ Episodes`
-                      : "Currently airing"
-                    : `${totalEpisodes} Episodes`}
+                  {isMovieFormat(type)
+                    ? "Movie"
+                    : anime.isOngoing
+                      ? totalEpisodes
+                        ? `${totalEpisodes}+ Episodes`
+                        : "Currently airing"
+                      : `${totalEpisodes} ${Number(totalEpisodes) === 1 ? "Episode" : "Episodes"}`}
                 </span>
               </Badge>
             ) : null}
@@ -1228,7 +1260,11 @@ export const AnimeItem: React.FC = () => {
           <ActionsRow>
             <ActionButton
               $variant={isFav ? "active" : "default"}
-              onClick={handleFavouriteToggle}
+              data-sakuga="impact"
+              onClick={(event) => {
+                triggerSakugaFromElement(event.currentTarget, "impact", isFav ? "#ffffff" : "#ff5f6d");
+                handleFavouriteToggle();
+              }}
             >
               <Heart
                 size={18}
@@ -1238,159 +1274,127 @@ export const AnimeItem: React.FC = () => {
               <span>{isFav ? "Favorited" : "Add Favorite"}</span>
             </ActionButton>
 
-            <AppDropdown
-              ariaLabel="Set anime tracking status"
-              className="anime-tracker-dropdown"
-              value={currentStatus || ""}
-              placeholder="Add to list"
-              onChange={(value) =>
-                void updateAnimeStatus(anime, value === "remove" ? null : value)
-              }
-              options={[
-                { value: "Plan to Watch", label: "Plan to Watch" },
-                { value: "Watching", label: "Watching" },
-                { value: "Caught Up", label: "Caught Up" },
-                { value: "Completed", label: "Completed" },
-                { value: "On-Hold", label: "On Hold" },
-                { value: "Dropped", label: "Dropped" },
-                ...(currentStatus
-                  ? [
-                      {
-                        value: "remove",
-                        label: "Remove from list",
-                        tone: "danger" as const,
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-
-            <ActionButton onClick={handleShare}>
+            <ActionButton data-sakuga="slash" onClick={handleShare}>
               <Share2 size={18} />
               <span>Share</span>
             </ActionButton>
             <Link
               to={`/franchise/${mal_id}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white transition-colors hover:border-[#ffd700]/60 hover:text-[#ffd700]"
+              data-sakuga="pulse"
+              className="sakuga-shine inline-flex items-center gap-2 rounded-full bg-white/[0.08] backdrop-blur-md px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-white/[0.14] hover:text-[#ffd700]"
             >
               <Layers3 size={17} />
               <span>Franchise guide</span>
             </Link>
           </ActionsRow>
 
-          {trackedAnime && (
-            <div
-              className="media-progress anime-detail-progress"
-              aria-label="Your episode progress"
-            >
-              <div className="media-progress__heading">
-                <span>Your progress</span>
-                <strong>
-                  {detailProgress} / {totalEpisodes || "?"} episodes
-                </strong>
-              </div>
-              {totalEpisodes ? (
-                <input
-                  className="media-progress__slider"
-                  aria-label={`Episode progress: ${detailProgress} of ${totalEpisodes}`}
-                  type="range"
-                  min={0}
-                  max={totalEpisodes}
-                  step={1}
-                  value={detailProgress}
-                  style={
-                    {
-                      "--progress": `${Math.min(100, (detailProgress / totalEpisodes) * 100)}%`,
-                    } as React.CSSProperties
-                  }
-                  onChange={(event) =>
-                    setDetailProgress(Number(event.target.value))
-                  }
-                  onPointerUp={() => void saveDetailProgress(detailProgress)}
-                  onKeyUp={() => void saveDetailProgress(detailProgress)}
-                  onBlur={() => void saveDetailProgress(detailProgress)}
-                />
-              ) : (
-                <div
-                  className="media-progress__bar is-unknown"
-                  aria-label="Episode total is not available"
-                />
-              )}
-              <div className="media-progress__controls">
-                <button
-                  type="button"
-                  disabled={progressSaving || detailProgress <= 0}
-                  onClick={() => void saveDetailProgress(detailProgress - 1)}
-                >
-                  −
-                </button>
-                <input
-                  aria-label="Episode progress"
-                  type="number"
-                  min={0}
-                  max={totalEpisodes || undefined}
-                  value={detailProgress}
-                  onChange={(event) =>
-                    setDetailProgress(
-                      Math.max(0, Number(event.target.value) || 0),
-                    )
-                  }
-                  onBlur={() => void saveDetailProgress(detailProgress)}
-                />
-                <button
-                  type="button"
-                  disabled={
-                    progressSaving ||
-                    Boolean(totalEpisodes && detailProgress >= totalEpisodes)
-                  }
-                  onClick={() => void saveDetailProgress(detailProgress + 1)}
-                >
-                  +
-                </button>
-                <span>
-                  {progressSaving
-                    ? "Saving…"
-                    : trackedAnime.status || "Watching"}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="media-progress__watchlist-link"
-                onClick={() => setRoadmapOpen(true)}
-              >
-                <ListTodo size={15} /> Roadmap
-              </button>
-            </div>
-          )}
+          {/* Unified borderless frosted liquid-glass tracker panel */}
+          <div
+            className="frosted-liquid mt-4 max-w-2xl rounded-3xl p-4 sm:p-5 space-y-4"
+            aria-label="Track anime status and progress"
+          >
+            <StatusStampPicker
+              mediaType="anime"
+              value={currentStatus || ""}
+              allowRemove={Boolean(currentStatus)}
+              onChange={(value) =>
+                void updateAnimeStatus(anime, value === "remove" ? null : value)
+              }
+            />
+
+            {trackedAnime && (
+              <>
+                <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
+                <div className="space-y-3" aria-label="Your episode progress">
+                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span className="font-montserrat font-semibold text-neutral-300">
+                      Progress
+                    </span>
+                    <strong className="font-montserrat font-bold text-white">
+                      {isMovieFormat(type)
+                        ? detailProgress >= 1
+                          ? "Watched"
+                          : "Not watched"
+                        : `${detailProgress} / ${totalEpisodes || "?"} episodes`}
+                    </strong>
+                  </div>
+                  {totalEpisodes ? (
+                    <SakugaSlider
+                      value={detailProgress}
+                      min={0}
+                      max={totalEpisodes}
+                      step={1}
+                      unitLabel={isMovieFormat(type) ? "movie" : "episodes"}
+                      disabled={progressSaving}
+                      onChange={setDetailProgress}
+                      onCommit={(val) => void saveDetailProgress(val)}
+                      ariaLabel={`Episode progress: ${detailProgress} of ${totalEpisodes}`}
+                    />
+                  ) : (
+                    <div
+                      className="media-progress__bar is-unknown"
+                      aria-label="Episode total is not available"
+                    />
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <HankoCounter
+                        value={detailProgress}
+                        min={0}
+                        max={totalEpisodes || undefined}
+                        step={1}
+                        disabled={progressSaving}
+                        showJump={!isMovieFormat(type)}
+                        onChange={(val) => void saveDetailProgress(val)}
+                        ariaLabel="Episode progress"
+                      />
+                      {progressSaving && (
+                        <span className="text-xs text-neutral-400">Saving…</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      data-sakuga="pulse"
+                      className="helix-roadmap-pill inline-flex items-center gap-1.5 rounded-full bg-white/[0.1] hover:bg-white/[0.18] px-3.5 py-2 text-xs font-montserrat font-bold text-white whitespace-nowrap transition-colors cursor-pointer"
+                      onClick={() => setRoadmapOpen(true)}
+                    >
+                      <ListTodo size={15} />
+                      <span>Roadmap</span>
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         </HeroDetails>
       </HeroSection>
 
-      <TabsBar>
-        {[
-          { id: "overview", label: "Overview" },
-          {
-            id: "episodes",
-            label: `Episodes ${totalEpisodes ? `(${totalEpisodes})` : ""}`,
-          },
-          { id: "characters", label: "Characters" },
-          { id: "staff", label: "Staff" },
-          {
-            id: "related",
-            label: `Related ${relations.length ? `(${relations.length})` : ""}`,
-          },
-          { id: "discussion", label: "Discussion", count: comments.length },
-          { id: "reviews", label: "Reviews", count: reviews.length },
-        ].map((tab) => (
-          <TabButton
-            key={tab.id}
-            $active={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            {tab.label}
-            {typeof tab.count === "number" && <span>{tab.count}</span>}
-          </TabButton>
-        ))}
-      </TabsBar>
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 mt-2 relative z-20 overflow-hidden">
+        <AnimatedTabs
+          layoutId="anime-detail-tabs"
+          variant="underline"
+          activeId={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="Anime details sections"
+          tabs={[
+            { id: "overview", label: "Overview" },
+            {
+              id: "episodes",
+              label: isMovieFormat(type)
+                ? "Movie"
+                : `Episodes ${totalEpisodes ? `(${totalEpisodes})` : ""}`,
+            },
+            { id: "characters", label: "Characters" },
+            { id: "staff", label: "Staff" },
+            {
+              id: "related",
+              label: `Related ${relations.length ? `(${relations.length})` : ""}`,
+            },
+            { id: "discussion", label: "Discussion", count: comments.length },
+            { id: "reviews", label: "Reviews", count: reviews.length },
+          ]}
+        />
+      </div>
 
       <TabContent>
         {activeTab === "overview" && (
@@ -1730,6 +1734,7 @@ export const AnimeItem: React.FC = () => {
             episodes={episodes}
             totalEpisodes={totalEpisodes}
             animeTitle={displayTitle}
+            animeType={type}
             malId={anime.malId}
             kitsuId={anime.kitsuId}
             fallbackImage={anime.banner_image || images?.jpg?.large_image_url || images?.jpg?.image_url}
@@ -2086,14 +2091,62 @@ export const AnimeItem: React.FC = () => {
             />
 
             {currentUser ? (
-              <CommentForm onSubmit={handlePostComment}>
+              <CommentForm onSubmit={handlePostComment} className="liquid-glass">
+                <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Thread topic:</span>
+                  {(isMovieFormat(type)
+                    ? (["overall", "movie"] as DiscussionScope[])
+                    : (["overall", "season", "episode"] as DiscussionScope[])
+                  ).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setCommentScope(opt)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-all ${
+                        commentScope === opt
+                          ? "bg-[#ffd700] text-black border-[#ffd700]"
+                          : "bg-white/5 text-neutral-300 border-white/15 hover:border-[#ffd700]/50"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                  {(commentScope === "episode" || commentScope === "season") && (
+                    <input
+                      type="number"
+                      min={1}
+                      max={totalEpisodes || 5000}
+                      value={commentScopeNumber}
+                      onChange={(e) => setCommentScopeNumber(e.target.value)}
+                      placeholder={commentScope === "season" ? "Season #" : "Ep #"}
+                      aria-label={`Optional ${commentScope} number`}
+                      className="w-20 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]"
+                    />
+                  )}
+                </div>
                 <CommentInput
                   id="anime-comment-input"
                   name="animeComment"
-                  placeholder="Share your thoughts about this episode or series..."
+                  placeholder="Share thoughts or paste a GIF/image https:// link to preview it inline..."
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                 />
+                {extractInlineMediaUrls(newComment).length > 0 && (
+                  <div className="comment-media-grid" aria-label="Pasted media preview">
+                    {extractInlineMediaUrls(newComment).map((mediaUrl) => (
+                      <img
+                        key={mediaUrl}
+                        src={mediaUrl}
+                        alt="Attached preview"
+                        className="comment-media-preview"
+                        loading="lazy"
+                      />
+                    ))}
+                  </div>
+                )}
+                <p className="mt-2 text-[11px] text-neutral-400">
+                  Hint: Paste any direct HTTPS image or GIF link (Giphy, Tenor, Imgur, `.gif`, `.webp`) to display it inline without using upload space.
+                </p>
                 <div
                   style={{
                     display: "flex",
@@ -2131,22 +2184,39 @@ export const AnimeItem: React.FC = () => {
                         fontWeight: isCommentSpoiler ? 700 : 500,
                       }}
                     >
-                      ⚠️ Contains Spoilers (Blur for others)
+                      Contains Spoilers (blur for others)
                     </span>
                   </label>
-                  <CommentSubmitButton
+                  <SakugaButton
                     type="submit"
                     disabled={postingComment || !newComment.trim()}
                   >
                     {postingComment ? "Posting..." : "Post Comment"}
-                  </CommentSubmitButton>
+                  </SakugaButton>
                 </div>
               </CommentForm>
             ) : (
               <SignInPrompt onClick={() => setAuthModalOpen(true)}>
-                Sign in to join the conversation and post a comment!
+                Reading is open to everyone — sign in only when you want to post, reply, or react!
               </SignInPrompt>
             )}
+
+            <div className="mt-4 mb-2 flex flex-wrap items-center gap-2" aria-label="Filter thread scope">
+              {(["all", "overall", "season", "episode", "movie"] as const).map((filterOpt) => (
+                <button
+                  key={filterOpt}
+                  type="button"
+                  onClick={() => setCommentScopeFilter(filterOpt)}
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors ${
+                    commentScopeFilter === filterOpt
+                      ? "bg-[#ffd700]/20 text-[#ffd700] border-[#ffd700]/60"
+                      : "bg-white/[0.04] text-neutral-400 border-white/10 hover:text-white"
+                  }`}
+                >
+                  {filterOpt}
+                </button>
+              ))}
+            </div>
 
             <CommentsList>
               {commentsLoading ? (
@@ -2154,6 +2224,11 @@ export const AnimeItem: React.FC = () => {
               ) : comments.length > 0 ? (
                 comments
                   .filter((entry) => !entry.parentId)
+                  .filter((entry) =>
+                    commentScopeFilter === "all"
+                      ? true
+                      : (String(entry.scope || "overall").toLowerCase() === commentScopeFilter),
+                  )
                   .filter((entry) =>
                     communityScope === "mine" && currentUser
                       ? entry.userId === currentUser.uid ||
@@ -2212,6 +2287,11 @@ export const AnimeItem: React.FC = () => {
                               >
                                 {commentIdentity.displayName}
                               </Link>
+                              <span
+                                className="rounded-full border border-[#ffd700]/30 bg-[#ffd700]/10 px-2 py-0.5 text-[10px] font-bold text-[#ffd700]"
+                              >
+                                {formatCommentScopeLabel(comment)}
+                              </span>
                               {isSpoiler && (
                                 <span
                                   style={{
@@ -2277,6 +2357,22 @@ export const AnimeItem: React.FC = () => {
                               <CommentText>
                                 {highlightedCommentText(comment.text || comment.content, mentionNames)}
                               </CommentText>
+                              {extractInlineMediaUrls(String(comment.text || comment.content || "")).length > 0 && (
+                                <div className="comment-media-grid">
+                                  {extractInlineMediaUrls(String(comment.text || comment.content || "")).map((mediaUrl) => (
+                                    <img
+                                      key={mediaUrl}
+                                      src={mediaUrl}
+                                      alt="Shared GIF or image"
+                                      className="comment-media-preview"
+                                      loading="lazy"
+                                      onError={(event) => {
+                                        event.currentTarget.style.display = "none";
+                                      }}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                               {isSpoiler && (
                                 <button
                                   onClick={() =>
@@ -2507,9 +2603,9 @@ export const AnimeItem: React.FC = () => {
                   onChange={(e) => setNewReviewText(e.target.value)}
                 />
                 <div className="review-editor-actions">
-                  <ReviewSubmitButton type="submit" disabled={postingReview || !newReviewText.trim()}>
+                  <SakugaButton type="submit" disabled={postingReview || !newReviewText.trim()}>
                     {postingReview ? "Saving..." : currentUserReview ? "Save review" : "Post review"}
-                  </ReviewSubmitButton>
+                  </SakugaButton>
                   {currentUserReview && <button type="button" className="review-delete-action" onClick={() => void handleDeleteReview(currentUserReview.id)}><Trash2 size={13} />Delete review</button>}
                   {currentUserReview && <button type="button" className="review-cancel-action" onClick={() => setReviewEditorOpen(false)}>Cancel</button>}
                 </div>
@@ -2699,6 +2795,7 @@ const EpisodesView: React.FC<{
   episodes: any[];
   totalEpisodes?: number;
   animeTitle?: string;
+  animeType?: string;
   malId?: number;
   kitsuId?: string;
   fallbackImage?: string;
@@ -2706,14 +2803,17 @@ const EpisodesView: React.FC<{
   episodes,
   totalEpisodes,
   animeTitle,
+  animeType,
   malId,
   kitsuId,
   fallbackImage,
 }) => {
+  const isMovie = isMovieFormat(animeType);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBatch, setSelectedBatch] = useState(0);
   const [renderLimit, setRenderLimit] = useState(24);
   const [resolvedEpisodes, setResolvedEpisodes] = useState(episodes);
+  const [guideLoading, setGuideLoading] = useState(false);
   const [selectedEpisodeNumber, setSelectedEpisodeNumber] = useState<number | string | null>(null);
   const observerRef = useRef<HTMLDivElement>(null);
   const guideTopRef = useRef<HTMLDivElement>(null);
@@ -2741,31 +2841,37 @@ const EpisodesView: React.FC<{
     if (!animeTitle || count === 0) return;
     let cancelled = false;
     const enrichSelectedRange = async () => {
-      const guide = await getMediaGuidePage({
-        mediaType: "ANIME",
-        malId,
-        kitsuId,
-        title: animeTitle,
-        page: selectedBatch + 1,
-        perPage: batchSize,
-        fallbackCount: totalEpisodes,
-      });
-      if (cancelled || !guide.items?.length) return;
-      setResolvedEpisodes((current) => {
-        const next = [...current];
-        guide.items.forEach((item: any) => {
-          const index = Number(item.number) - 1;
-          if (index < 0 || index >= next.length) return;
-          next[index] = {
-            ...next[index],
-            ...item,
-            mal_id: item.number,
-            thumbnail: item.thumbnail || next[index]?.thumbnail,
-            summary: item.summary || next[index]?.summary,
-          };
+      setGuideLoading(true);
+      try {
+        const guide = await getMediaGuidePage({
+          mediaType: "ANIME",
+          malId,
+          kitsuId,
+          title: animeTitle,
+          page: selectedBatch + 1,
+          perPage: batchSize,
+          fallbackCount: totalEpisodes,
         });
-        return next;
-      });
+        if (cancelled || !guide.items?.length) return;
+        setResolvedEpisodes((current) => {
+          const next = [...current];
+          guide.items.forEach((item: any) => {
+            const index = Number(item.number) - 1;
+            if (index < 0 || index >= next.length) return;
+            next[index] = {
+              ...next[index],
+              ...item,
+              mal_id: item.number,
+              thumbnail: item.thumbnail || next[index]?.thumbnail,
+              summary: item.summary || next[index]?.summary,
+              metadataAvailable: Boolean(item.summary || item.thumbnail || item.metadataAvailable),
+            };
+          });
+          return next;
+        });
+      } finally {
+        if (!cancelled) setGuideLoading(false);
+      }
     };
     void enrichSelectedRange();
     return () => {
@@ -2849,7 +2955,7 @@ const EpisodesView: React.FC<{
           }}
         >
           <SectionTitle style={{ margin: 0 }}>
-            Episodes ({totalEpisodes || episodes.length})
+            {isMovie ? "Movie" : `Episodes (${totalEpisodes || episodes.length})`}
           </SectionTitle>
 
           {batches.length > 1 && !searchQuery.trim() && (
@@ -2891,7 +2997,7 @@ const EpisodesView: React.FC<{
       </EpisodesHeaderRow>
 
       {batches.length > 0 && !searchQuery.trim() && (
-        <BatchContainer>
+        <TapePullStrip ariaLabel="Episode ranges">
           {batches.map((b) => (
             <BatchButton
               key={b.index}
@@ -2901,7 +3007,7 @@ const EpisodesView: React.FC<{
               {b.label}
             </BatchButton>
           ))}
-        </BatchContainer>
+        </TapePullStrip>
       )}
 
       {displayedEpisodes.length > 0 ? (
@@ -2937,7 +3043,7 @@ const EpisodesView: React.FC<{
                       <Film size={28} color="#ffd700" />
                     </EpisodePlaceholder>
                   )}
-                  <EpisodeBadge>EP {episode.mal_id}</EpisodeBadge>
+                  <EpisodeBadge>{isMovie ? "MOVIE" : `EP ${episode.mal_id}`}</EpisodeBadge>
                   {episode.url && (
                     <EpisodePlayBtn
                       href={episode.url}
@@ -2962,8 +3068,10 @@ const EpisodesView: React.FC<{
                   <EpisodeSummaryText>
                     {episode.summary ||
                       (episode.aired
-                        ? `Aired: ${new Date(episode.aired).toLocaleDateString()} • Episode ${episode.mal_id}`
-                        : `Episode ${episode.mal_id} of the series.`)}
+                        ? `${isMovie ? "Released" : "Aired"}: ${formatDateDDMMYYYY(episode.aired)} • ${isMovie ? "Movie" : `Episode ${episode.mal_id}`}`
+                        : isMovie
+                          ? "Feature film entry."
+                          : `Episode ${episode.mal_id} of the series.`)}
                   </EpisodeSummaryText>
                 </EpisodeInfo>
               </EpisodeCard>
@@ -3027,9 +3135,10 @@ const EpisodesView: React.FC<{
           thumbnail: selectedEpisode.thumbnail || fallbackImage,
           externalUrl: selectedEpisode.url || null,
         } : null}
-        kind="episode"
-        seriesTitle={animeTitle || "Episode guide"}
+        kind={isMovie ? "movie" : "episode"}
+        seriesTitle={animeTitle || (isMovie ? "Movie details" : "Episode guide")}
         fallbackImage={fallbackImage}
+        loading={guideLoading && !selectedEpisode?.metadataAvailable}
         onClose={() => setSelectedEpisodeNumber(null)}
         hasPrevious={selectedEpisodeIndex > 0}
         hasNext={selectedEpisodeIndex >= 0 && selectedEpisodeIndex < allFilteredEpisodes.length - 1}
@@ -3049,7 +3158,7 @@ const EpisodesView: React.FC<{
 // Styled Components
 const Container = styled.div`
   min-height: 100vh;
-  background: #141414;
+  background: #09090d;
   color: white;
   position: relative;
   padding-bottom: 4rem;
@@ -3060,12 +3169,12 @@ const TopBarWrapper = styled.div`
   z-index: 40;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 2rem 0.5rem;
+  padding: 5.25rem 2rem 0.75rem;
   display: flex;
   align-items: center;
 
   @media (max-width: 768px) {
-    padding: 1rem 1rem 0.5rem;
+    padding: 4.5rem 1rem 0.5rem;
   }
 `;
 
@@ -3103,30 +3212,30 @@ const BackgroundImage = styled.div`
   top: 0;
   left: 0;
   right: 0;
-  height: 640px;
+  height: 700px;
   background-size: cover;
   background-position: center top;
   z-index: 0;
-  opacity: 0.45;
-  filter: blur(1px);
+  opacity: 0.52;
+  filter: none;
   cursor: pointer;
   mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.8) 60%,
+    rgba(0, 0, 0, 0.85) 62%,
     rgba(0, 0, 0, 0) 100%
   );
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.8) 60%,
+    rgba(0, 0, 0, 0.85) 62%,
     rgba(0, 0, 0, 0) 100%
   );
 
   @media (max-width: 768px) {
     display: block;
     height: 780px;
-    opacity: 0.32;
+    opacity: 0.36;
     filter: none;
     background-position: center top;
     background-size: cover;
@@ -3139,9 +3248,9 @@ const Overlay = styled.div`
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.3) 0%,
-    rgba(0, 0, 0, 0.7) 60%,
-    #141414 100%
+    rgba(9, 9, 13, 0.35) 0%,
+    rgba(9, 9, 13, 0.72) 60%,
+    #09090d 100%
   );
 `;
 
@@ -3197,18 +3306,22 @@ const GalleryTriggerBtn = styled.button`
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.6rem;
-  background: rgba(255, 215, 0, 0.1);
-  border: 1px solid rgba(255, 215, 0, 0.4);
+  padding: 0.65rem 1rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(22px) saturate(200%);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 20px rgba(0, 0, 0, 0.3);
   color: #ffd700;
-  border-radius: 25px;
+  border-radius: 9999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
   font-size: 0.8rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 
   &:hover {
+    transform: translateY(-1px);
     background: #ffd700;
     color: #141414;
   }
@@ -3216,6 +3329,8 @@ const GalleryTriggerBtn = styled.button`
 
 const HeroDetails = styled.div`
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -3223,24 +3338,22 @@ const HeroDetails = styled.div`
 
 const Title = styled.h1`
   font-family: "Staatliches", cursive;
-  font-size: 3.5rem;
+  font-size: clamp(1.8rem, 4.2vw, 3.5rem);
   letter-spacing: 0.02em;
   color: white;
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
   text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
-
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
 `;
 
 const JapaneseTitle = styled.h2`
   font-family: "Noto Sans JP", sans-serif;
-  font-size: 1.1rem;
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
   color: #a0a0a0;
   font-weight: 400;
   margin: 0;
+  overflow-wrap: anywhere;
 `;
 
 const BadgesRow = styled.div`
@@ -3257,29 +3370,35 @@ const BadgesRow = styled.div`
 const ScoreBadge = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  background: rgba(255, 215, 0, 0.2);
-  border: 1px solid rgba(255, 215, 0, 0.5);
+  gap: 0.35rem;
+  background: rgba(255, 215, 0, 0.16);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   color: #ffd700;
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 `;
 
 const Badge = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #e0e0e0;
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #ececf4;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 `;
 
 const ActionsRow = styled.div`
@@ -3297,37 +3416,33 @@ const ActionButton = styled.button<{ $variant?: string }>`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.6rem 1.4rem;
-  border-radius: 25px;
+  padding: 0.6rem 1.35rem;
+  border-radius: 9999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  border: none;
+  backdrop-filter: blur(22px) saturate(200%);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.26);
   background: ${({ $variant }) =>
     $variant === "active"
-      ? "rgba(255, 77, 77, 0.2)"
+      ? "rgba(255, 77, 77, 0.22)"
       : $variant === "success"
-        ? "rgba(39, 174, 96, 0.2)"
-        : "rgba(255, 255, 255, 0.08)"};
+        ? "rgba(39, 174, 96, 0.22)"
+        : "linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05))"};
   color: ${({ $variant }) =>
     $variant === "active"
-      ? "#ff4d4d"
+      ? "#ff6b6b"
       : $variant === "success"
-        ? "#27ae60"
+        ? "#4ade80"
         : "white"};
-  border-color: ${({ $variant }) =>
-    $variant === "active"
-      ? "#ff4d4d"
-      : $variant === "success"
-        ? "#27ae60"
-        : "rgba(255, 255, 255, 0.2)"};
 
   &:hover {
     transform: translateY(-2px);
-    background: rgba(255, 215, 0, 0.2);
-    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.22);
     color: #ffd700;
   }
 `;
@@ -3477,11 +3592,14 @@ const GenresWrapper = styled.div`
 `;
 
 const GenreBadge = styled.span`
-  background: rgba(255, 215, 0, 0.1);
-  border: 1px solid rgba(255, 215, 0, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   color: #ffd700;
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 600;
   font-size: 0.8rem;
@@ -3494,10 +3612,13 @@ const InfoGrid = styled.div`
 `;
 
 const InfoCard = styled.div`
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.85rem;
-  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 22px rgba(0, 0, 0, 0.22);
+  padding: 0.95rem;
+  border-radius: 16px;
 `;
 
 const InfoLabel = styled.div`
@@ -3570,17 +3691,22 @@ const BatchContainer = styled.div`
 
 const BatchButton = styled.button<{ $active: boolean }>`
   background: ${({ $active }) =>
-    $active ? "#ffd700" : "rgba(255, 255, 255, 0.05)"};
-  color: ${({ $active }) => ($active ? "#141414" : "#d0d0d0")};
-  border: 1px solid
-    ${({ $active }) => ($active ? "#ffd700" : "rgba(255, 255, 255, 0.1)")};
-  padding: 0.4rem 0.9rem;
-  border-radius: 20px;
+    $active ? "var(--helix-active-accent, #ffd700)" : "rgba(255, 255, 255, 0.07)"};
+  color: ${({ $active }) => ($active ? "#141414" : "#e4e4ec")};
+  border: none;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
 `;
 
 const EpisodeBottomPager = styled.nav`
@@ -3588,10 +3714,13 @@ const EpisodeBottomPager = styled.nav`
   grid-template-columns: minmax(0, auto) minmax(130px, 1fr) minmax(0, auto);
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem;
-  border: 1px solid rgba(255, 215, 0, 0.24);
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.07), rgba(255, 255, 255, 0.025));
+  padding: 0.9rem;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 26px rgba(0, 0, 0, 0.24);
 
   button {
     display: inline-flex;
@@ -3654,25 +3783,25 @@ const EpisodeGrid = styled.div`
 `;
 
 const EpisodeCard = styled.div`
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 28px rgba(0, 0, 0, 0.26);
+  border-radius: 18px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 
   &:hover {
     transform: translateY(-4px);
-    border-color: rgba(255, 215, 0, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 18px 36px rgba(0, 0, 0, 0.36);
   }
 
   &:focus-visible {
-    border-color: #ffd700;
-    outline: 2px solid rgba(255, 215, 0, 0.3);
+    outline: 2px solid rgba(255, 215, 0, 0.45);
     outline-offset: 3px;
   }
 `;
@@ -3789,26 +3918,28 @@ const CharacterGrid = styled.div`
 `;
 
 const CharacterCard = styled.div<{ $role?: string }>`
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 3px solid
-    ${({ $role }) =>
-      $role === "MAIN"
-        ? "#ffd700"
-        : $role === "SUPPORTING"
-          ? "#54a0ff"
-          : "#a55eea"};
-  border-radius: 12px;
-  padding: 0.8rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(0, 0, 0, 0.24);
+  border-radius: 18px;
+  padding: 0.85rem;
   display: flex;
   gap: 1.1rem;
   align-items: center;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 32px rgba(0, 0, 0, 0.32);
+  }
 
   .anime-character-image {
     width: 105px;
     height: 140px;
     flex: 0 0 auto;
-    border-radius: 8px;
+    border-radius: 12px;
     cursor: pointer;
   }
 `;
@@ -3859,10 +3990,13 @@ const StaffGrid = styled.div`
 `;
 
 const StaffCard = styled.div`
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 0.8rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(0, 0, 0, 0.24);
+  border-radius: 18px;
+  padding: 0.85rem;
   display: flex;
   gap: 1rem;
   align-items: center;
@@ -3925,20 +4059,21 @@ const RelationList = styled.div`
 `;
 
 const RelationCard = styled(Link)`
-  background: #1c1c1c;
-  border: 2px solid #2e2e2e;
-  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(0, 0, 0, 0.26);
+  border-radius: 18px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
   text-decoration: none;
 
   &:hover {
     transform: translateY(-6px);
-    border-color: #ffd700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 18px 36px rgba(0, 0, 0, 0.38);
   }
 `;
 
@@ -4044,26 +4179,30 @@ const DiscussionContent = styled.div`
 const CommentForm = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1.2rem;
-  border-radius: 12px;
+  gap: 0.85rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 30px rgba(0, 0, 0, 0.26);
+  padding: 1.25rem;
+  border-radius: 20px;
 `;
 
 const CommentInput = styled.textarea`
   width: 100%;
   min-height: 90px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 14px;
   color: white;
-  padding: 0.8rem;
+  padding: 0.85rem 1rem;
   font-size: 0.9rem;
   outline: none;
 
   &:focus {
-    border-color: #ffd700;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--helix-active-accent, #ffd700) 40%, transparent);
   }
 `;
 
@@ -4088,11 +4227,14 @@ const CommentSubmitButton = styled.button`
 const SignInPrompt = styled.div`
   padding: 1.2rem;
   text-align: center;
-  background: rgba(255, 215, 0, 0.08);
-  border: 1px dashed rgba(255, 215, 0, 0.4);
-  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255, 215, 0, 0.14), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
   color: #ffd700;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
 `;
@@ -4106,10 +4248,13 @@ const CommentsList = styled.div`
 const CommentCard = styled.div`
   display: flex;
   gap: 1rem;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 1rem;
-  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(0, 0, 0, 0.22);
+  padding: 1.1rem;
+  border-radius: 18px;
 `;
 
 const UserAvatarSmall = styled(Link)`

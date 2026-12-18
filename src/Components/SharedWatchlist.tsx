@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowLeft, Calendar, ListTodo, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { decodeSharedList } from "../utils/sharedList";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 import Footer from "./Footer";
 import ProgressiveImage from "./ProgressiveImage";
 import SEO from "./SEO";
@@ -52,13 +53,13 @@ const SharedWatchlist: React.FC = () => {
           </section>
         ) : (
           <>
-            <section className="shared-list-summary">
+            <section className="shared-list-summary frosted-liquid rounded-2xl">
               <div>
                 <Calendar size={16} />
                 <span>
                   Shared{" "}
                   {payload.createdAt
-                    ? new Date(payload.createdAt).toLocaleDateString()
+                    ? formatDateDDMMYYYY(payload.createdAt)
                     : "recently"}
                 </span>
               </div>

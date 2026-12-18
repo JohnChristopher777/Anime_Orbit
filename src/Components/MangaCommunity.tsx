@@ -28,6 +28,11 @@ import { resolveCommunityIdentity, usePublicCommunityIdentities } from "../hooks
 import { deleteCommunityEntryTree } from "../services/communityModeration";
 import SeriesEngagementBar from "./SeriesEngagementBar";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
+import {
+  extractInlineMediaUrls,
+  formatCommentScopeLabel,
+  type DiscussionScope,
+} from "../utils/mediaLinks";
 
 interface MangaCommunityProps {
   mangaId: string;
@@ -75,6 +80,9 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
   const [readLatest, setReadLatest] = React.useState(() => localStorage.getItem(`anime_orbit_manga_latest_${mangaId}`) === "true");
   const [revealed, setRevealed] = React.useState<Record<string, boolean>>({});
   const [commentText, setCommentText] = React.useState("");
+  const [commentScope, setCommentScope] = React.useState<DiscussionScope>("overall");
+  const [commentScopeNumber, setCommentScopeNumber] = React.useState("");
+  const [commentScopeFilter, setCommentScopeFilter] = React.useState<"all" | DiscussionScope>("all");
   const [postingComment, setPostingComment] = React.useState(false);
   const [replyingTo, setReplyingTo] = React.useState<string | null>(null);
   const [replyText, setReplyText] = React.useState("");
@@ -194,10 +202,16 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
     if (!clean) return;
     if (!checkRateLimit(`manga_comment_${currentUser.uid}`, 3000)) return toast.warning("Please wait a moment before posting again.");
     setPostingComment(true);
+    const parsedScopeNumber =
+      commentScope === "chapter" && Number(commentScopeNumber) > 0
+        ? Math.floor(Number(commentScopeNumber))
+        : null;
     try {
       await addDoc(collection(db, "comments"), {
         mangaId,
         mediaType: "MANGA",
+        scope: commentScope,
+        scopeNumber: parsedScopeNumber,
         ...commonIdentity,
         text: clean,
         content: clean,
@@ -209,6 +223,7 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
         createdAt: serverTimestamp(),
       });
       setCommentText("");
+      setCommentScopeNumber("");
       toast.success("Comment posted.");
     } catch { toast.error("The comment could not be posted."); }
     finally { setPostingComment(false); }
@@ -308,31 +323,54 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
     event.preventDefault();
     if (!currentUser) return setAuthOpen(true);
     const clean = sanitizeInput(reviewText, 3000);
-    if (!clean) return;
+    if (!clean) {
+      toast.warning("Please write your review before publishing.");
+      return;
+    }
+    const safeMangaId = String(mangaId || "").trim();
+    if (!safeMangaId) {
+      toast.error("Manga ID is missing. Reload the page and try again.");
+      return;
+    }
+    const numericRating = Math.min(10, Math.max(0.25, Number(reviewScore) || 0));
     setSavingReview(true);
     try {
       if (currentReview) {
-        await updateDoc(doc(db, "reviews", currentReview.id), { text: clean, content: clean, rating: Number(reviewScore), updatedAt: serverTimestamp() });
-        toast.success("Your review was updated.");
-      } else {
-        const reviewId = `MANGA_${mangaId}_${currentUser.uid}`;
-        await setDoc(doc(db, "reviews", reviewId), {
-          mangaId,
-          mediaType: "MANGA",
-          ...commonIdentity,
-          rating: Number(reviewScore),
+        await updateDoc(doc(db, "reviews", currentReview.id), {
           text: clean,
           content: clean,
-          mangaTitle: title,
-          mangaImage: image,
+          rating: numericRating,
+          updatedAt: serverTimestamp(),
+        });
+        toast.success("Your review was updated.");
+      } else {
+        const reviewId = `MANGA_${safeMangaId}_${currentUser.uid}`;
+        await setDoc(doc(db, "reviews", reviewId), {
+          mangaId: safeMangaId,
+          mediaType: "MANGA",
+          userId: currentUser.uid,
+          userName: identity.displayName || "Reader",
+          userAvatar: identity.avatarUrl || "",
+          profileHandle: identity.profileHandle || "",
+          rating: numericRating,
+          text: clean,
+          content: clean,
+          mangaTitle: title || "Manga",
+          mangaImage: image || "",
           createdAt: serverTimestamp(),
         });
         loadedReviewDraft.current = reviewId;
         toast.success("Review published.");
       }
       setReviewEditorOpen(false);
-    } catch { toast.error("Your review could not be saved."); }
-    finally { setSavingReview(false); }
+    } catch (err: any) {
+      const reason = err?.code === "permission-denied"
+        ? "Permission denied — please sign in again and retry."
+        : "Your review could not be saved. Please try again.";
+      toast.error(reason);
+    } finally {
+      setSavingReview(false);
+    }
   };
 
   const deleteReview = async (reviewId: string) => {
@@ -341,7 +379,7 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
       await deleteDoc(doc(db, "reviews", reviewId));
       loadedReviewDraft.current = "";
       setReviewText("");
-      setReviewScore(0);
+      setReviewScore(8);
       setReviewEditorOpen(false);
       toast.info("Review deleted");
     } catch { toast.error("The review could not be deleted."); }
@@ -358,13 +396,36 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
   };
 
   const renderBody = (comment: any) => {
+    const rawText = String(comment.text || comment.content || "");
+    const mediaUrls = extractInlineMediaUrls(rawText);
     const hidden = !readLatest && !revealed[comment.id];
-    if (!hidden) return <div className="manga-community__comment-text"><p>{highlightedCommentText(comment.text || comment.content, mentionNames)}</p>{!readLatest && <button type="button" className="comment-hide-spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: false }))}><EyeOff size={13} />Hide again</button>}</div>;
-    return <button type="button" className="manga-community__spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: true }))}><p>{highlightedCommentText(comment.text || comment.content, mentionNames)}</p><span><Eye size={17} />Touch to reveal this manga discussion</span></button>;
+    const mediaBlock = mediaUrls.length > 0 && (
+      <div className="comment-media-grid">
+        {mediaUrls.map((mediaUrl) => (
+          <img
+            key={mediaUrl}
+            src={mediaUrl}
+            alt="Shared GIF or image"
+            className="comment-media-preview"
+            loading="lazy"
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+        ))}
+      </div>
+    );
+    if (!hidden) return <div className="manga-community__comment-text"><p>{highlightedCommentText(rawText, mentionNames)}</p>{mediaBlock}{!readLatest && <button type="button" className="comment-hide-spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: false }))}><EyeOff size={13} />Hide again</button>}</div>;
+    return <button type="button" className="manga-community__spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: true }))}><p>{highlightedCommentText(rawText, mentionNames)}</p><span><Eye size={17} />Touch to reveal this manga discussion</span></button>;
   };
 
   const rootComments = comments
     .filter((comment) => !comment.parentId)
+    .filter((comment) =>
+      commentScopeFilter === "all"
+        ? true
+        : String(comment.scope || "overall").toLowerCase() === commentScopeFilter,
+    )
     .filter((comment) =>
       communityScope === "mine" && currentUser
         ? comment.userId === currentUser.uid ||
@@ -394,19 +455,20 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
       />
 
       <nav className="manga-community__tabs" aria-label="Manga community sections">
-        <button type="button" className={activeTab === "discussion" ? "is-active" : ""} onClick={() => setActiveTab("discussion")}>Discussion <b>{comments.length}</b></button>
-        <button type="button" className={activeTab === "reviews" ? "is-active" : ""} onClick={() => setActiveTab("reviews")}>Reviews <b>{reviews.length}</b></button>
+        <button type="button" data-sakuga="pulse" className={activeTab === "discussion" ? "is-active" : ""} onClick={() => setActiveTab("discussion")}>Discussion <b>{comments.length}</b></button>
+        <button type="button" data-sakuga="pulse" className={activeTab === "reviews" ? "is-active" : ""} onClick={() => setActiveTab("reviews")}>Reviews <b>{reviews.length}</b></button>
       </nav>
 
       {activeTab === "discussion" ? <div className="manga-community__panel">
-        {currentUser ? <form className="manga-community__composer" onSubmit={publishComment}><textarea value={commentText} maxLength={2000} onChange={(event) => setCommentText(event.target.value)} placeholder="Share a thought about the manga. Readers who are not caught up will see it blurred." /><div><span><AlertTriangle size={14} />Manga discussion is spoiler-protected for readers who are not caught up.</span><button disabled={postingComment || !commentText.trim()}>{postingComment ? "Posting..." : "Post comment"}</button></div></form> : <button type="button" className="manga-community__signin" onClick={() => setAuthOpen(true)}>Sign in to join this manga discussion</button>}
+        {currentUser ? <form className="manga-community__composer liquid-glass" onSubmit={publishComment}><div className="mb-2 flex flex-wrap items-center gap-2"><span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Topic:</span>{(["overall", "chapter"] as DiscussionScope[]).map((opt) => (<button key={opt} type="button" onClick={() => setCommentScope(opt)} className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors ${commentScope === opt ? "bg-[#ffd700] text-black border-[#ffd700]" : "bg-white/5 text-neutral-300 border-white/15"}`}>{opt}</button>))}{commentScope === "chapter" && <input type="number" min={1} value={commentScopeNumber} onChange={(e) => setCommentScopeNumber(e.target.value)} placeholder="Ch #" aria-label="Optional chapter number" className="w-20 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]" />}</div><textarea value={commentText} maxLength={2000} onChange={(event) => setCommentText(event.target.value)} placeholder="Share a thought or paste a GIF/image https:// link to preview it inline..." />{extractInlineMediaUrls(commentText).length > 0 && <div className="comment-media-grid">{extractInlineMediaUrls(commentText).map((url) => <img key={url} src={url} alt="Attached preview" className="comment-media-preview" loading="lazy" />)}</div>}<div><span><AlertTriangle size={14} />Manga discussion is spoiler-protected. Paste HTTPS GIF/image links to show them inline.</span><button className="sakuga-shine" disabled={postingComment || !commentText.trim()}>{postingComment ? "Posting..." : "Post comment"}</button></div></form> : <button type="button" className="manga-community__signin" onClick={() => setAuthOpen(true)}>Reading is open to everyone — sign in only to post, reply, or react</button>}
+        <div className="mb-3 flex flex-wrap items-center gap-2">{(["all", "overall", "chapter"] as const).map((opt) => (<button key={opt} type="button" onClick={() => setCommentScopeFilter(opt)} className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border ${commentScopeFilter === opt ? "bg-[#ffd700]/20 text-[#ffd700] border-[#ffd700]/60" : "bg-white/[0.04] text-neutral-400 border-white/10"}`}>{opt}</button>))}</div>
         <div className="manga-community__comments">
           {loadingComments ? <p className="manga-community__empty">Loading discussion...</p> : rootComments.length ? rootComments.map((comment) => {
             const visibleComment = displayEntry(comment);
             const replies = comments.filter((entry) => entry.parentId === comment.id);
             const liked = Boolean(currentUser && (comment.likes || []).includes(currentUser.uid));
             const disliked = Boolean(currentUser && (comment.dislikes || []).includes(currentUser.uid));
-            return <article id={`comment-${comment.id}`} key={comment.id} className="manga-community__comment"><ProfileAvatar entry={visibleComment} /><div className="manga-community__comment-main"><header><div><Link to={`/user/${encodeURIComponent(visibleComment.profileHandle || visibleComment.userId)}`}>{visibleComment.userName}</Link><span>Reader</span></div><time>{dateLabel(comment.createdAt)}</time></header>{renderBody(comment)}<div className="manga-community__actions"><button type="button" className={liked ? "is-liked" : ""} onClick={() => void reactToComment(comment, "like")}><ThumbsUp size={14} />{comment.likes?.length || 0}</button><button type="button" className={disliked ? "is-disliked" : ""} onClick={() => void reactToComment(comment, "dislike")}><ThumbsDown size={14} />{comment.dislikes?.length || 0}</button><button type="button" onClick={() => { if (!currentUser) return setAuthOpen(true); setReplyingTo(replyingTo === comment.id ? null : comment.id); setReplyText(`@${visibleComment.userName} `); }}><Reply size={14} />Reply</button><button type="button" onClick={() => void reactToComment(comment, "report")}><Flag size={13} />Report</button>{currentUser?.uid === comment.userId && <button type="button" className="comment-delete-action" onClick={() => void deleteComment(comment)}><Trash2 size={12} />Delete thread</button>}</div>
+            return <article id={`comment-${comment.id}`} key={comment.id} className="manga-community__comment"><ProfileAvatar entry={visibleComment} /><div className="manga-community__comment-main"><header><div><Link to={`/user/${encodeURIComponent(visibleComment.profileHandle || visibleComment.userId)}`}>{visibleComment.userName}</Link><span>Reader</span><span className="rounded-full border border-[#ffd700]/30 bg-[#ffd700]/10 px-2 py-0.5 text-[10px] font-bold text-[#ffd700]">{formatCommentScopeLabel(comment)}</span></div><time>{dateLabel(comment.createdAt)}</time></header>{renderBody(comment)}<div className="manga-community__actions"><button type="button" className={liked ? "is-liked" : ""} onClick={() => void reactToComment(comment, "like")}><ThumbsUp size={14} />{comment.likes?.length || 0}</button><button type="button" className={disliked ? "is-disliked" : ""} onClick={() => void reactToComment(comment, "dislike")}><ThumbsDown size={14} />{comment.dislikes?.length || 0}</button><button type="button" onClick={() => { if (!currentUser) return setAuthOpen(true); setReplyingTo(replyingTo === comment.id ? null : comment.id); setReplyText(`@${visibleComment.userName} `); }}><Reply size={14} />Reply</button><button type="button" onClick={() => void reactToComment(comment, "report")}><Flag size={13} />Report</button>{currentUser?.uid === comment.userId && <button type="button" className="comment-delete-action" onClick={() => void deleteComment(comment)}><Trash2 size={12} />Delete thread</button>}</div>
             {replyingTo === comment.id && <div className="manga-community__reply-box"><input autoFocus value={replyText} maxLength={1200} onChange={(event) => setReplyText(event.target.value)} placeholder={`Reply to ${visibleComment.userName}`} /><button type="button" disabled={postingReply || !replyText.trim()} onClick={() => void publishReply(comment)}><Send size={15} /></button></div>}
             {replies.length > 0 && <button type="button" className="comment-replies-toggle" aria-expanded={Boolean(expandedReplies[comment.id])} onClick={() => setExpandedReplies((current) => ({ ...current, [comment.id]: !current[comment.id] }))}><MessageCircle size={13} />{expandedReplies[comment.id] ? "Hide" : "View"} {replies.length} {replies.length === 1 ? "reply" : "replies"}<ChevronRight size={13} className={expandedReplies[comment.id] ? "rotate-90" : ""} /></button>}
             {replies.length > 0 && expandedReplies[comment.id] && <div className="manga-community__replies">{replies.map((reply) => { const visibleReply = displayEntry(reply); return <article id={`comment-${reply.id}`} key={reply.id}><ProfileAvatar entry={visibleReply} size="small" /><div><header><Link to={`/user/${encodeURIComponent(visibleReply.profileHandle || visibleReply.userId)}`}>{visibleReply.userName}</Link><time>{dateLabel(reply.createdAt)}</time></header>{renderBody(reply)}<div className="manga-community__actions"><button type="button" onClick={() => void reactToComment(reply, "like")}><ThumbsUp size={12} />{reply.likes?.length || 0}</button><button type="button" onClick={() => { setReplyingTo(comment.id); setReplyText(`@${visibleReply.userName} `); }}><Reply size={12} />Reply</button>{currentUser?.uid === reply.userId && <button type="button" className="comment-delete-action is-small" onClick={() => void deleteComment(reply)}><Trash2 size={11} />Delete</button>}</div></div></article>; })}</div>}

@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Star, Trash } from "lucide-react";
 import ProgressiveImage from "./ProgressiveImage";
+import { isMovieFormat } from "../utils/mediaLinks";
 
 const prefetchedDetails = new Set<string>();
 
@@ -61,16 +62,17 @@ export const AnimeCard = React.forwardRef<HTMLDivElement, AnimeCardProps>(
     return (
       <div
         ref={ref}
-        className={`group relative flex flex-col bg-transparent rounded-lg transition-transform duration-200 hover:-translate-y-1 ${compact ? "" : "h-full"}`}
+        className={`group relative flex flex-col min-w-0 bg-transparent rounded-xl transition-transform duration-200 hover:-translate-y-1.5 ${compact ? "" : "h-full"}`}
       >
         <Link
           to={`/${mediaType}/${anime.mal_id}`}
+          data-sakuga="pulse"
           onPointerEnter={() => prefetchDetails(mediaType, anime.mal_id)}
           onFocus={() => prefetchDetails(mediaType, anime.mal_id)}
-          className={`flex flex-col text-inherit no-underline ${compact ? "" : "flex-grow"}`}
+          className={`flex flex-col min-w-0 text-inherit no-underline ${compact ? "" : "flex-grow"}`}
         >
           {/* Cover Image Wrapper */}
-          <div className="relative w-full aspect-[2/3] overflow-hidden rounded-lg bg-[#19191f] shadow-[0_5px_18px_rgba(0,0,0,.28)] ring-1 ring-white/[0.06] group-hover:ring-white/20">
+          <div className="sakuga-shine relative w-full aspect-[2/3] overflow-hidden rounded-xl bg-[#121218] shadow-[0_8px_22px_rgba(0,0,0,.38)] ring-1 ring-white/[0.08] group-hover:ring-[#ffd700]/55 group-hover:shadow-[0_12px_28px_rgba(0,0,0,0.5),0_0_20px_rgba(255,215,0,0.12)] transition-all duration-300">
             <ProgressiveImage
               src={imageUrl}
               alt={displayTitle}
@@ -96,7 +98,15 @@ export const AnimeCard = React.forwardRef<HTMLDivElement, AnimeCardProps>(
             </h3>
             <div className="text-xs text-neutral-400 flex items-center justify-between mt-auto pt-2 font-medium border-t border-white/5">
               <span>{isManga ? (anime.format || anime.type || "Manga") : (anime.type || "TV")}</span>
-              <span>{isManga ? (anime.chapters ? `${anime.chapters} CH` : anime.year || "Ongoing") : (anime.episodes ? `${anime.episodes} EP` : "N/A")}</span>
+              <span>
+                {isManga
+                  ? (anime.chapters ? `${anime.chapters} CH` : anime.year || "Ongoing")
+                  : isMovieFormat(anime.type)
+                    ? "Movie"
+                    : anime.episodes
+                      ? `${anime.episodes} EP`
+                      : "TBA"}
+              </span>
             </div>
           </div>
         </Link>

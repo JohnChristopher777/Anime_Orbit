@@ -51,6 +51,21 @@ import { safeImageUrl, sanitizeHandle, sanitizeInput } from "../utils/security";
 import { AVATAR_PRESETS, BANNER_PRESETS } from "../generated/profileAssets";
 import { claimProfileHandle, createAvailableProfileHandle, isProfileHandleAvailable, validateProfileHandle } from "../services/profileHandle";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
+import SakugaButton from "./ui/SakugaButton";
+import SpotlightCard from "./ui/SpotlightCard";
+import WatchRankBadge from "./ui/WatchRankBadge";
+import AuraAvatar from "./ui/AuraAvatar";
+import AuraEquipPicker from "./ui/AuraEquipPicker";
+import InteractiveStatCard, { type StatPreviewItem } from "./ui/InteractiveStatCard";
+import InteractiveRadarChart from "./ui/InteractiveRadarChart";
+import DayModeToggle from "./ui/DayModeToggle";
+import {
+  readSavedAura,
+  saveLocalAura,
+  type ProfileAura,
+  type ProfileAuraId,
+} from "../utils/profileAura";
 
 type ProfileAssetDialogProps = {
   kind: "avatar" | "banner";
@@ -196,6 +211,8 @@ export const Profile: React.FC = () => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [bannerPickerOpen, setBannerPickerOpen] = useState(false);
+  const [equippedAura, setEquippedAura] = useState<ProfileAuraId>(() => readSavedAura());
+  const [savingAura, setSavingAura] = useState(false);
   const [animeMetadata, setAnimeMetadata] = useState<
     Record<
       number,
@@ -296,6 +313,10 @@ export const Profile: React.FC = () => {
           if (data.favoriteGenre) setFavoriteGenre(data.favoriteGenre);
           if (data.avatarUrl) setAvatarUrl(data.avatarUrl);
           if (data.bannerUrl) setBannerUrl(data.bannerUrl);
+          if (data.equippedAura) {
+            setEquippedAura(data.equippedAura as ProfileAuraId);
+            saveLocalAura(data.equippedAura as ProfileAuraId);
+          }
           if (data.birthDate) setBirthDate(data.birthDate);
           if (typeof data.allowMatureContent === "boolean") {
             const permitted = isAdultBirthDate(String(data.birthDate || "")) && data.allowMatureContent;
@@ -420,40 +441,13 @@ export const Profile: React.FC = () => {
   }, [birthDate]);
 
   const joinedDate = useMemo(() => {
-    if (!currentUser?.metadata?.creationTime) return "Recently";
-    try {
-      return new Date(currentUser.metadata.creationTime).toLocaleDateString(
-        "en-US",
-        {
-          month: "long",
-          year: "numeric",
-        },
-      );
-    } catch {
-      return "Recently";
-    }
+    const formatted = formatDateDDMMYYYY(currentUser?.metadata?.creationTime);
+    return formatted || "Recently";
   }, [currentUser]);
 
   const formattedBirthDate = useMemo(() => {
     if (!birthDate) return null;
-    try {
-      const parts = birthDate.split("-");
-      if (parts.length === 3) {
-        const d = new Date(
-          parseInt(parts[0]),
-          parseInt(parts[1]) - 1,
-          parseInt(parts[2]),
-        );
-        return d.toLocaleDateString("en-US", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        });
-      }
-      return birthDate;
-    } catch {
-      return birthDate;
-    }
+    return formatDateDDMMYYYY(birthDate) || birthDate;
   }, [birthDate]);
 
   const isBirthdayToday = useMemo(() => {
@@ -579,6 +573,27 @@ export const Profile: React.FC = () => {
     }
   };
 
+  const handleEquipAura = async (aura: ProfileAura) => {
+    setEquippedAura(aura.id);
+    saveLocalAura(aura.id);
+    if (!currentUser) return;
+    setSavingAura(true);
+    try {
+      await setDoc(
+        doc(db, "users", currentUser.uid),
+        { equippedAura: aura.id, updatedAt: new Date().toISOString() },
+        { merge: true },
+      );
+      await setDoc(
+        doc(db, "publicProfiles", currentUser.uid),
+        { stats: { equippedAura: aura.id } },
+        { merge: true },
+      ).catch(() => {});
+    } finally {
+      setSavingAura(false);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -658,7 +673,7 @@ export const Profile: React.FC = () => {
           url="https://animehelix.web.app/profile"
           noIndex
         />
-        <div className="bg-[#12121c]/90 border border-white/10 p-8 rounded-3xl text-center max-w-md w-full backdrop-blur-xl shadow-2xl space-y-6">
+        <SpotlightCard className="bg-[#0f0f15]/95 border border-white/10 p-8 rounded-3xl text-center max-w-md w-full shadow-2xl space-y-6">
           <div className="w-16 h-16 rounded-full bg-[#ffd700]/10 border border-[#ffd700]/30 flex items-center justify-center text-[#ffd700] mx-auto">
             <User size={32} />
           </div>
@@ -670,14 +685,15 @@ export const Profile: React.FC = () => {
               Sign in to manage your profile, favorites, and watchlist.
             </p>
           </div>
-          <button
+          <SakugaButton
+            effect="slash"
             onClick={() => setAuthModalOpen(true)}
-            className="w-full py-3 rounded-full bg-[#ffd700] hover:bg-[#ffea00] text-black font-montserrat font-bold text-sm transition-all shadow-[0_0_20px_rgba(255,215,0,0.3)] hover:scale-105 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 text-sm"
           >
             <LogIn size={18} />
             <span>Sign In / Register</span>
-          </button>
-        </div>
+          </SakugaButton>
+        </SpotlightCard>
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
@@ -830,14 +846,7 @@ export const Profile: React.FC = () => {
                   Your account and all associated data are scheduled to be
                   deleted on{" "}
                   <span className="font-bold text-white">
-                    {new Date(scheduledDeletionDate).toLocaleDateString(
-                      "en-US",
-                      {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      },
-                    )}
+                    {formatDateDDMMYYYY(scheduledDeletionDate)}
                   </span>{" "}
                   (30-day grace period). You can cancel before that date.
                 </p>
@@ -854,12 +863,12 @@ export const Profile: React.FC = () => {
         )}
 
         {/* Main Profile View Card with Cover Banner */}
-        <div
+        <SpotlightCard
           id="profile-card"
-          className="profile-card relative bg-[#15151a] border border-white/10 rounded-2xl overflow-hidden shadow-xl scroll-mt-24"
+          className="profile-card frosted-liquid relative rounded-3xl overflow-hidden scroll-mt-24"
         >
           {/* Custom Header Cover Banner */}
-          <div className={`profile-cover ${bannerUrl ? "has-banner" : "is-empty"} relative h-36 sm:h-48 w-full overflow-hidden bg-neutral-900`}>
+          <div className={`profile-cover ${bannerUrl ? "has-banner" : "is-empty"} relative h-40 sm:h-52 w-full overflow-hidden`}>
             {bannerUrl ? (
               <img
                 src={bannerUrl}
@@ -868,12 +877,12 @@ export const Profile: React.FC = () => {
                 onError={() => setBannerUrl("")}
               />
             ) : (
-              <div className="h-full w-full bg-[radial-gradient(circle_at_25%_30%,rgba(255,215,0,0.18),transparent_35%),linear-gradient(135deg,#19191f,#08080b)]" />
+              <div className="h-full w-full bg-[radial-gradient(circle_at_25%_30%,rgba(255,215,0,0.2),transparent_38%),linear-gradient(135deg,#191922,#09090d)]" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#12121c] via-[#12121c]/40 to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
             <button
               onClick={() => openAssetPicker("banner")}
-              className="absolute top-4 right-4 bg-black/60 hover:bg-black/85 text-white/90 hover:text-white border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-montserrat font-bold flex items-center gap-1.5 backdrop-blur-md transition-all cursor-pointer shadow-lg"
+              className="frosted-liquid absolute top-4 right-4 text-white px-3.5 py-1.5 rounded-full text-xs font-montserrat font-bold flex items-center gap-1.5 transition-transform hover:scale-105 cursor-pointer"
             >
               <Camera size={14} className="text-[#ffd700]" />
               <span>Change Cover</span>
@@ -882,108 +891,128 @@ export const Profile: React.FC = () => {
 
           <div className="relative px-5 sm:px-8 pb-7 pt-0 -mt-12 sm:-mt-16">
             <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 text-center sm:text-left">
-                {/* Round Avatar Frame */}
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-[#15151a] ring-2 ring-[#ffd700] bg-neutral-900 flex-shrink-0 flex items-center justify-center group">
-                  {avatarUrl ? (
-                    <img
-                      src={avatarUrl}
-                      alt="Profile Avatar"
-                      className="w-full h-full object-cover"
-                      onError={() => setAvatarUrl("")}
-                    />
-                  ) : (
-                    <span className="font-montserrat text-3xl font-bold text-[#ffd700]">
-                      {(displayName || currentUser.email || "A")[0].toUpperCase()}
-                    </span>
-                  )}
-                  <button
-                    onClick={() => openAssetPicker("avatar")}
-                    className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity cursor-pointer text-[10px] font-bold gap-1"
-                  >
-                    <Camera size={18} className="text-[#ffd700]" />
-                    <span>Change</span>
-                  </button>
-                </div>
+              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left min-w-0">
+                {/* Round Avatar Frame with Interactive Fire Aura */}
+                <AuraAvatar auraId={equippedAura} className="group flex-shrink-0">
+                  <div className="relative h-full w-full rounded-full overflow-hidden bg-neutral-900 flex items-center justify-center ring-4 ring-[#0d0d14]">
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt="Profile Avatar"
+                        className="w-full h-full object-cover"
+                        onError={() => setAvatarUrl("")}
+                      />
+                    ) : (
+                      <span className="font-montserrat text-3xl font-bold text-[#ffd700]">
+                        {(displayName || currentUser.email || "A")[0].toUpperCase()}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openAssetPicker("avatar");
+                      }}
+                      className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity cursor-pointer text-[10px] font-bold gap-1"
+                    >
+                      <Camera size={18} className="text-[#ffd700]" />
+                      <span>Change</span>
+                    </button>
+                  </div>
+                </AuraAvatar>
 
-                <div className="profile-identity-panel space-y-2 min-w-0 sm:pb-2">
-                  <div className="flex items-center gap-2.5 justify-center sm:justify-start flex-wrap">
-                    <h1 className="text-2xl sm:text-3xl font-bold font-montserrat text-white truncate">
+                <div className="profile-identity-panel space-y-2 min-w-0 sm:pb-1">
+                  <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold font-montserrat text-white truncate">
                       {displayName || currentUser.email?.split("@")[0]}
                     </h1>
-                    <span className="inline-flex items-center gap-1 bg-[#ffd700]/15 border border-[#ffd700]/30 text-[#ffd700] text-xs font-bold font-montserrat px-2.5 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 bg-white/[0.1] text-[#ffd700] text-xs font-bold font-montserrat px-2.5 py-0.5 rounded-full">
                       <Tag size={10} />
                       {favoriteGenre}
                     </span>
 
                     {calculatedAge !== null && (
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs font-bold font-montserrat px-2.5 py-0.5 rounded-full border ${
-                          isAdult
-                            ? "bg-green-500/15 border-green-500/40 text-green-400"
-                            : "bg-blue-500/15 border-blue-500/40 text-blue-400"
-                        }`}
-                      >
-                        {calculatedAge} years old
+                      <span className="inline-flex items-center gap-1 text-xs font-bold font-montserrat px-2.5 py-0.5 rounded-full bg-white/[0.08] text-neutral-200">
+                        {calculatedAge} yrs
                       </span>
                     )}
                   </div>
 
-                  {/* User ID Tag */}
                   {userId && (
                     <p className="text-xs font-mono font-bold text-[#ffd700]">
                       @{userId}
                     </p>
                   )}
 
-                  <div
-                    className="profile-identity-stamp"
-                    aria-label="Anime profile identity"
-                  >
-                    <span>Anime Helix profile</span>
-                    <strong>{identityGenre} fan</strong>
-                    <small>
-                      {completedCount} completed ·{" "}
-                      {watchHours} watch hours
-                    </small>
-                  </div>
+                  {/* Game-Stats Level & XP Progress Strip */}
+                  {(() => {
+                    const hrs = Math.max(0, Number(watchHours) || 0);
+                    const rawLvl = Math.sqrt(hrs * 2);
+                    const level = Math.max(1, Math.floor(rawLvl) + 1);
+                    const xpPct = Math.round((rawLvl - Math.floor(rawLvl)) * 100);
+                    return (
+                      <div className="flex items-center gap-3 justify-center sm:justify-start pt-0.5 flex-wrap">
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-montserrat font-extrabold uppercase tracking-wider text-black"
+                          style={{ background: "var(--helix-active-accent, #ffd700)" }}
+                        >
+                          LVL {level}
+                        </span>
+                        <div className="flex items-center gap-2 min-w-[160px] max-w-[240px] flex-1">
+                          <div className="h-2 flex-1 rounded-full bg-white/[0.14] overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-[width] duration-300"
+                              style={{
+                                width: `${Math.max(4, xpPct)}%`,
+                                background: "var(--helix-active-accent, #ffd700)",
+                              }}
+                            />
+                          </div>
+                          <span className="text-[10px] font-montserrat font-bold text-neutral-300 tabular-nums whitespace-nowrap">
+                            {xpPct}% XP
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-semibold text-neutral-300 tabular-nums">
+                          {hrs.toFixed(0)} hrs
+                        </span>
+                      </div>
+                    );
+                  })()}
 
-                  {/* Joined Date & Email */}
-                  <div className="flex items-center gap-3 justify-center sm:justify-start text-xs text-neutral-400 flex-wrap">
+                  <div className="flex items-center gap-2.5 justify-center sm:justify-start text-xs text-neutral-300 flex-wrap">
                     <span className="truncate">{currentUser.email}</span>
-                    <span>•</span>
-                    <span className="inline-flex items-center gap-1 text-[#ffd700]/80">
-                      <Calendar size={13} />
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar size={13} className="text-[#ffd700]" />
                       <span>Joined {joinedDate}</span>
                     </span>
                     {formattedBirthDate && (
                       <>
-                        <span>•</span>
-                        <span className="text-neutral-300">
-                          Born on {formattedBirthDate}
-                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Born {formattedBirthDate}</span>
                       </>
                     )}
                   </div>
 
-                  <p className="text-sm text-neutral-300 pt-1 leading-relaxed max-w-xl">
-                    {bio ||
-                      "Add a short bio about the anime and manga you enjoy."}
+                  <p className="text-sm text-neutral-300 pt-0.5 leading-relaxed max-w-xl">
+                    {bio || "Add a short bio about the anime and manga you enjoy."}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-shrink-0 flex-wrap justify-center sm:pb-2">
-                <button
+              <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-center sm:pb-1">
+                <SakugaButton
+                  effect="slash"
                   onClick={handleToggleEdit}
-                  className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-montserrat font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                  className="text-xs sm:text-sm px-5 py-2.5"
                 >
                   {isEditing ? <X size={16} /> : <Edit3 size={16} />}
                   <span>{isEditing ? "Close" : "Edit Profile"}</span>
-                </button>
+                </SakugaButton>
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-2 bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white font-montserrat font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full border border-red-500/30 transition-all cursor-pointer"
+                  data-sakuga="pulse"
+                  className="inline-flex items-center gap-2 bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white font-montserrat font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition-colors cursor-pointer"
                   title="Sign Out"
                 >
                   <LogOut size={16} />
@@ -991,204 +1020,291 @@ export const Profile: React.FC = () => {
                 </button>
               </div>
             </div>
+          </div>
+        </SpotlightCard>
 
-            <section
-              className="profile-insights"
-              aria-labelledby="profile-insights-title"
-            >
-              <div className="profile-insights__header">
-                <div>
-                  <h2 id="profile-insights-title">Profile overview</h2>
+        {/* Unified Enthusiast Stats & Taste Bento Panel (all metrics together, zero fragmented boxes) */}
+        <section
+          className="frosted-liquid rounded-3xl p-5 sm:p-7 space-y-6"
+          aria-labelledby="profile-insights-title"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="profile-insights-title" className="font-montserrat text-xl font-extrabold text-white">
+                Stats & Taste Overview
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-400 mt-0.5">
+                {identityGenre} fan · {completedCount} completed · {watchHours} hrs logged
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <DayModeToggle />
+              <Link to="/watchlist" className="rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-3.5 py-1.5 text-xs font-montserrat font-bold text-white transition-colors">
+                Watchlist
+              </Link>
+              <Link to="/favourites" className="rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-3.5 py-1.5 text-xs font-montserrat font-bold text-white transition-colors">
+                Favorites
+              </Link>
+            </div>
+          </div>
+
+          {(() => {
+            const toPreview = (list: any[], isFav = false): StatPreviewItem[] =>
+              list.map((entry) => ({
+                id: entry.mal_id,
+                title: entry.title_english || entry.title || "Untitled",
+                image: entry.image_url || entry.image || entry.images?.jpg?.image_url,
+                route: entry.mediaType === "MANGA" ? `/manga/${entry.mal_id}` : `/anime/${entry.mal_id}`,
+                meta: isFav ? "Favorite" : `${entry.status || "Tracked"}${entry.progress ? ` · ${entry.progress} done` : ""}`,
+              }));
+            const totalBase = Math.max(1, watchlist.length);
+            const watchingList = watchlist.filter((i) => (i.status || "Plan to Watch") === "Watching");
+            const caughtUpList = watchlist.filter((i) => i.status === "Caught Up");
+            const completedList = watchlist.filter((i) => (i.status || "Plan to Watch") === "Completed");
+            const totalUnits = Math.max(
+              1,
+              viewingBreakdown.tvEpisodes +
+                viewingBreakdown.movies +
+                viewingBreakdown.ova +
+                viewingBreakdown.ona +
+                viewingBreakdown.specials +
+                viewingBreakdown.other,
+            );
+            const byFormat = (fn: (f: string) => boolean) =>
+              toPreview(
+                watchlist.filter((item) => {
+                  const metadata = animeMetadata[item.mal_id];
+                  const f = String(item.type || metadata?.type || "TV")
+                    .trim()
+                    .toUpperCase()
+                    .replace(/[\s-]+/g, "_");
+                  return fn(f);
+                }),
+              );
+
+            return (
+              <div className="space-y-6">
+                {/* Headline KPI Row */}
+                <div className="profile-insights__stats !grid !grid-cols-2 sm:!grid-cols-3 lg:!grid-cols-5 !gap-3 !m-0 !p-0 !bg-transparent !border-0 items-stretch">
+                  <InteractiveStatCard
+                    label="Tracked"
+                    value={watchlist.length}
+                    icon={<List size={18} aria-hidden="true" />}
+                    sprite="lantern"
+                    subtitle="Total anime series and movies in your watchlist"
+                    sharePercent={watchlist.length ? 100 : 0}
+                    items={toPreview(watchlist)}
+                  />
+                  <InteractiveStatCard
+                    label="Watching"
+                    value={watchingCount}
+                    icon={<PlayCircle size={18} aria-hidden="true" />}
+                    sprite="ramen"
+                    accent="#34d399"
+                    subtitle="Currently in progress"
+                    sharePercent={(watchingCount / totalBase) * 100}
+                    items={toPreview(watchingList)}
+                  />
+                  <InteractiveStatCard
+                    label="Caught up"
+                    value={caughtUpCount}
+                    icon={<Radio size={18} aria-hidden="true" />}
+                    sprite="sakura"
+                    accent="#38bdf8"
+                    subtitle="Up to date with ongoing broadcasts"
+                    sharePercent={(caughtUpCount / totalBase) * 100}
+                    items={toPreview(caughtUpList)}
+                  />
+                  <InteractiveStatCard
+                    label="Completed"
+                    value={completedCount}
+                    icon={<CheckCircle2 size={18} aria-hidden="true" />}
+                    sprite="torii"
+                    accent="#ffd700"
+                    subtitle="Finished from start to credits"
+                    sharePercent={completionRate}
+                    items={toPreview(completedList)}
+                  />
+                  <InteractiveStatCard
+                    label="Favorites"
+                    value={favourites.length}
+                    icon={<Heart size={18} aria-hidden="true" />}
+                    sprite="sakura"
+                    accent="#f472b6"
+                    subtitle="Top-tier shows saved to your favorites board"
+                    items={toPreview(favourites, true)}
+                  />
                 </div>
-                <div>
-                  <Link to="/watchlist">Open watchlist</Link>
-                  <Link to="/favourites">View favorites</Link>
-                </div>
-              </div>
-              <div className="profile-insights__stats">
-                <div>
-                  <List size={18} aria-hidden="true" />
-                  <strong>{watchlist.length}</strong>
-                  <span>Tracked</span>
-                </div>
-                <div>
-                  <PlayCircle size={18} aria-hidden="true" />
-                  <strong>{watchingCount}</strong>
-                  <span>Watching</span>
-                </div>
-                <div>
-                  <Radio size={18} aria-hidden="true" />
-                  <strong>{caughtUpCount}</strong>
-                  <span>Caught up</span>
-                </div>
-                <div>
-                  <CheckCircle2 size={18} aria-hidden="true" />
-                  <strong>{completedCount}</strong>
-                  <span>Completed</span>
-                </div>
-                <div>
-                  <Heart size={18} aria-hidden="true" />
-                  <strong>{favourites.length}</strong>
-                  <span>Favorites</span>
-                </div>
-              </div>
-              <section
-                className="profile-viewing-breakdown"
-                aria-labelledby="profile-viewing-breakdown-title"
-              >
-                <header>
-                  <div>
-                    <h3 id="profile-viewing-breakdown-title">Complete Watch Activity</h3>
+
+                <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
+
+                {/* Complete Watch Format Activity Strip (kept unified right below KPIs) */}
+                <div className="profile-viewing-breakdown space-y-3 !p-0 !bg-transparent !border-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 id="profile-viewing-breakdown-title" className="font-montserrat text-sm font-extrabold uppercase tracking-wider text-neutral-300">
+                      Watch Activity by Format
+                    </h3>
+                    <span className="text-xs text-neutral-400">
+                      Click any tile to enlarge its breakdown
+                    </span>
                   </div>
-                  <p>Shows the actual numbers from Watchlist.</p>
-                </header>
-                <div>
-                  <article><Tv aria-hidden="true" /><strong>{viewingBreakdown.tvEpisodes}</strong><span>TV episodes</span></article>
-                  <article><Film aria-hidden="true" /><strong>{viewingBreakdown.movies}</strong><span>Movies</span></article>
-                  <article><Disc3 aria-hidden="true" /><strong>{viewingBreakdown.ova}</strong><span>OVA episodes</span></article>
-                  <article><Radio aria-hidden="true" /><strong>{viewingBreakdown.ona}</strong><span>ONA episodes</span></article>
-                  <article><Sparkles aria-hidden="true" /><strong>{viewingBreakdown.specials}</strong><span>Specials</span></article>
-                  <article><Layers3 aria-hidden="true" /><strong>{viewingBreakdown.other}</strong><span>Other</span></article>
-                  <article className="is-hours"><Clock3 aria-hidden="true" /><strong>{watchHours}<small> hrs</small></strong><span>Actual watch time</span></article>
-                </div>
-              </section>
-              <div className="profile-insights__demographics">
-                <div className="profile-completion">
-                  <div
-                    className="profile-completion__ring"
-                    style={
-                      {
-                        "--completion": `${completionRate * 3.6}deg`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <strong>{completionRate}%</strong>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 items-stretch">
+                    <InteractiveStatCard
+                      label="TV eps"
+                      value={viewingBreakdown.tvEpisodes}
+                      icon={<Tv size={16} aria-hidden="true" />}
+                      sprite="ramen"
+                      sharePercent={(viewingBreakdown.tvEpisodes / totalUnits) * 100}
+                      items={byFormat((f) => f === "TV" || f === "TV_SHORT")}
+                    />
+                    <InteractiveStatCard
+                      label="Movies"
+                      value={viewingBreakdown.movies}
+                      icon={<Film size={16} aria-hidden="true" />}
+                      sprite="hanabi"
+                      accent="#fb923c"
+                      sharePercent={(viewingBreakdown.movies / totalUnits) * 100}
+                      items={byFormat((f) => f === "MOVIE")}
+                    />
+                    <InteractiveStatCard
+                      label="OVA"
+                      value={viewingBreakdown.ova}
+                      icon={<Disc3 size={16} aria-hidden="true" />}
+                      sprite="fan"
+                      sharePercent={(viewingBreakdown.ova / totalUnits) * 100}
+                      items={byFormat((f) => f === "OVA")}
+                    />
+                    <InteractiveStatCard
+                      label="ONA"
+                      value={viewingBreakdown.ona}
+                      icon={<Radio size={16} aria-hidden="true" />}
+                      sprite="lantern"
+                      sharePercent={(viewingBreakdown.ona / totalUnits) * 100}
+                      items={byFormat((f) => f === "ONA")}
+                    />
+                    <InteractiveStatCard
+                      label="Specials"
+                      value={viewingBreakdown.specials}
+                      icon={<Sparkles size={16} aria-hidden="true" />}
+                      sprite="sakura"
+                      sharePercent={(viewingBreakdown.specials / totalUnits) * 100}
+                      items={byFormat((f) => f === "SPECIAL")}
+                    />
+                    <InteractiveStatCard
+                      label="Other"
+                      value={viewingBreakdown.other}
+                      icon={<Layers3 size={16} aria-hidden="true" />}
+                      sprite="daruma"
+                      sharePercent={(viewingBreakdown.other / totalUnits) * 100}
+                      items={byFormat(
+                        (f) => !["TV", "TV_SHORT", "MOVIE", "OVA", "ONA", "SPECIAL"].includes(f),
+                      )}
+                    />
+                    <InteractiveStatCard
+                      label="Watch time"
+                      value={`${watchHours}h`}
+                      icon={<Clock3 size={16} aria-hidden="true" />}
+                      sprite="flame"
+                      accent="#f43f5e"
+                      subtitle={`${(Number(watchHours) / 24).toFixed(1)} full days watched`}
+                      className="is-hours"
+                      items={toPreview(completedList.length ? completedList : watchlist)}
+                    />
                   </div>
-                  <div>
-                    <h3>List progress</h3>
-                    <p>
-                      {watchlist.length
-                        ? `${completedCount} completed · ${caughtUpCount} caught up · ${pausedCount} paused or dropped`
-                        : "Start tracking anime to build your viewing overview."}
-                    </p>
-                    <div className="profile-status-bar">
-                      <span
-                        style={{
-                          width: `${(watchingCount / (watchlist.length || 1)) * 100}%`,
-                        }}
-                      />
-                      <span
-                        style={{
-                          width: `${(caughtUpCount / (watchlist.length || 1)) * 100}%`,
-                        }}
-                      />
-                      <span
-                        style={{
-                          width: `${(completedCount / (watchlist.length || 1)) * 100}%`,
-                        }}
-                      />
-                      <span
-                        style={{
-                          width: `${(planToWatchCount / (watchlist.length || 1)) * 100}%`,
-                        }}
-                      />
+                </div>
+
+                <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
+
+                {/* Unified Analytics Row: Completion + Genres + Interactive Radar */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+                  <div className="profile-completion !bg-white/[0.04] !border-0 rounded-2xl p-5">
+                    <div
+                      className="profile-completion__ring"
+                      style={
+                        {
+                          "--completion": `${completionRate * 3.6}deg`,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <strong>{completionRate}%</strong>
+                    </div>
+                    <div>
+                      <h3>List progress</h3>
+                      <p>
+                        {watchlist.length
+                          ? `${completedCount} completed · ${caughtUpCount} caught up · ${pausedCount} paused`
+                          : "Start tracking anime to build your viewing overview."}
+                      </p>
+                      <div className="profile-status-bar">
+                        <span
+                          style={{
+                            width: `${(watchingCount / (watchlist.length || 1)) * 100}%`,
+                          }}
+                        />
+                        <span
+                          style={{
+                            width: `${(caughtUpCount / (watchlist.length || 1)) * 100}%`,
+                          }}
+                        />
+                        <span
+                          style={{
+                            width: `${(completedCount / (watchlist.length || 1)) * 100}%`,
+                          }}
+                        />
+                        <span
+                          style={{
+                            width: `${(planToWatchCount / (watchlist.length || 1)) * 100}%`,
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="profile-genres">
-                  <h3>Most watched genres</h3>
-                  {topGenres.length ? (
-                    topGenres.map(([genre, count]) => (
-                      <div key={genre}>
-                        <span>{genre}</span>
-                        <i>
-                          <b
-                            style={{
-                              width: `${(count / maxGenreCount) * 100}%`,
-                            }}
-                          />
-                        </i>
-                        <small>{count}</small>
-                      </div>
-                    ))
-                  ) : (
-                    <p>
-                      Add genres through your Watchlist and Favorites to see
-                      your taste here.
-                    </p>
-                  )}
-                </div>
-                <div className="profile-radar">
-                  <div>
-                    <h3>
-                      {userId ? `@${userId}` : displayName || "Anime fan"}
-                    </h3>
-                    <p>Built from genres in your Watchlist and Favorites.</p>
+                  <div className="profile-genres !bg-white/[0.04] !border-0 rounded-2xl p-5">
+                    <h3>Most watched genres</h3>
+                    {topGenres.length ? (
+                      topGenres.map(([genre, count]) => (
+                        <div key={genre}>
+                          <span>{genre}</span>
+                          <i>
+                            <b
+                              style={{
+                                width: `${(count / maxGenreCount) * 100}%`,
+                              }}
+                            />
+                          </i>
+                          <small>{count}</small>
+                        </div>
+                      ))
+                    ) : (
+                      <p>
+                        Add genres through your Watchlist and Favorites to see your taste here.
+                      </p>
+                    )}
                   </div>
-                  <div className="profile-radar__chart">
-                    <svg
-                      viewBox="0 0 100 100"
-                      role="img"
-                      aria-label="Interest web chart"
-                    >
-                      {[1, 0.75, 0.5, 0.25].map((scale) => (
-                        <polygon
-                          key={scale}
-                          points={radarGridPoints(scale)}
-                          className="profile-radar__grid"
-                        />
-                      ))}
-                      {interestAxes.map((_, index) => {
-                        const angle =
-                          -Math.PI / 2 + index * ((Math.PI * 2) / 5);
-                        return (
-                          <line
-                            key={`axis-${index}`}
-                            x1="50"
-                            y1="50"
-                            x2={50 + Math.cos(angle) * 42}
-                            y2={50 + Math.sin(angle) * 42}
-                            className="profile-radar__axis"
-                          />
-                        );
-                      })}
-                      <polygon
-                        points={radarPoints || "50,50 50,50 50,50 50,50 50,50"}
-                        className="profile-radar__area"
-                      />
-                      {interestAxes.map(([genre], index) => {
-                        const angle =
-                          -Math.PI / 2 + index * ((Math.PI * 2) / 5);
-                        return (
-                          <circle
-                            key={`${genre}-${index}`}
-                            cx={
-                              50 +
-                              Math.cos(angle) *
-                                42 *
-                                (Number(interestAxes[index][1]) / maxGenreCount)
-                            }
-                            cy={
-                              50 +
-                              Math.sin(angle) *
-                                42 *
-                                (Number(interestAxes[index][1]) / maxGenreCount)
-                            }
-                            r="2"
-                          />
-                        );
-                      })}
-                    </svg>
-                    {interestAxes.map(([genre], index) => (
-                      <span key={`${genre}-label`} data-axis={index}>
-                        {genre}
-                      </span>
-                    ))}
-                  </div>
+                  <InteractiveRadarChart
+                    title={userId ? `@${userId}` : displayName || "Anime fan"}
+                    subtitle="Hover or tap a genre point to inspect counts."
+                    axes={interestAxes}
+                  />
                 </div>
               </div>
-            </section>
-          </div>
+            );
+          })()}
+        </section>
+
+        {/* Customization & Progression Row (cleanly paired with equal breathing room) */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1fr] gap-6 items-stretch">
+          <WatchRankBadge
+            watchHours={Number(watchHours)}
+            interactiveAccent
+            className="h-full"
+          />
+          <AuraEquipPicker
+            watchHours={Number(watchHours)}
+            equippedAura={equippedAura}
+            onEquip={(aura) => void handleEquipAura(aura)}
+            saving={savingAura}
+          />
         </div>
 
         {/* Edit Profile Form */}

@@ -32,8 +32,14 @@ import { getPopularVoiceActors } from "../services/anilist";
 import { useWatchlist, type MangaWatchlistItem, type WatchlistItem } from "../context/WatchlistContext";
 import ScoreSlider from "./ScoreSlider";
 import ProgressRoadmapDialog from "./ProgressRoadmapDialog";
+import HankoCounter from "./ui/HankoCounter";
+import SakugaSlider from "./ui/SakugaSlider";
 import { nextLinearItem, POPULAR_QUOTE_ROTATION } from "../data/popularQuotes";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
+import SpotlightCard from "./ui/SpotlightCard";
+import MovingBorderCard from "./ui/MovingBorderCard";
+import SakugaButton from "./ui/SakugaButton";
+import { triggerSakugaBurst } from "./ui/SakugaCanvas";
 
 import Footer from "./Footer";
 
@@ -100,19 +106,45 @@ const HomeProgressEditor: React.FC<{
 
   return createPortal(
     <div className="home-progress-editor" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <form role="dialog" aria-modal="true" aria-labelledby="home-progress-editor-title" onSubmit={submit}>
+      <form role="dialog" aria-modal="true" aria-labelledby="home-progress-editor-title" onSubmit={submit} className="frosted-liquid !border-0">
         <header>
           <div><span>Quick {mediaType === "manga" ? "reading" : "progress"} log</span><h2 id="home-progress-editor-title">{item.title}</h2></div>
           <button type="button" onClick={onClose} aria-label="Close progress editor"><X size={19} /></button>
         </header>
-        <div className="home-progress-editor__episode">
-          <span>{mediaType === "manga" ? "Chapters read" : "Episodes watched"}</span>
-          <div>
-            <button type="button" onClick={() => setProgress((value) => Math.max(0, value - 1))} aria-label={`Subtract one ${unit}`}>−</button>
-            <input type="number" min={0} max={total || undefined} value={progress} onChange={(event) => setProgress(Math.max(0, Number(event.target.value) || 0))} aria-label={`${unit} progress`} />
-            <button type="button" onClick={() => setProgress((value) => total > 0 ? Math.min(total, value + 1) : value + 1)} aria-label={`Add one ${unit}`}>+</button>
+        <div className="space-y-3 py-1">
+          <div className="flex items-center justify-between gap-2 text-xs font-montserrat font-semibold text-neutral-300">
+            <span>{mediaType === "manga" ? "Chapters read" : "Episodes watched"}</span>
+            <strong className="text-white tabular-nums">
+              {total > 0 ? `${safeProgress} / ${total}` : `${safeProgress} logged`}
+            </strong>
           </div>
-          <small>{total > 0 ? `of ${total} ${mediaType === "manga" ? "chapters" : "episodes"}` : `Total ${unit} count is not confirmed`}</small>
+          {total > 0 && (
+            <SakugaSlider
+              value={safeProgress}
+              min={0}
+              max={total}
+              step={1}
+              unitLabel={mediaType === "manga" ? "chapters" : "episodes"}
+              disabled={saving}
+              onChange={(next) => setProgress(next)}
+              ariaLabel={`${unit} progress slider`}
+            />
+          )}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <HankoCounter
+              value={safeProgress}
+              min={0}
+              max={total > 0 ? total : undefined}
+              step={1}
+              disabled={saving}
+              showJump
+              onChange={(next) => setProgress(next)}
+              ariaLabel={`${unit} progress`}
+            />
+            <small className="text-[11px] text-neutral-400">
+              {total > 0 ? `of ${total} ${mediaType === "manga" ? "chapters" : "episodes"}` : `Total ${unit} count is not confirmed`}
+            </small>
+          </div>
         </div>
         <label className="home-progress-editor__thought">
           <span>Thought at {unit} {safeProgress}</span>
@@ -443,22 +475,24 @@ const DiscoverySpotlight: React.FC = () => {
           </p>
         </div>
         <div className="home-discovery-pulse__actions">
-          <button
-            type="button"
+          <SakugaButton
+            variant="ghost"
+            effect="slash"
             onClick={() => void refresh()}
             disabled={loading}
+            className="!py-2 !px-3.5 !text-xs"
           >
-            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             New facts
-          </button>
-          <Link to="/discovery">
+          </SakugaButton>
+          <Link to="/discovery" data-sakuga="impact">
             Explore Discovery <ArrowRight size={16} />
           </Link>
         </div>
       </header>
 
       <div className="home-discovery-pulse__grid">
-        <article className="home-discovery-quote">
+        <SpotlightCard as="article" className="home-discovery-quote !rounded-2xl min-w-0">
           <Quote size={25} />
           <div>
             <span>Popular quote trail</span>
@@ -470,9 +504,9 @@ const DiscoverySpotlight: React.FC = () => {
           <Link to="/discovery?tool=dialogue" aria-label="Open quote search">
             <ArrowRight size={18} />
           </Link>
-        </article>
+        </SpotlightCard>
 
-        <article className="home-discovery-voice">
+        <SpotlightCard as="article" className="home-discovery-voice !rounded-2xl min-w-0">
           <div
             className="home-discovery-voice__characters"
             aria-label="Connected characters"
@@ -558,10 +592,11 @@ const DiscoverySpotlight: React.FC = () => {
           <Link
             to="/discovery?tool=voices"
             aria-label="Open voice cast explorer"
+            data-sakuga="pulse"
           >
             <ArrowRight size={18} />
           </Link>
-        </article>
+        </SpotlightCard>
       </div>
     </section>
   );
@@ -635,24 +670,24 @@ const FEATURE_LINKS = [
     layout: "banner",
   },
   {
-    to: "/my-reviews",
-    icon: MessageCircle,
-    eyebrow: "Reviews",
-    title: "Your ratings and reviews",
-    copy: "Read or revisit the scores and reviews you have posted for anime.",
-    details: ["Ratings", "Written reviews", "Review history"],
-    action: "View Reviews",
+    to: "/community",
+    icon: MessageSquare,
+    eyebrow: "Community",
+    title: "Series discussion threads",
+    copy: "Join episode, season, chapter, and movie threads with inline GIF/image links and spoiler blur.",
+    details: ["Episode threads", "GIF paste", "Open to read"],
+    action: "Open Community",
     artworkIndex: 6,
     layout: "split",
   },
   {
-    to: "/my-comments",
-    icon: MessageSquare,
-    eyebrow: "Discussions",
-    title: "Your anime discussions",
-    copy: "Return to comment threads, replies, and conversations you joined.",
-    details: ["Comments", "Replies", "Spoiler controls"],
-    action: "View Discussions",
+    to: "/community?view=history",
+    icon: MessageCircle,
+    eyebrow: "My Activity",
+    title: "Your reviews & comments",
+    copy: "Revisit every score, review, and comment reply you posted across anime and manga in one hub.",
+    details: ["Ratings", "Written reviews", "Comment history"],
+    action: "View My Activity",
     artworkIndex: 8,
     layout: "reverse",
   },
@@ -916,68 +951,121 @@ export function Homepage() {
         <SeasonPolls />
         <FranchiseRankings anime={safePopularAnime} />
         <DiscoverySpotlight />
-        <div
-          className="home-feature-stories"
+        <section
+          className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6"
           aria-labelledby="feature-guide-title"
         >
-          <header className="home-feature-stories__intro">
-            <h2 id="feature-guide-title">Explore Anime Helix</h2>
-            <p>
-              Discover anime and manga, follow episode and chapter guides, and
-              keep your watchlists, reviews, and community activity together.
+          <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#ffd700]">
+                <Sparkles size={13} /> Platform toolkit
+              </span>
+              <h2
+                id="feature-guide-title"
+                className="font-montserrat text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1"
+              >
+                Explore Anime Helix
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-neutral-400 max-w-md">
+              Every tool built for real anime and manga fans—fast search, progress roadmaps, tier lists, and threaded discussions.
             </p>
           </header>
-          {FEATURE_LINKS.map(
-            ({
-              to,
-              icon: Icon,
-              eyebrow,
-              title,
-              copy,
-              action,
-              artworkIndex,
-              layout,
-            }) => {
-              const artworkAnime = [...topAiringAnime, ...safePopularAnime][
-                artworkIndex
-              ];
-              const artwork =
-                artworkAnime?.banner_image ||
-                artworkAnime?.images?.jpg?.large_image_url;
-              const feature = to.slice(1);
-              return (
-                <section
-                  key={to}
-                  data-feature={feature}
-                  className={`home-feature-story home-feature-story--${layout}`}
-                >
-                  <div className="home-feature-story__art" aria-hidden="true">
+
+          {/* Error Makes Clever / Aceternity-inspired asymmetric Bento Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {FEATURE_LINKS.map(
+              (
+                {
+                  to,
+                  icon: Icon,
+                  eyebrow,
+                  title,
+                  copy,
+                  details,
+                  action,
+                  artworkIndex,
+                },
+                idx,
+              ) => {
+                const artworkAnime = [...topAiringAnime, ...safePopularAnime][
+                  artworkIndex
+                ];
+                const artwork =
+                  artworkAnime?.banner_image ||
+                  artworkAnime?.images?.jpg?.large_image_url;
+                const isSpotlightTile = idx === 0;
+                const spanClass =
+                  idx === 0 || idx === 4 ? "md:col-span-2 lg:col-span-2" : "";
+
+                const cardBody = (
+                  <Link
+                    to={to}
+                    data-sakuga={isSpotlightTile ? "slash" : "impact"}
+                    className="group relative flex flex-col justify-between h-full min-h-[210px] sm:min-h-[230px] p-5 sm:p-6 overflow-hidden rounded-[calc(1.25rem-1.5px)] min-w-0"
+                  >
                     {artwork && (
-                      <ProgressiveImage
-                        src={artwork}
-                        alt=""
-                        wrapperClassName="home-feature-story__background"
-                        className="h-full w-full object-cover"
-                      />
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        aria-hidden="true"
+                      >
+                        <ProgressiveImage
+                          src={artwork}
+                          alt=""
+                          wrapperClassName="w-full h-full"
+                          className="w-full h-full object-cover opacity-20 group-hover:opacity-30 group-hover:scale-105 transition-all duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b11] via-[#0b0b11]/82 to-[#0b0b11]/45" />
+                      </div>
                     )}
-                    <FeaturePreview feature={feature} />
-                  </div>
-                  <div className="home-feature-story__copy">
-                    <span className="home-feature-story__eyebrow">
-                      <Icon size={16} /> {eyebrow}
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{copy}</p>
-                    <Link to={to}>
-                      {action}
-                      <ArrowRight size={17} />
-                    </Link>
-                  </div>
-                </section>
-              );
-            },
-          )}
-        </div>
+
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd700]/30 bg-[#ffd700]/10 px-2.5 py-1 text-[11px] font-bold text-[#ffd700]">
+                        <Icon size={13} />
+                        {eyebrow}
+                      </span>
+                      <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-neutral-300 group-hover:border-[#ffd700] group-hover:bg-[#ffd700] group-hover:text-black transition-all">
+                        <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </div>
+
+                    <div className="relative z-10 mt-6 space-y-2 min-w-0">
+                      <h3 className="font-montserrat text-lg sm:text-xl font-extrabold text-white group-hover:text-[#ffd700] transition-colors break-words">
+                        {title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed line-clamp-2">
+                        {copy}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {details.map((chip) => (
+                          <span
+                            key={chip}
+                            className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-neutral-300"
+                          >
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </Link>
+                );
+
+                return isSpotlightTile ? (
+                  <MovingBorderCard key={to} className={`min-w-0 ${spanClass}`}>
+                    {cardBody}
+                  </MovingBorderCard>
+                ) : (
+                  <SpotlightCard
+                    key={to}
+                    className={`rounded-[1.25rem] min-w-0 ${spanClass}`}
+                  >
+                    {cardBody}
+                  </SpotlightCard>
+                );
+              },
+            )}
+          </div>
+        </section>
       </div>
     );
   };

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Play, Star, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import ProgressiveImage from "./ProgressiveImage";
+import { isMovieFormat } from "../utils/mediaLinks";
 
 interface HeroCarouselProps {
   trendingAnime?: any[];
@@ -133,11 +134,13 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ trendingAnime = [], 
         <div className="hero-meta">
           {anime.score && <span className="hero-score"><Star size={14} fill="currentColor" /> {anime.score}</span>}
           {anime.type && <span>{anime.type}</span>}
-          {anime.episodes && <span>{anime.episodes} episodes</span>}
+          {!isMovieFormat(anime.type) && anime.episodes && (
+            <span>{anime.episodes} {anime.episodes === 1 ? "episode" : "episodes"}</span>
+          )}
           {anime.year && <span>{anime.year}</span>}
         </div>
         {anime.synopsis && <p>{anime.synopsis}</p>}
-        <Link to={`/anime/${anime.mal_id}`} className="hero-action">
+        <Link to={`/anime/${anime.mal_id}`} data-sakuga="slash" className="hero-action sakuga-shine">
           <Play size={17} fill="currentColor" />
          <span>View details</span>
         </Link>

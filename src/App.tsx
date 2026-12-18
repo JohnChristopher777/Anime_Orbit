@@ -1,5 +1,5 @@
 import React, { Component, type ReactNode, type ErrorInfo, Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route, useLocation, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Link, Navigate } from "react-router-dom";
 import Nav from "./Components/Nav";
 import ScrollButton from "./Components/ScrollButton";
 import { ToastContainer } from "react-toastify";
@@ -9,6 +9,14 @@ import { useScrollRestoration } from "./hooks/useScrollRestoration";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
 import PWAStatus from "./Components/PWAStatus";
 import PublicProfileSync from "./Components/PublicProfileSync";
+import HelixOrbitalBackground from "./Components/ui/HelixOrbitalBackground";
+import SakugaCanvas from "./Components/ui/SakugaCanvas";
+import TracingBeam from "./Components/ui/TracingBeam";
+import KunaiCursor from "./Components/ui/KunaiCursor";
+import SeasonalAtmosphere from "./Components/ui/SeasonalAtmosphere";
+import SakugaCelebration from "./Components/ui/SakugaCelebration";
+import { applyHelixAccent, loadSavedHelixAccent } from "./utils/watchRank";
+import { applyDisplayMode, readDisplayMode } from "./utils/displayMode";
 
 // Route-level code splitting keeps the first mobile load small.
 const Homepage = lazy(() => import("./Components/Homepage"));
@@ -103,6 +111,27 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const isAnimeDetail = location.pathname.startsWith("/anime/");
+  const isFullBleedTop = isHome || isAnimeDetail;
+  const pageTheme = location.pathname.startsWith("/manga")
+    ? "manga"
+    : location.pathname.startsWith("/popular")
+      ? "popular"
+      : location.pathname.startsWith("/upcoming")
+        ? "upcoming"
+        : location.pathname.startsWith("/airing")
+          ? "airing"
+          : location.pathname.startsWith("/discovery") || location.pathname.startsWith("/voice")
+            ? "discovery"
+            : location.pathname.startsWith("/watchlist") || location.pathname.startsWith("/favourites")
+              ? "ledger"
+              : location.pathname.startsWith("/community") || location.pathname.startsWith("/digest")
+                ? "community"
+                : location.pathname.startsWith("/franchise")
+                  ? "franchise"
+                  : location.pathname.startsWith("/profile") || location.pathname.startsWith("/user/")
+                    ? "profile"
+                    : "orbit";
   const { setSearch } = useGlobalContext();
 
   // Scroll restoration hook
@@ -126,36 +155,31 @@ function Layout({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
+  React.useEffect(() => {
+    const savedAccent = loadSavedHelixAccent();
+    if (savedAccent) {
+      applyHelixAccent(savedAccent, false);
+    }
+    applyDisplayMode(readDisplayMode(), false);
+  }, []);
+
   return (
-    <div className="relative min-h-screen bg-[#141414] text-white flex flex-col">
-      {/* Desktop-only ambient fibers; mobile keeps the lightweight static background. */}
-      {!isMobile && (
-        <Suspense fallback={null}>
-          <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
-            <GhostFibers
-              glowColor="#ffd700"
-              speed={0.07}
-              scale={2.35}
-              rotationSpeed={-0.51}
-              layers={4}
-              twist={0}
-              threads={2}
-              glow={1.35}
-              brightness={1.3}
-              vignette={0.75}
-              rotation={88}
-              waves={0.08}
-              spread={1.2}
-              thickness={0.3}
-              grain={0.005}
-              mouseInteraction={false}
-            />
-          </div>
-        </Suspense>
-      )}
+    <div data-page-theme={pageTheme} className="helix-page-shell relative min-h-screen bg-[#07070c] text-white flex flex-col overflow-x-clip">
+      {/* Creative 3D orbital helix background (GPU CSS 3D + beams + sparkles, mobile-safe) */}
+      <HelixOrbitalBackground />
+      {/* Japanese Four Seasons (Shiki) gentle ambient drift */}
+      <SeasonalAtmosphere />
+      {/* Desktop subtle scroll-linked tracing beam */}
+      <TracingBeam />
+      {/* Shared Sakuga VFX canvas layer (0% CPU at rest) */}
+      <SakugaCanvas />
+      {/* Japanese Sakuga Sprite Celebration layer (replaces generic success toasts) */}
+      <SakugaCelebration />
+      {/* Desktop minimalist dot cursor (inert on touch devices) */}
+      <KunaiCursor />
 
       <Nav />
-      <div className={`relative z-10 flex-1 ${isHome ? "mt-0" : "mt-[64px] sm:mt-[70px]"}`}>
+      <div className={`relative z-10 flex-1 min-w-0 ${isFullBleedTop ? "mt-0" : "mt-[68px] sm:mt-[76px]"}`}>
         <ErrorBoundary>
           <Suspense
             fallback={
@@ -299,19 +323,11 @@ export function App() {
         />
         <Route
           path="/my-reviews"
-          element={
-            <Layout>
-              <MyReviews />
-            </Layout>
-          }
+          element={<Navigate to="/community?view=history" replace />}
         />
         <Route
           path="/my-comments"
-          element={
-            <Layout>
-              <MyComments />
-            </Layout>
-          }
+          element={<Navigate to="/community?view=history" replace />}
         />
         <Route
           path="/profile"

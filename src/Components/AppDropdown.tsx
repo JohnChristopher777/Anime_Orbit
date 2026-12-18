@@ -40,13 +40,13 @@ const AppDropdown: React.FC<AppDropdownProps> = ({ value, options, onChange, ari
 
   return (
     <div ref={rootRef} className={`app-dropdown ${className}`}>
-      <button type="button" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
-        <span>{selected?.label || placeholder}</span><ChevronDown size={14} />
+      <button type="button" data-sakuga="pulse" disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span>{selected?.label || placeholder}</span><ChevronDown size={14} className={open ? "rotate-180 transition-transform" : "transition-transform"} />
       </button>
       {open && (
-        <div className="app-dropdown__menu" role="listbox" aria-label={ariaLabel}>
+        <div className="app-dropdown__menu rounded-xl p-1" role="listbox" aria-label={ariaLabel}>
           {options.map((option) => (
-            <button key={option.value} type="button" role="option" aria-selected={option.value === value} data-tone={option.tone || "default"} data-value={option.value.toLowerCase().replace(/\s+/g, "-")} onClick={() => { onChange(option.value); setOpen(false); }}>
+            <button key={option.value} type="button" data-sakuga="impact" role="option" aria-selected={option.value === value} data-tone={option.tone || "default"} data-value={option.value.toLowerCase().replace(/\s+/g, "-")} onClick={() => { onChange(option.value); setOpen(false); }}>
               <span>{option.label}</span>{option.value === value && <Check size={14} />}
             </button>
           ))}

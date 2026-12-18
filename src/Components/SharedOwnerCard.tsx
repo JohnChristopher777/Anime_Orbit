@@ -45,14 +45,14 @@ const SharedOwnerCard: React.FC<{ owner: SharedOwner | null }> = ({ owner }) => 
   return owner.profileHandle ? (
     <Link
       to={`/user/${owner.profileHandle}`}
-      className="shared-owner-card shared-owner-card--linked"
+      className="shared-owner-card shared-owner-card--linked frosted-liquid rounded-2xl"
       aria-label={`View ${owner.displayName}'s public profile`}
       style={style}
     >
       {content}
     </Link>
   ) : (
-    <section className="shared-owner-card" aria-label="Shared by" style={style}>
+    <section className="shared-owner-card frosted-liquid rounded-2xl" aria-label="Shared by" style={style}>
       {content}
     </section>
   );

@@ -33,6 +33,9 @@ import SEO from "./SEO";
 import VoiceCastExplorer from "./VoiceCastExplorer";
 import { serverApiUrl } from "../services/serverApi";
 import { nextLinearItem, POPULAR_QUOTE_ROTATION } from "../data/popularQuotes";
+import AnimatedTabs from "./ui/AnimatedTabs";
+import SakugaButton from "./ui/SakugaButton";
+import { isMovieFormat } from "../utils/mediaLinks";
 
 type FinderTab =
   | "scene"
@@ -409,14 +412,14 @@ const AnimeResults: React.FC<{ items: any[]; empty?: string }> = ({
   return (
     <div className="finder-anime-results">
       {items.map((anime, index) => (
-        <Link className="finder-anime-result" to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
+        <Link className="finder-anime-result sakuga-shine min-w-0" data-sakuga="pulse" to={`/anime/${anime.mal_id}`} key={anime.mal_id}>
           <ProgressiveImage
             src={anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url}
             alt={anime.title_english || anime.title || "Anime"}
             wrapperClassName="finder-anime-result__image"
             className="h-full w-full object-cover"
           />
-          <div className="finder-anime-result__copy">
+          <div className="finder-anime-result__copy min-w-0">
             <span className="finder-anime-result__eyebrow">
               <b>#{index + 1}</b>
               {anime.score ? `★ ${Number(anime.score).toFixed(1)}` : "Unrated"}
@@ -424,8 +427,8 @@ const AnimeResults: React.FC<{ items: any[]; empty?: string }> = ({
             <h3>{anime.title_english || anime.title || "Untitled anime"}</h3>
             {anime.title_english && anime.title && anime.title_english !== anime.title && <p>{anime.title}</p>}
             <div className="finder-anime-result__meta">
-              <span>{anime.type || anime.format || "Anime"}</span>
-              <span>{anime.episodes ? `${anime.episodes} episodes` : anime.status || "Episode count unknown"}</span>
+              <span>{isMovieFormat(anime.type || anime.format) ? "Movie" : anime.type || anime.format || "Anime"}</span>
+              <span>{isMovieFormat(anime.type || anime.format) ? "Movie" : anime.episodes ? `${anime.episodes} episodes` : anime.status || "Episode count unknown"}</span>
             </div>
             <small>{anime.__matchReason || (anime.genres || []).slice(0, 3).map((genre: any) => typeof genre === "string" ? genre : genre?.name).filter(Boolean).join(" · ")}</small>
           </div>
@@ -1098,30 +1101,33 @@ export const NeuralDiscovery: React.FC = () => {
           url: "https://animehelix.web.app/discovery",
         }}
       />
-      <main className="finder-shell">
-        <header className="finder-header">
+      <main className="finder-shell min-w-0">
+        <header className="finder-header liquid-glass rounded-2xl p-4 sm:p-6">
           <span className="finder-header__icon">
             <WandSparkles size={24} />
           </span>
-          <div>
+          <div className="min-w-0">
             <span>{activeIntro.kicker}</span>
-            <h1>{activeIntro.title}</h1>
+            <h1 className="break-words">{activeIntro.title}</h1>
             <p>{activeIntro.copy}</p>
           </div>
         </header>
 
-        <nav className="finder-tabs" aria-label="Anime finder tools">
-          {tabs.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => selectTab(id)}
-              aria-current={activeTab === id ? "page" : undefined}
-            >
-              <Icon size={16} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+        <div className="my-2">
+          <AnimatedTabs<FinderTab>
+            layoutId="discovery-tool-tabs"
+            variant="pill"
+            ariaLabel="Anime finder tools"
+            activeId={activeTab}
+            onChange={selectTab}
+            className="w-full sm:w-auto"
+            tabs={tabs.map(({ id, label, icon: Icon }) => ({
+              id,
+              label,
+              icon: <Icon size={15} />,
+            }))}
+          />
+        </div>
 
         {activeTab === "characters" && <CharacterFinderWorkspace />}
         {activeTab === "voices" && <VoiceCastExplorer />}
@@ -1191,7 +1197,8 @@ export const NeuralDiscovery: React.FC = () => {
                   }}
                   placeholder="https://example.com/anime-frame.jpg"
                 />
-                <button
+                <SakugaButton
+                  effect="slash"
                   onClick={findScreenshot}
                   disabled={traceLoading || (!imageFile && !imageUrl.trim())}
                 >
@@ -1200,8 +1207,8 @@ export const NeuralDiscovery: React.FC = () => {
                   ) : (
                     <Search size={16} />
                   )}
-                  {traceLoading ? "Checking frame..." : "Find this anime"}
-                </button>
+                  <span>{traceLoading ? "Checking frame..." : "Find this anime"}</span>
+                </SakugaButton>
                 <small>
                   Clean episode frames work best. Cropped borders and compressed
                   uploads are handled automatically.
@@ -1377,6 +1384,8 @@ export const NeuralDiscovery: React.FC = () => {
               {VIBES.map((vibe) => (
                 <button
                   key={vibe.genre}
+                  data-sakuga="impact"
+                  className="sakuga-shine"
                   onClick={() => discoverGenre(vibe.genre)}
                   aria-pressed={selectedGenre === vibe.genre}
                 >
@@ -1475,15 +1484,16 @@ export const NeuralDiscovery: React.FC = () => {
                   it.
                 </p>
               </div>
-              <button
-                className="finder-refresh"
-                type="button"
+              <SakugaButton
+                variant="ghost"
+                effect="impact"
+                className="finder-refresh px-4 py-2 text-xs"
                 onClick={loadRandomQuote}
                 disabled={dialogueLoading}
               >
-                <RefreshCw size={15} />
-                Next popular quote
-              </button>
+                <RefreshCw size={15} className={dialogueLoading ? "animate-spin" : ""} />
+                <span>Next popular quote</span>
+              </SakugaButton>
             </div>
             <form className="finder-search" onSubmit={findDialogue}>
               <Quote size={18} />
@@ -1492,7 +1502,7 @@ export const NeuralDiscovery: React.FC = () => {
                 onChange={(event) => setDialogueQuery(event.target.value)}
                 placeholder="Try: set your heart ablaze, Luffy, or Steins;Gate"
               />
-              <button disabled={dialogueLoading}>
+              <button type="submit" data-sakuga="slash" disabled={dialogueLoading}>
                 {dialogueLoading ? "Searching..." : "Search"}
               </button>
             </form>

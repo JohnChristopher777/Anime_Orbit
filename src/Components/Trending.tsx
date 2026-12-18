@@ -3,10 +3,12 @@ import { useGlobalContext } from "../context/global";
 import AnimeCard from "./AnimeCard";
 import SEO from "./SEO";
 import Footer from "./Footer";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Radio, TrendingUp, Compass } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import CatalogGenreFilter, { filterCatalogByGenre } from "./CatalogGenreFilter";
+import SakugaButton from "./ui/SakugaButton";
+import SpotlightCard from "./ui/SpotlightCard";
 
 interface TrendingProps {
   mode?: "trending" | "airing";
@@ -65,12 +67,22 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
           })),
         }}
       />
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 flex flex-col gap-6 sm:gap-8 flex-1 w-full">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 flex flex-col gap-6 sm:gap-8 flex-1 w-full min-w-0">
         {/* Header */}
-        <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
-          <h1 className="font-staatliches font-bold text-2xl sm:text-3xl text-[#ffd700] tracking-wider drop-shadow">
-            {isAiring ? "Currently Airing" : "Trending Anime"}
-          </h1>
+        <div className="liquid-glass rounded-2xl px-4 sm:px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+          <div className="min-w-0 flex items-center gap-3">
+            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-[#ffd700]/35 bg-[#ffd700]/12 text-[#ffd700]">
+              {isAiring ? <Radio size={18} /> : <TrendingUp size={18} />}
+            </span>
+            <div className="min-w-0">
+              <span className="block text-[10px] font-montserrat font-bold uppercase tracking-[0.14em] text-[#ffd700]/80">
+                {isAiring ? "On Air Now" : "Rising Charts"}
+              </span>
+              <h1 className="font-staatliches font-bold text-2xl sm:text-3xl text-white tracking-wider leading-tight">
+                {isAiring ? "Currently Airing" : "Trending Anime"}
+              </h1>
+            </div>
+          </div>
           <div className="catalog-page-tools"><span className="catalog-count">{items.length} Titles Loaded</span><CatalogGenreFilter items={items} value={genre} onChange={setGenre} /></div>
         </div>
 
@@ -80,19 +92,19 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
             {Array.from({ length: 12 }).map((_, i) => (
               <div
                 key={i}
-                className="h-80 bg-neutral-900/60 rounded-xl p-3 border border-white/5"
+                className="h-80 bg-[#101016]/90 rounded-xl p-3 border border-white/[0.07]"
               >
                 <Skeleton
                   height={200}
                   borderRadius={8}
-                  baseColor="#262626"
-                  highlightColor="#3a3a3a"
+                  baseColor="#12121a"
+                  highlightColor="#1f1f2b"
                 />
                 <Skeleton
                   width="80%"
                   height={18}
-                  baseColor="#262626"
-                  highlightColor="#3a3a3a"
+                  baseColor="#12121a"
+                  highlightColor="#1f1f2b"
                   className="mt-3"
                 />
               </div>
@@ -109,10 +121,11 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
 
             {hasMore && (
               <div className="flex flex-col items-center justify-center py-8 gap-3">
-                <button
+                <SakugaButton
                   onClick={handleLoadMore}
                   disabled={loading}
-                  className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] disabled:opacity-50 text-black font-bold px-8 py-3.5 rounded-full text-sm font-montserrat shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  effect="slash"
+                  className="px-8 py-3.5 text-sm shadow-xl"
                 >
                   <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                   <span>
@@ -120,14 +133,20 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
                       ? "Loading more..."
                       : `Load More (${items.length} loaded)`}
                   </span>
-                </button>
+                </SakugaButton>
               </div>
             )}
           </>
         ) : (
-          <div className="text-center py-16 text-neutral-400 font-medium">
-            No {isAiring ? "airing" : "trending"} anime found at this time.
-          </div>
+          <SpotlightCard className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#0f0f15]/90 px-6 py-14 text-center space-y-3">
+            <Compass size={38} className="mx-auto text-[#ffd700]/70" />
+            <p className="font-montserrat font-bold text-base text-white">
+              No {isAiring ? "airing" : "trending"} anime right now
+            </p>
+            <p className="text-xs text-neutral-400">
+              Try again shortly while the seasonal feed refreshes.
+            </p>
+          </SpotlightCard>
         )}
       </div>
 

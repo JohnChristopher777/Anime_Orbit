@@ -42,6 +42,14 @@ import ProgressRoadmapDialog from "./ProgressRoadmapDialog";
 import MangaCommunity from "./MangaCommunity";
 import { statusAtKnownTotal } from "../utils/trackingStatus";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
+import Card3D from "./ui/Card3D";
+import SpotlightCard from "./ui/SpotlightCard";
+import HankoCounter from "./ui/HankoCounter";
+import SakugaSlider from "./ui/SakugaSlider";
+import StatusStampPicker from "./ui/StatusStampPicker";
+import TapePullStrip from "./ui/TapePullStrip";
+import SumiBrushDivider from "./ui/SumiBrushDivider";
+import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 export const MangaDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -366,15 +374,15 @@ export const MangaDetails: React.FC = () => {
 
   const formatMediaDate = (date: any) => {
     if (!date?.year) return "Not announced";
-    return new Date(
-      date.year,
-      Math.max(0, (date.month || 1) - 1),
-      date.day || 1,
-    ).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: date.day ? "numeric" : undefined,
-    });
+    if (date.day) {
+      return formatDateDDMMYYYY(
+        new Date(date.year, Math.max(0, (date.month || 1) - 1), date.day),
+      );
+    }
+    if (date.month) {
+      return `${String(date.month).padStart(2, "0")}/${date.year}`;
+    }
+    return String(date.year);
   };
 
   // Compile artwork for lightbox
@@ -535,7 +543,7 @@ export const MangaDetails: React.FC = () => {
               <BookOpen size={13} />
               <span>{manga.format || "Manga"}</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-montserrat tracking-tight text-white drop-shadow-2xl leading-tight">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold font-montserrat tracking-tight text-white drop-shadow-2xl leading-tight break-words max-w-full">
               {manga.title}
             </h1>
             {manga.title_japanese && (
@@ -567,74 +575,128 @@ export const MangaDetails: React.FC = () => {
           className="manga-detail-sidebar lg:col-span-4 space-y-6"
           aria-label="Manga cover, controls and facts"
         >
-          <div className="manga-detail-poster relative mx-auto w-full max-w-[250px] lg:max-w-none rounded-2xl overflow-hidden border-2 border-[#ffd700]/50 shadow-[0_20px_50px_rgba(0,0,0,0.9)] bg-neutral-900 group">
-            {posterImg && (
-              <ProgressiveImage
-                src={posterImg}
-                alt={manga.title}
-                loading="eager"
-                wrapperClassName="w-full aspect-[2/3]"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
+          <Card3D className="manga-detail-poster mx-auto w-full max-w-[250px] lg:max-w-none rounded-2xl">
+            <div className="relative w-full rounded-2xl overflow-hidden border-2 border-[#ffd700]/50 shadow-[0_20px_50px_rgba(0,0,0,0.9)] bg-neutral-900 group">
+              {posterImg && (
+                <ProgressiveImage
+                  src={posterImg}
+                  alt={manga.title}
+                  loading="eager"
+                  wrapperClassName="w-full aspect-[2/3]"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
+                  onClick={() => {
+                    setLightboxIndex(0);
+                    setLightboxOpen(true);
+                  }}
+                />
+              )}
+              <button
+                data-sakuga="pulse"
                 onClick={() => {
                   setLightboxIndex(0);
                   setLightboxOpen(true);
                 }}
-              />
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-black/80 hover:bg-[#ffd700] text-white hover:text-black border border-white/20 text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-lg"
+              >
+                <ImageIcon size={13} />
+                <span>View Gallery</span>
+              </button>
+            </div>
+          </Card3D>
+
+          {/* Unified borderless frosted liquid-glass tracker panel */}
+          <div
+            className="frosted-liquid rounded-3xl p-4 sm:p-5 space-y-4"
+            aria-label="Track manga status and progress"
+          >
+            <StatusStampPicker
+              mediaType="manga"
+              value={trackedManga?.status || ""}
+              allowRemove={isInMangaWatchlist}
+              disabled={trackerBusy}
+              onChange={handleTrackerStatus}
+            />
+
+            {trackedManga && (
+              <>
+                <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
+                <div className="space-y-3" aria-label="Your chapter progress">
+                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span className="font-montserrat font-semibold text-neutral-300">
+                      Progress
+                    </span>
+                    <strong className="font-montserrat font-bold text-white">
+                      {chapterProgress} / {knownChapterCount || "?"} chapters
+                    </strong>
+                  </div>
+                  {knownChapterCount ? (
+                    <SakugaSlider
+                      value={chapterProgress}
+                      min={0}
+                      max={knownChapterCount}
+                      step={1}
+                      unitLabel="chapters"
+                      disabled={progressSaving}
+                      onChange={setChapterProgress}
+                      onCommit={(val) => void saveChapterProgress(val)}
+                      ariaLabel={`Chapter progress: ${chapterProgress} of ${knownChapterCount}`}
+                    />
+                  ) : (
+                    <div
+                      className="media-progress__bar is-unknown"
+                      aria-label="Chapter total is not available"
+                    />
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <HankoCounter
+                        value={chapterProgress}
+                        min={0}
+                        max={knownChapterCount || undefined}
+                        step={1}
+                        disabled={progressSaving}
+                        showJump
+                        onChange={(val) => void saveChapterProgress(val)}
+                        ariaLabel="Chapter progress"
+                      />
+                      {progressSaving && (
+                        <span className="text-xs text-neutral-400">Saving…</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      data-sakuga="pulse"
+                      className="helix-roadmap-pill inline-flex items-center gap-1.5 rounded-full bg-white/[0.1] hover:bg-white/[0.18] px-3.5 py-2 text-xs font-montserrat font-bold text-white whitespace-nowrap transition-colors cursor-pointer"
+                      onClick={() => setRoadmapOpen(true)}
+                    >
+                      <ListTodo size={15} />
+                      <span>Roadmap</span>
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
-            <button
-              onClick={() => {
-                setLightboxIndex(0);
-                setLightboxOpen(true);
-              }}
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-black/80 hover:bg-[#ffd700] text-white hover:text-black border border-white/20 text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-lg"
-            >
-              <ImageIcon size={13} />
-              <span>View Gallery</span>
-            </button>
           </div>
 
           <div className="manga-detail-actions grid grid-cols-2 gap-2">
-            <AppDropdown
-              disabled={trackerBusy}
-              ariaLabel="Set manga reading status"
-              className="col-span-2 w-full"
-              value={trackedManga?.status || ""}
-              placeholder={trackerBusy ? "Saving..." : "Add to list"}
-              onChange={handleTrackerStatus}
-              options={[
-                { value: "Plan to Read", label: "Plan to Read" },
-                { value: "Reading", label: "Reading" },
-                { value: "Caught Up", label: "Caught Up" },
-                { value: "Completed", label: "Completed" },
-                { value: "On-Hold", label: "On Hold" },
-                { value: "Dropped", label: "Dropped" },
-                ...(isInMangaWatchlist
-                  ? [
-                      {
-                        value: "remove",
-                        label: "Remove from list",
-                        tone: "danger" as const,
-                      },
-                    ]
-                  : []),
-              ]}
-            />
             <button
               onClick={handleShare}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[11px] font-bold text-white transition-colors hover:border-[#ffd700]/60 hover:text-[#ffd700]"
+              data-sakuga="slash"
+              className="sakuga-shine frosted-liquid inline-flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-[11px] font-bold text-white transition-colors hover:text-[#ffd700] cursor-pointer"
             >
               <Share2 size={14} />
               <span>Share</span>
             </button>
             <button
               type="button"
+              data-sakuga="impact"
               aria-pressed={isFavoriteManga}
               onClick={() =>
                 isFavoriteManga
                   ? removeMangaFromFavourites(manga.mal_id)
                   : addMangaToFavourites(manga)
               }
-              className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-bold ${isFavoriteManga ? "border-rose-400/60 bg-rose-400/15 text-rose-300" : "border-white/15 bg-white/5 text-white hover:border-rose-400/50 hover:text-rose-300"}`}
+              className={`sakuga-shine frosted-liquid inline-flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-[11px] font-bold cursor-pointer ${isFavoriteManga ? "!bg-rose-500/20 text-rose-300" : "text-white hover:text-rose-300"}`}
             >
               <Heart
                 size={14}
@@ -644,99 +706,15 @@ export const MangaDetails: React.FC = () => {
             </button>
             <Link
               to={`/franchise/${manga.mal_id}`}
-              className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[11px] font-bold text-white hover:border-[#ffd700]/60 hover:text-[#ffd700]"
+              className="col-span-2 frosted-liquid inline-flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-[11px] font-bold text-white hover:text-[#ffd700]"
             >
               <GitBranch size={14} />
               <span>Franchise guide</span>
             </Link>
           </div>
 
-          {trackedManga && (
-            <div className="media-progress" aria-label="Your chapter progress">
-              <div className="media-progress__heading">
-                <span>Your reading progress</span>
-                <strong>
-                  {chapterProgress} / {knownChapterCount || "?"} chapters
-                </strong>
-              </div>
-              {knownChapterCount ? (
-                <input
-                  className="media-progress__slider"
-                  aria-label={`Chapter progress: ${chapterProgress} of ${knownChapterCount}`}
-                  type="range"
-                  min={0}
-                  max={knownChapterCount}
-                  step={1}
-                  value={Math.min(chapterProgress, knownChapterCount)}
-                  style={
-                    {
-                      "--progress": `${Math.min(100, (chapterProgress / knownChapterCount) * 100)}%`,
-                    } as React.CSSProperties
-                  }
-                  onChange={(event) =>
-                    setChapterProgress(Number(event.target.value))
-                  }
-                  onPointerUp={() => void saveChapterProgress(chapterProgress)}
-                  onKeyUp={() => void saveChapterProgress(chapterProgress)}
-                  onBlur={() => void saveChapterProgress(chapterProgress)}
-                />
-              ) : (
-                <div
-                  className="media-progress__bar is-unknown"
-                  aria-label="Chapter total is not available"
-                />
-              )}
-              <div className="media-progress__controls">
-                <button
-                  type="button"
-                  disabled={progressSaving || chapterProgress <= 0}
-                  onClick={() => void saveChapterProgress(chapterProgress - 1)}
-                >
-                  −
-                </button>
-                <input
-                  aria-label="Chapter progress"
-                  type="number"
-                  min={0}
-                  max={knownChapterCount || undefined}
-                  value={chapterProgress}
-                  onChange={(event) =>
-                    setChapterProgress(
-                      Math.max(0, Number(event.target.value) || 0),
-                    )
-                  }
-                  onBlur={() => void saveChapterProgress(chapterProgress)}
-                />
-                <button
-                  type="button"
-                  disabled={
-                    progressSaving ||
-                    Boolean(
-                      knownChapterCount && chapterProgress >= knownChapterCount,
-                    )
-                  }
-                  onClick={() => void saveChapterProgress(chapterProgress + 1)}
-                >
-                  +
-                </button>
-                <span>
-                  {progressSaving
-                    ? "Saving…"
-                    : trackedManga.status || "Reading"}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="media-progress__watchlist-link"
-                onClick={() => setRoadmapOpen(true)}
-              >
-                <ListTodo size={15} /> Roadmap
-              </button>
-            </div>
-          )}
-
           {/* Key Facts Card */}
-          <div className="manga-detail-facts bg-[#12121a]/95 border border-white/10 rounded-2xl p-5 space-y-3.5 shadow-xl">
+          <SpotlightCard className="manga-detail-facts rounded-2xl p-5 space-y-3.5 shadow-xl">
             <h3 className="font-montserrat font-bold text-xs uppercase tracking-wider text-[#ffd700] pb-2 border-b border-white/10 flex items-center gap-2">
               <Sparkles size={14} />
               <span>Manga details</span>
@@ -844,10 +822,7 @@ export const MangaDetails: React.FC = () => {
                 </span>
                 <span className="font-semibold text-white pt-0.5 block">
                   {manga.updatedAt
-                    ? new Date(manga.updatedAt * 1000).toLocaleDateString(
-                        "en-US",
-                        { year: "numeric", month: "short", day: "numeric" },
-                      )
+                    ? formatDateDDMMYYYY(manga.updatedAt * 1000)
                     : "Not available"}
                 </span>
               </div>
@@ -870,11 +845,11 @@ export const MangaDetails: React.FC = () => {
                 ))}
               </div>
             </div>
-          </div>
+          </SpotlightCard>
         </aside>
 
         {/* Right Column: How The Story Was Born, Synopsis, Adaptations & Characters */}
-        <div className="manga-detail-content lg:col-span-8 space-y-8">
+        <div className="manga-detail-content lg:col-span-8 min-w-0 space-y-8">
           {/* SPECIAL SECTION: How the Story Was Born / Origins & Creation */}
           <div className="relative bg-gradient-to-br from-[#1c1810] via-[#14141c] to-[#0e0e14] border-2 border-[#ffd700]/50 rounded-3xl p-6 sm:p-8 shadow-[0_15px_40px_rgba(255,215,0,0.15)] space-y-4">
             <div className="flex items-center gap-3">
@@ -963,9 +938,10 @@ export const MangaDetails: React.FC = () => {
               {chapterWindowItems.length > 0 ? (
                 <>
                   {chapterPageCount > 1 && (
-                    <div
-                      className="manga-chapter-guide__ranges"
-                      aria-label="Chapter ranges"
+                    <TapePullStrip
+                      ariaLabel="Chapter range tape strip"
+                      stepPx={320}
+                      className="mb-4"
                     >
                       {Array.from(
                         { length: chapterPageCount },
@@ -976,23 +952,33 @@ export const MangaDetails: React.FC = () => {
                             rangeStart + chapterPageSize - 1,
                           );
                           const pageNumber = pageIndex + 1;
+                          const active = chapterPage === pageNumber;
                           return (
                             <button
                               key={pageNumber}
                               type="button"
-                              className={
-                                chapterPage === pageNumber ? "is-active" : ""
-                              }
-                              aria-pressed={chapterPage === pageNumber}
+                              data-sakuga="pulse"
+                              aria-pressed={active}
                               onClick={() => setChapterPage(pageNumber)}
+                              className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-montserrat font-bold transition-colors cursor-pointer ${
+                                active
+                                  ? "border-transparent text-black"
+                                  : "border-white/12 bg-[#161621] text-neutral-300 hover:border-white/30 hover:text-white"
+                              }`}
+                              style={
+                                active
+                                  ? { background: "var(--helix-active-accent, #ffd700)" }
+                                  : undefined
+                              }
                             >
-                              {rangeStart} - {rangeEnd}
+                              {rangeStart === rangeEnd ? rangeStart : `${rangeStart}–${rangeEnd}`}
                             </button>
                           );
                         },
                       )}
-                    </div>
+                    </TapePullStrip>
                   )}
+                  <SumiBrushDivider className="mb-3" />
                   <div className="manga-chapter-guide__grid">
                     {chapterWindowItems.map((chapter: any) => (
                       <button
@@ -1022,14 +1008,7 @@ export const MangaDetails: React.FC = () => {
                           </p>
                           {chapter.aired && (
                             <time dateTime={chapter.aired}>
-                              {new Date(chapter.aired).toLocaleDateString(
-                                undefined,
-                                {
-                                  year: "numeric",
-                                  month: "short",
-                                  day: "numeric",
-                                },
-                              )}
+                              {formatDateDDMMYYYY(chapter.aired)}
                             </time>
                           )}
                         </div>
