@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import ProgressiveImage from "./ProgressiveImage";
+import RaijinSpinner from "./ui/RaijinSpinner";
 import { acquireBodyScrollLock } from "../utils/bodyScrollLock";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
@@ -118,8 +119,8 @@ const MediaEntryDialog: React.FC<MediaEntryDialogProps> = ({
                 key={`${kind}-${entry.number}-${visual}`}
                 src={visual}
                 alt=""
-                wrapperClassName="media-entry-dialog__image bg-[#09090e]"
-                className="h-full w-full object-cover md:object-contain"
+                wrapperClassName="media-entry-dialog__image"
+                className="h-full w-full object-cover object-center"
               />
             ) : (
               <div className="media-entry-dialog__placeholder">
@@ -137,7 +138,7 @@ const MediaEntryDialog: React.FC<MediaEntryDialogProps> = ({
                 role="status"
                 aria-live="polite"
               >
-                <span className="ios-spinner" aria-hidden="true" />
+                <RaijinSpinner size={34} />
               </div>
             )}
             <span className="media-entry-dialog__number">

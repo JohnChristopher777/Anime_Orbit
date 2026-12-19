@@ -35,6 +35,7 @@ import { serverApiUrl } from "../services/serverApi";
 import { nextLinearItem, POPULAR_QUOTE_ROTATION } from "../data/popularQuotes";
 import AnimatedTabs from "./ui/AnimatedTabs";
 import SakugaButton from "./ui/SakugaButton";
+import AnimateIcon from "./ui/AnimateIcon";
 import { isMovieFormat } from "../utils/mediaLinks";
 
 type FinderTab =
@@ -1104,7 +1105,9 @@ export const NeuralDiscovery: React.FC = () => {
       <main className="finder-shell min-w-0">
         <header className="finder-header liquid-glass rounded-2xl p-4 sm:p-6">
           <span className="finder-header__icon">
-            <WandSparkles size={24} />
+            <AnimateIcon animation="sparkle" animateOnMount>
+              <WandSparkles size={24} />
+            </AnimateIcon>
           </span>
           <div className="min-w-0">
             <span>{activeIntro.kicker}</span>
@@ -1124,7 +1127,7 @@ export const NeuralDiscovery: React.FC = () => {
             tabs={tabs.map(({ id, label, icon: Icon }) => ({
               id,
               label,
-              icon: <Icon size={15} />,
+              icon: <AnimateIcon animation="pop"><Icon size={15} /></AnimateIcon>,
             }))}
           />
         </div>
@@ -1487,11 +1490,11 @@ export const NeuralDiscovery: React.FC = () => {
               <SakugaButton
                 variant="ghost"
                 effect="impact"
-                className="finder-refresh px-4 py-2 text-xs"
+                className="group finder-refresh px-4 py-2 text-xs !text-white hover:!text-[#ffd700]"
                 onClick={loadRandomQuote}
                 disabled={dialogueLoading}
               >
-                <RefreshCw size={15} className={dialogueLoading ? "animate-spin" : ""} />
+                <RefreshCw size={15} className={`transition-transform duration-300 ${dialogueLoading ? "animate-spin" : "group-hover:rotate-180"}`} />
                 <span>Next popular quote</span>
               </SakugaButton>
             </div>

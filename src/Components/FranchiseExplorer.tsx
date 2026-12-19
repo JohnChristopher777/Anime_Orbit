@@ -1,9 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   ArrowRight,
   Layers3,
-  LoaderCircle,
   Search,
   Star,
   Users,
@@ -20,6 +20,9 @@ import Footer from "./Footer";
 import AppDropdown from "./AppDropdown";
 import SakugaButton from "./ui/SakugaButton";
 import SpotlightCard from "./ui/SpotlightCard";
+import StatefulButton from "./ui/StatefulButton";
+import RaijinSpinner from "./ui/RaijinSpinner";
+import AnimateIcon from "./ui/AnimateIcon";
 
 const asFallbackGroups = (items: any[]) =>
   items.map((item) => ({
@@ -136,10 +139,14 @@ export default function FranchiseExplorer() {
           { name: "Franchise library", url: "https://animehelix.web.app/franchises" },
         ]}
       />
-      <main className="franchise-page min-w-0">
+      <main className="franchise-page flex flex-col gap-5 sm:gap-7 min-w-0">
+        <Link to="/" className="md:hidden helix-back-btn">
+          <ArrowLeft size={16} />
+          <span>Back</span>
+        </Link>
         <header className="franchise-page__hero franchise-page__catalog-head liquid-glass rounded-2xl p-4 sm:p-6">
           <div className="franchise-page__title-block min-w-0">
-            <span><Layers3 size={15} /> Explore connected Universes</span>
+            <span><AnimateIcon animation="layers" animateOnMount><Layers3 size={15} /></AnimateIcon> Explore connected Universes</span>
             <h1>Franchise Library</h1>
             <p>
               See seasons, sequels, movies and side stories as one complete
@@ -150,7 +157,7 @@ export default function FranchiseExplorer() {
             <label className="franchise-page__search">
               <Search size={17} className="relative z-10 text-[#ffd700]/75" />
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search any anime franchise" />
-              {searching && <LoaderCircle size={15} className="animate-spin text-[#ffd700]" />}
+              {searching && <RaijinSpinner size={15} />}
             </label>
             <div className="catalog-genre-filter"><Filter size={14} /><AppDropdown ariaLabel="Sort franchises" value={sort} onChange={setSort} options={[{ value: "AUDIENCE", label: "Largest audience" }, { value: "SCORE", label: "Highest rated" }, { value: "ENTRIES", label: "Most releases" }, { value: "TITLE", label: "Title A–Z" }]} /></div>
           </div>
@@ -216,24 +223,15 @@ export default function FranchiseExplorer() {
             </div>
             {!searchResults && hasMore && (
               <div className="flex justify-center pt-6">
-                <SakugaButton
-                  effect="slash"
-                  disabled={loadingMore}
+                <StatefulButton
+                  state={loadingMore ? "loading" : "idle"}
+                  loadingLabel="Loading more..."
                   onClick={() => void loadPage(page + 1, true)}
-                  className="px-8 py-3.5 text-sm shadow-xl"
+                  className="bg-[#ffd700] hover:bg-[#ffe14a] text-black px-8 py-3.5 text-sm shadow-xl"
                 >
-                  {loadingMore ? (
-                    <>
-                      <LoaderCircle size={16} className="animate-spin" />
-                      <span>Loading more…</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{visible.length} franchises loaded · Load more</span>
-                      <ArrowRight size={16} />
-                    </>
-                  )}
-                </SakugaButton>
+                  <span>{visible.length} franchises loaded · Load more</span>
+                  <ArrowRight size={16} />
+                </StatefulButton>
               </div>
             )}
           </>

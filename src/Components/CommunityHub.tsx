@@ -16,6 +16,7 @@ import ProgressiveImage from "./ProgressiveImage";
 import SpotlightCard from "./ui/SpotlightCard";
 import AnimatedTabs from "./ui/AnimatedTabs";
 import SakugaButton from "./ui/SakugaButton";
+import AnimateIcon from "./ui/AnimateIcon";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
 import {
   extractInlineMediaUrls,
@@ -322,7 +323,7 @@ export const CommunityHub: React.FC = () => {
               aria-label="Refresh discussions"
               className="!px-3.5 !py-2 !text-xs"
             >
-              <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
+              <AnimateIcon animation="spin"><RefreshCw size={13} className={loading ? "animate-spin" : ""} /></AnimateIcon>
               <span className="hidden sm:inline">Refresh</span>
             </SakugaButton>
           </div>
@@ -330,7 +331,7 @@ export const CommunityHub: React.FC = () => {
 
         {!currentUser && viewMode === "threads" && (
           <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#121218]/90 px-3.5 py-2.5 text-xs text-neutral-300">
-            <Info size={14} className="text-[#ffd700] flex-shrink-0" />
+            <AnimateIcon animation="pop" animateOnMount><Info size={14} className="text-[#ffd700] flex-shrink-0" /></AnimateIcon>
             <span>Open to read without signing in. Sign in on any title page only to post, reply, or paste an inline GIF/image URL.</span>
           </div>
         )}
@@ -556,7 +557,7 @@ export const CommunityHub: React.FC = () => {
                             >
                               {group.title}
                             </Link>
-                            <span className="flex-shrink-0 rounded-md border border-white/12 bg-white/[0.06] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-300">
+                            <span className="flex-shrink-0 rounded-full bg-white/[0.1] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-200 backdrop-blur-sm">
                               {group.isManga ? "Manga" : group.isMovie ? "Movie" : "Anime"}
                             </span>
                           </div>
@@ -578,7 +579,7 @@ export const CommunityHub: React.FC = () => {
                             {group.scopes.slice(0, 4).map((sc) => (
                               <span
                                 key={sc}
-                                className="rounded-full bg-[#ffd700]/10 border border-[#ffd700]/25 px-2 py-0.5 text-[10px] font-semibold text-[#ffd700]"
+                                className="rounded-full bg-[#ffd700]/14 px-2.5 py-0.5 text-[10px] font-semibold text-[#ffd700]"
                               >
                                 {sc}
                               </span>

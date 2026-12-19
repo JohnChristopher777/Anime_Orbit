@@ -161,8 +161,9 @@ export default function FranchiseDetails() {
         ]}
       />
       <main className="franchise-detail">
-        <button className="franchise-detail__back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={15} /> Back
+        <button type="button" className="helix-back-btn mb-3" onClick={() => navigate(-1)}>
+          <ArrowLeft size={18} />
+          <span>Back</span>
         </button>
         <header className="franchise-detail__hero">
           <ProgressiveImage

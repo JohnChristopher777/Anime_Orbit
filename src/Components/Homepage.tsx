@@ -25,6 +25,7 @@ import {
 import { useGlobalContext } from "../context/global";
 import HeroCarousel from "./HeroCarousel";
 import ScrollReveal from "./ui/ScrollReveal";
+import AnimateIcon from "./ui/AnimateIcon";
 import SEO from "./SEO";
 import AnimeRow from "./AnimeRow";
 import ProgressiveImage from "./ProgressiveImage";
@@ -467,7 +468,7 @@ const DiscoverySpotlight: React.FC = () => {
       <header>
         <div>
           <span>
-            <Sparkles size={15} /> Discovery pulse
+            <AnimateIcon animation="sparkle" animateOnMount><Sparkles size={15} /></AnimateIcon> Discovery pulse
           </span>
           <h2 id="home-discovery-title">A new trail into anime</h2>
           <p>
@@ -1026,11 +1027,11 @@ export function Homepage() {
 
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd700]/30 bg-[#ffd700]/10 px-2.5 py-1 text-[11px] font-bold text-[#ffd700]">
-                        <Icon size={13} />
+                        <AnimateIcon animation="pop" animateOnMount><Icon size={13} /></AnimateIcon>
                         {eyebrow}
                       </span>
                       <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-neutral-300 group-hover:border-[#ffd700] group-hover:bg-[#ffd700] group-hover:text-black transition-all">
-                        <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                        <AnimateIcon animation="nudge-right"><ArrowRight size={14} /></AnimateIcon>
                       </span>
                     </div>
 
@@ -1045,7 +1046,7 @@ export function Homepage() {
                         {details.map((chip) => (
                           <span
                             key={chip}
-                            className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-neutral-300"
+                            className="rounded-full bg-white/[0.09] px-2.5 py-0.5 text-[10px] font-semibold text-neutral-200 backdrop-blur-sm"
                           >
                             {chip}
                           </span>

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Maximize2, X, ArrowRight } from "lucide-react";
 import JapaneseSprite, { type JapaneseSpriteName } from "./JapaneseSprite";
+import SpeedCounter from "./SpeedCounter";
 import { acquireBodyScrollLock } from "../../utils/bodyScrollLock";
 
 export interface StatPreviewItem {
@@ -101,7 +102,7 @@ export const InteractiveStatCard: React.FC<InteractiveStatProps> = ({
               )}
             </svg>
             <span
-              className="grid h-7 w-7 place-items-center rounded-md transition-transform duration-150 group-hover:scale-110"
+              className="grid h-7 w-7 place-items-center rounded-full transition-transform duration-150 group-hover:scale-110"
               style={{
                 background: `color-mix(in srgb, ${resolvedAccent} 18%, transparent)`,
                 color: resolvedAccent,
@@ -116,7 +117,7 @@ export const InteractiveStatCard: React.FC<InteractiveStatProps> = ({
         </div>
 
         <strong className="font-montserrat text-2xl sm:text-3xl font-extrabold tracking-tight text-white tabular-nums mt-2 leading-none">
-          {value}
+          <SpeedCounter value={value} />
         </strong>
 
         {pct !== null ? (

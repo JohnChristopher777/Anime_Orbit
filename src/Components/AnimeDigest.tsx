@@ -1,6 +1,8 @@
 import React from "react";
-import { AlertTriangle, Bell, CheckCheck, ExternalLink, Heart, Lightbulb, MessageSquareReply, Newspaper, RefreshCw, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bell, CheckCheck, ExternalLink, Heart, Lightbulb, MessageSquareReply, Newspaper, RefreshCw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import StatefulButton from "./ui/StatefulButton";
+import AnimateIcon from "./ui/AnimateIcon";
 import Footer from "./Footer";
 import ProgressiveImage from "./ProgressiveImage";
 import SEO from "./SEO";
@@ -53,15 +55,27 @@ const AnimeDigest: React.FC = () => {
     <div className="digest-page">
       <SEO title="Anime Digest - Quotes, Facts and Industry News" description="A focused anime news desk with current headlines, character quotes and researched fan facts." keywords="anime news, anime quotes, anime facts, anime digest" url="https://animehelix.web.app/digest" pageType="CollectionPage" />
       <main className="digest-shell">
-        <header className="digest-hero">
-          <div className="digest-hero__signal"><Bell size={18} /><span>Anime desk</span><i /></div>
+        <Link to="/" className="md:hidden helix-back-btn mb-3">
+          <ArrowLeft size={16} />
+          <span>Back</span>
+        </Link>
+        <header className="digest-hero rounded-2xl overflow-hidden">
+          <div className="digest-hero__signal"><AnimateIcon animation="bell" animateOnMount><Bell size={16} /></AnimateIcon><span>Anime desk</span><i /></div>
           <div className="digest-hero__copy"><h1>Notifications & anime briefing</h1><p>Replies and reactions to your discussions, followed by industry headlines, quotes and fan notes.</p></div>
-          <button type="button" onClick={() => void loadDigest(true)} disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh briefing</button>
+          <StatefulButton
+            state={loading ? "loading" : "idle"}
+            loadingLabel="Refreshing..."
+            onClick={() => void loadDigest(true)}
+            className="bg-white/[0.08] hover:bg-white/[0.15] text-white border border-white/12 flex-shrink-0"
+          >
+            <RefreshCw size={15} />
+            <span>Refresh briefing</span>
+          </StatefulButton>
         </header>
 
         <section className="digest-notifications frosted-liquid rounded-2xl" aria-labelledby="digest-notifications-title">
           <header>
-            <div><span><Bell size={15} /> Community activity</span><h2 id="digest-notifications-title">Your notifications</h2><p>Replies, likes and important activity from anime and manga discussions appear here.</p></div>
+            <div><span><AnimateIcon animation="bell" animateOnMount><Bell size={15} /></AnimateIcon> Community activity</span><h2 id="digest-notifications-title">Your notifications</h2><p>Replies, likes and important activity from anime and manga discussions appear here.</p></div>
             {currentUser && <div className="digest-notifications__actions"><button type="button" className={notificationFilter === "all" ? "is-active" : ""} onClick={() => setNotificationFilter("all")}>All</button><button type="button" className={notificationFilter === "unread" ? "is-active" : ""} onClick={() => setNotificationFilter("unread")}>Unread {unreadCount > 0 && <b>{unreadCount}</b>}</button><button type="button" onClick={() => void markAllRead()} disabled={!unreadCount}><CheckCheck size={14} />Mark all read</button></div>}
           </header>
           {!currentUser ? <div className="digest-notifications__empty"><Bell size={24} /><div><strong>Sign in for community notifications</strong><p>Replies, likes and important discussion activity will remain synced to your account.</p></div><Link to="/profile">Sign in</Link></div> : notificationsLoading ? <div className="grid gap-3 p-4">{Array.from({ length: 3 }).map((_, idx) => <div key={idx} className="flex items-center gap-3 rounded-2xl bg-white/[0.05] p-3"><span className="h-10 w-10 rounded-full image-skeleton-card flex-shrink-0" /><div className="flex-1 space-y-2"><span className="block h-3 w-1/3 rounded-full image-skeleton-card" /><span className="block h-3 w-3/4 rounded-full image-skeleton-card" /></div></div>)}</div> : (() => {

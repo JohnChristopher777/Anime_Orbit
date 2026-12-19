@@ -54,6 +54,7 @@ import { db } from "../firebase/config";
 import AnimatedTabs from "./ui/AnimatedTabs";
 import SakugaButton from "./ui/SakugaButton";
 import SpotlightCard from "./ui/SpotlightCard";
+import RaijinSpinner from "./ui/RaijinSpinner";
 
 interface Tier {
   id: string;
@@ -1729,7 +1730,7 @@ export const Favourites: React.FC = () => {
 
         {loading || franchiseLoading ? (
           <div className="py-20 text-center text-[#ffd700] font-montserrat font-bold flex items-center justify-center gap-2">
-            <div className="w-5 h-5 border-2 border-[#ffd700] border-t-transparent rounded-full animate-spin" />
+            <RaijinSpinner size={20} />
             <span>Loading favorites...</span>
           </div>
         ) : viewMode === "grid" && !mergeFranchises ? (

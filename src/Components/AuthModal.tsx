@@ -182,6 +182,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               id="auth-email"
               name="email"
               type="email"
+              autoComplete="username"
               placeholder="Email address"
               required
               value={email}

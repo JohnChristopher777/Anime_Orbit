@@ -541,10 +541,6 @@ const PublicProfile: React.FC = () => {
                   className="mt-4"
                 />
                 <section className="profile-viewing-breakdown" aria-labelledby="public-viewing-breakdown-title">
-                  <header>
-                    <div><h3 id="public-viewing-breakdown-title">Complete Watch Activity</h3></div>
-                    <p>Click any tile to enlarge its breakdown and titles.</p>
-                  </header>
                   <div>
                     <InteractiveStatCard
                       label="TV episodes"
@@ -596,7 +592,7 @@ const PublicProfile: React.FC = () => {
                       items={byFormat((f) => !["TV", "TV_SHORT", "MOVIE", "OVA", "ONA", "SPECIAL"].includes(f))}
                     />
                     <InteractiveStatCard
-                      label="Actual watch time"
+                      label="Watch time"
                       value={`${watchHours} hrs`}
                       icon={<Clock3 aria-hidden="true" />}
                       sprite="flame"

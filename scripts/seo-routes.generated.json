@@ -28,7 +28,7 @@
         "ratingValue": 8.5,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 1091272
+        "ratingCount": 1091621
       },
       "productionCompany": [
         {
@@ -145,7 +145,7 @@
         "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 994247
+        "ratingCount": 994537
       },
       "productionCompany": [
         {
@@ -221,7 +221,7 @@
         "ratingValue": 8.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 866886
+        "ratingCount": 867089
       },
       "productionCompany": [
         {
@@ -299,7 +299,7 @@
         "ratingValue": 8.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 778618
+        "ratingCount": 778803
       },
       "productionCompany": [
         {
@@ -340,7 +340,7 @@
         "ratingValue": 7.6,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 762847
+        "ratingCount": 763080
       },
       "productionCompany": [
         {
@@ -418,7 +418,7 @@
         "ratingValue": 9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 752256
+        "ratingCount": 752456
       },
       "productionCompany": [
         {
@@ -459,7 +459,7 @@
         "ratingValue": 8,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 749817
+        "ratingCount": 750024
       },
       "productionCompany": [
         {
@@ -536,7 +536,7 @@
         "ratingValue": 7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 740809
+        "ratingCount": 741009
       },
       "productionCompany": [
         {
@@ -892,7 +892,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 645280
+        "ratingCount": 645446
       },
       "productionCompany": [
         {
@@ -931,7 +931,7 @@
         "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 631793
+        "ratingCount": 631986
       },
       "productionCompany": [
         {
@@ -987,7 +987,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1735-kGfVm0YqCPcu.png",
     "heading": "Naruto: Shippuden",
     "eyebrow": "Anime guide",
-    "summary": "2007 tv · 500 episodes · 82% score. Naruto: Shippuuden is the continuation of the original animated TV series Naruto. The story revolves around an older and slightly more matured Uzumaki…",
+    "summary": "2007 tv · 500 episodes · 83% score. Naruto: Shippuuden is the continuation of the original animated TV series Naruto. The story revolves around an older and slightly more matured Uzumaki…",
     "schema": {
       "@type": "TVSeries",
       "@id": "https://animehelix.web.app/anime/1735#series",
@@ -1008,10 +1008,10 @@
       "numberOfEpisodes": 500,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 8.2,
+        "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 630151
+        "ratingCount": 630322
       },
       "productionCompany": [
         {
@@ -1168,7 +1168,7 @@
         "ratingValue": 8.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 613712
+        "ratingCount": 613904
       },
       "productionCompany": [
         {
@@ -1206,7 +1206,7 @@
         "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 599191
+        "ratingCount": 599332
       },
       "productionCompany": [
         {
@@ -1521,7 +1521,7 @@
         "ratingValue": 7.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 557136
+        "ratingCount": 557261
       },
       "productionCompany": [
         {
@@ -1563,7 +1563,7 @@
         "ratingValue": 7.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 554745
+        "ratingCount": 554895
       },
       "productionCompany": [
         {
@@ -1602,7 +1602,7 @@
         "ratingValue": 7.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 553805
+        "ratingCount": 553922
       },
       "productionCompany": [
         {
@@ -1641,7 +1641,7 @@
         "ratingValue": 7.8,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 551416
+        "ratingCount": 551528
       },
       "productionCompany": [
         {
@@ -1719,7 +1719,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 544889
+        "ratingCount": 545097
       },
       "productionCompany": [
         {
@@ -1736,7 +1736,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx20789-Ma5ouSYPkru9.jpg",
     "heading": "The Seven Deadly Sins",
     "eyebrow": "Anime guide",
-    "summary": "2014 tv · 24 episodes · 72% score. When they were accused of trying to overthrow the monarchy, the feared warriors the Seven Deadly Sins were sent into exile. Princess Elizabeth discovers the…",
+    "summary": "2014 tv · 24 episodes · 73% score. When they were accused of trying to overthrow the monarchy, the feared warriors the Seven Deadly Sins were sent into exile. Princess Elizabeth discovers the…",
     "schema": {
       "@type": "TVSeries",
       "@id": "https://animehelix.web.app/anime/20789#series",
@@ -1757,10 +1757,10 @@
       "numberOfEpisodes": 24,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 7.2,
+        "ratingValue": 7.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 543652
+        "ratingCount": 543777
       },
       "productionCompany": [
         {
@@ -1880,7 +1880,7 @@
         "ratingValue": 8.5,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 520598
+        "ratingCount": 520792
       },
       "productionCompany": [
         {

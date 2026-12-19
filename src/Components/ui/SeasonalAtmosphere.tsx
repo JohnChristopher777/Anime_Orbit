@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Flower2, Leaf, Snowflake, Sun } from "lucide-react";
+import { Ban, Flower2, Leaf, Snowflake, Sun } from "lucide-react";
 import {
   readSeasonMode,
   readSeasonSettings,
@@ -15,7 +15,7 @@ import {
 import { DISPLAY_MODE_EVENT, readDisplayMode } from "../../utils/displayMode";
 import { triggerSakugaCelebration } from "./SakugaCelebration";
 
-const SEASON_ORDER: SeasonMode[] = ["auto", "spring", "summer", "autumn", "winter"];
+const SEASON_ORDER: SeasonMode[] = ["auto", "spring", "summer", "autumn", "winter", "off"];
 
 interface SeasonParticle {
   x: number;
@@ -69,17 +69,18 @@ export const SeasonalAtmosphere: React.FC = () => {
     };
   }, []);
 
+  const isOff = mode === "off";
   const active: ResolvedSeason = resolveSeason(mode);
   const meta = SEASONS[active];
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--season-accent", meta.accent);
-    document.documentElement.dataset.season = active;
-    document.documentElement.classList.toggle("is-winter-season", active === "winter");
-  }, [active, meta.accent]);
+    document.documentElement.style.setProperty("--season-accent", isOff ? "#94a3b8" : meta.accent);
+    document.documentElement.dataset.season = isOff ? "off" : active;
+    document.documentElement.classList.toggle("is-winter-season", !isOff && active === "winter");
+  }, [active, isOff, meta.accent]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || isOff) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const canvas = canvasRef.current;
@@ -328,7 +329,9 @@ export const SeasonalAtmosphere: React.FC = () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [active, isDay, settings.amount, settings.speed]);
+  }, [active, isDay, isOff, settings.amount, settings.speed]);
+
+  if (isOff) return null;
 
   return (
     <>
@@ -382,19 +385,25 @@ export const SeasonSwitcher: React.FC<{ className?: string }> = ({ className = "
     const nextMeta = SEASONS[nextResolved];
     setMode(nextMode);
     setSeasonMode(nextMode);
+    if (nextMode === "off") {
+      triggerSakugaCelebration("Seasons off", { sprite: "fan", badge: "OFF", duration: 1200 });
+      return;
+    }
     triggerSakugaCelebration(
       `${nextMode === "auto" ? "Auto · " : ""}${nextMeta.name} (${nextMeta.motif})`,
       {
         sprite: nextMeta.sprite,
         accent: nextMeta.accent,
         badge: "SEASON",
-        duration: 1600,
+        duration: 1400,
       },
     );
   };
 
-  const SeasonIcon =
-    resolved === "spring"
+  const isOff = mode === "off";
+  const SeasonIcon = isOff
+    ? Ban
+    : resolved === "spring"
       ? Flower2
       : resolved === "summer"
         ? Sun
@@ -407,17 +416,17 @@ export const SeasonSwitcher: React.FC<{ className?: string }> = ({ className = "
       type="button"
       onClick={cycleSeason}
       className={`aceternity-pill group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-montserrat font-semibold transition-all cursor-pointer whitespace-nowrap ${className}`}
-      title="Cycle season (Auto, Spring, Summer, Autumn, Winter)"
-      aria-label={`Current season: ${mode === "auto" ? `Auto (${meta.name})` : meta.name}. Click to switch season.`}
-      style={{ "--pill-accent": meta.accent } as React.CSSProperties}
+      title="Cycle season (Auto, Spring, Summer, Autumn, Winter, Off)"
+      aria-label={`Current season: ${isOff ? "Off" : mode === "auto" ? `Auto (${meta.name})` : meta.name}. Click to switch season.`}
+      style={{ "--pill-accent": isOff ? "#94a3b8" : meta.accent } as React.CSSProperties}
     >
       <SeasonIcon
         size={13}
         strokeWidth={2.2}
         className="flex-shrink-0 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110"
-        style={{ color: meta.accent }}
+        style={{ color: isOff ? "#94a3b8" : meta.accent }}
       />
-      <span>{mode === "auto" ? `Auto · ${meta.name}` : meta.name}</span>
+      <span>{isOff ? "Off" : mode === "auto" ? `Auto · ${meta.name}` : meta.name}</span>
     </button>
   );
 };

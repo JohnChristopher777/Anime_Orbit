@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getAnimeByGenre, getAnimeListByIds, getMangaByGenre } from "../services/anilist";
 import AnimeCard from "./AnimeCard";
 import SEO from "./SEO";
@@ -12,6 +12,9 @@ import AppDropdown from "./AppDropdown";
 import AnimatedTabs from "./ui/AnimatedTabs";
 import SakugaButton from "./ui/SakugaButton";
 import SpotlightCard from "./ui/SpotlightCard";
+import StatefulButton from "./ui/StatefulButton";
+import TapePullStrip from "./ui/TapePullStrip";
+import AnimateIcon from "./ui/AnimateIcon";
 
 interface GenreCategory {
   id: number;
@@ -229,9 +232,7 @@ export const Genres: React.FC = () => {
   const [exactGenreCovers, setExactGenreCovers] = useState<Record<number, string>>({});
   const [genreHeroImages, setGenreHeroImages] = useState<Record<string, string>>({});
   const [genreCoversReady, setGenreCoversReady] = useState(false);
-  const [genreScrollProgress, setGenreScrollProgress] = useState(0);
   const requestVersion = useRef(0);
-  const genreRailRef = useRef<HTMLDivElement>(null);
 
   const fetchGenreTitles = useCallback(async (genre: string, targetPage: number, sort: string, append = false, media: "anime" | "manga" = activeMedia) => {
     const version = ++requestVersion.current;
@@ -304,13 +305,57 @@ export const Genres: React.FC = () => {
     }
   };
 
-  const moveGenreRail = (direction: -1 | 1) => {
-    const rail = genreRailRef.current;
-    if (!rail) return;
-    const desktop = window.matchMedia("(min-width: 1024px)").matches;
-    rail.scrollBy(desktop
-      ? { top: direction * Math.min(rail.clientHeight * 0.72, 420), behavior: "smooth" }
-      : { left: direction * Math.min(rail.clientWidth * 0.82, 720), behavior: "smooth" });
+  const renderGenreItem = (cat: GenreCategory, compact = false) => {
+    const isSelected = cat.name === activeGenre;
+    const categoryCover = exactGenreCovers[cat.mediaId];
+    return (
+      <button
+        key={cat.name}
+        type="button"
+        data-sakuga="impact"
+        onClick={() => handleSelectGenre(cat.name)}
+        className={`sakuga-shine relative flex items-center gap-3 rounded-xl p-2 text-left border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd700] ${
+          compact ? "w-[176px] min-w-[176px] flex-shrink-0" : "w-full min-w-0"
+        } ${
+          isSelected
+            ? "bg-[#ffd700]/12 text-white border-[#ffd700]/70"
+            : "bg-white/[0.03] text-white border-transparent hover:bg-white/[0.08] hover:border-white/15"
+        }`}
+      >
+        {categoryCover ? (
+          <ProgressiveImage
+            key={`${cat.mediaId}-${categoryCover}`}
+            src={categoryCover}
+            fallbackSrc="/lost.jpg"
+            alt={cat.representativeTitle}
+            wrapperClassName="w-12 h-11 sm:w-14 rounded-lg flex-shrink-0"
+            className="w-full h-full object-cover"
+          />
+        ) : genreCoversReady ? (
+          <ProgressiveImage
+            src="/lost.jpg"
+            alt="Artwork unavailable"
+            wrapperClassName="w-12 h-11 sm:w-14 rounded-lg flex-shrink-0"
+            className="w-full h-full object-contain bg-white"
+          />
+        ) : (
+          <span
+            className="w-12 h-11 sm:w-14 rounded-lg flex-shrink-0 grid place-items-center font-montserrat font-bold text-base"
+            style={{ color: cat.accent, backgroundColor: `${cat.accent}18` }}
+          >
+            <span className="image-skeleton h-full w-full rounded-lg" aria-hidden="true" />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <span className="font-montserrat font-bold text-xs sm:text-sm whitespace-nowrap block truncate">
+            {cat.name}
+          </span>
+          <span className={`block text-[11px] truncate mt-0.5 ${isSelected ? "text-[#ffd700]" : "text-neutral-500"}`}>
+            {cat.representativeTitle}
+          </span>
+        </div>
+      </button>
+    );
   };
 
   const currentGenreMeta = GENRE_CATEGORIES.find((g) => g.name === activeGenre) || GENRE_CATEGORIES[0];
@@ -349,23 +394,27 @@ export const Genres: React.FC = () => {
           {/* 🌌 Left / Primary Column: Results & Hero Lore */}
           <main className="flex-1 w-full min-w-0 order-2 lg:order-1 space-y-8">
             
-            <SpotlightCard className="genre-hero relative rounded-2xl overflow-hidden border border-white/10 p-6 sm:p-8 bg-[#0f0f15] flex items-end min-w-0">
-              {activeHeroImage ? (
-                <ProgressiveImage
-                  key={`${activeGenre}-${activeHeroImage}`}
-                  src={activeHeroImage}
-                  alt=""
-                  aria-hidden="true"
-                  loading="eager"
-                  fetchPriority="high"
-                  wrapperClassName="genre-hero-media"
-                  className="w-full h-full object-cover"
-                />
-              ) : <span className="genre-hero-placeholder image-skeleton" aria-hidden="true" />}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/88 to-black/25 pointer-events-none" />
-
-              <div className="relative z-10 min-w-0">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd700]/35 bg-[#ffd700]/12 px-2.5 py-0.5 text-[11px] font-montserrat font-bold text-[#ffd700]">
+            <section
+              className="genre-hero relative rounded-2xl overflow-hidden border border-white/10 p-6 sm:p-8 bg-[#0f0f15] flex flex-col justify-end min-h-[220px] sm:min-h-[260px] min-w-0"
+              style={
+                activeHeroImage
+                  ? {
+                      backgroundImage: `linear-gradient(90deg, rgba(10,10,15,0.96) 0%, rgba(10,10,15,0.82) 48%, rgba(10,10,15,0.22) 100%), url("${activeHeroImage}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }
+                  : undefined
+              }
+            >
+              <Link
+                to="/"
+                className="md:hidden helix-back-btn mb-auto"
+              >
+                <ArrowLeft size={16} />
+                <span>Back</span>
+              </Link>
+              <div className="relative z-10 min-w-0 max-w-xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd700]/16 px-2.5 py-0.5 text-[11px] font-montserrat font-bold text-[#ffd700]">
                   Fan favorite: {featuredTitle}
                 </span>
 
@@ -373,11 +422,11 @@ export const Genres: React.FC = () => {
                   {activeGenre} {activeMedia === "manga" ? "Manga" : "Anime"}
                 </h1>
 
-                <p className="mt-2 text-sm text-neutral-300 max-w-xl leading-relaxed">
+                <p className="mt-2 text-sm text-neutral-200 max-w-xl leading-relaxed">
                   {currentGenreMeta.tagline}
                 </p>
               </div>
-            </SpotlightCard>
+            </section>
 
             {/* Results Title Bar & Sorter */}
             <div id="genre-results-section" className="liquid-glass rounded-2xl px-4 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 scroll-mt-24 min-w-0">
@@ -432,19 +481,17 @@ export const Genres: React.FC = () => {
 
                 {hasNextPage && (
                   <div className="flex flex-col items-center justify-center py-8 gap-3">
-                    <SakugaButton
+                    <StatefulButton
                       onClick={handleLoadMore}
-                      disabled={loading}
-                      effect="slash"
-                      className="px-8 py-3 text-sm shadow-xl"
+                      state={loading ? "loading" : "idle"}
+                      loadingLabel="Fetching more..."
+                      className="bg-[#ffd700] hover:bg-[#ffe14a] text-black px-8 py-3 text-sm shadow-xl"
                     >
-                      <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+                      <RefreshCw size={15} />
                       <span>
-                        {loading
-                          ? "Fetching More..."
-                          : `Load More ${activeMedia === "manga" ? "Manga" : "Anime"} (${animeList.length} loaded)`}
+                        Load More {activeMedia === "manga" ? "Manga" : "Anime"} ({animeList.length} loaded)
                       </span>
-                    </SakugaButton>
+                    </StatefulButton>
                   </div>
                 )}
               </>
@@ -463,52 +510,30 @@ export const Genres: React.FC = () => {
           <aside className="liquid-glass relative w-full min-w-0 lg:w-72 lg:flex-shrink-0 order-1 lg:order-2 lg:sticky lg:top-24 rounded-2xl p-3 sm:p-4">
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
               <h2 className="min-w-0 font-montserrat font-bold text-sm sm:text-base text-white flex items-center gap-2 whitespace-nowrap">
-                <Layers size={18} className="text-[#ffd700]" />
+                <AnimateIcon animation="layers" animateOnMount><Layers size={18} className="text-[#ffd700]" /></AnimateIcon>
                 <span>Browse genres</span>
               </h2>
-              <div className="flex flex-shrink-0 items-center gap-1.5">
-                <span className="text-[11px] font-bold text-neutral-500" title={`${GENRE_CATEGORIES.length} genres`}>{GENRE_CATEGORIES.length}</span>
-                <button type="button" data-sakuga="pulse" onClick={() => moveGenreRail(-1)} aria-label="Previous genres" className="genre-rail-button lg:hidden">
-                  <ArrowLeft size={15} />
-                </button>
-                <button type="button" data-sakuga="pulse" onClick={() => moveGenreRail(1)} aria-label="More genres" className="genre-rail-button lg:hidden">
-                  <ArrowRight size={15} />
-                </button>
-              </div>
+              <span className="text-[11px] font-bold text-neutral-400 tabular-nums" title={`${GENRE_CATEGORIES.length} genres`}>
+                {GENRE_CATEGORIES.length}
+              </span>
             </div>
 
-            {/* Horizontal Scroll on Mobile / Full Non-Trapping List on Desktop (eliminates double vertical scroll) */}
-            <div ref={genreRailRef} onScroll={(event) => { const rail = event.currentTarget; const desktop = window.matchMedia("(min-width: 1024px)").matches; const max = desktop ? 0 : rail.scrollWidth - rail.clientWidth; const current = desktop ? 0 : rail.scrollLeft; setGenreScrollProgress(max > 0 ? current / max : 0); }} className="genre-category-rail flex lg:grid lg:grid-cols-1 gap-2 overflow-x-auto lg:overflow-visible pt-3 pb-2 scroll-smooth">
-              {GENRE_CATEGORIES.map((cat) => {
-                const isSelected = cat.name === activeGenre;
-                const categoryCover = exactGenreCovers[cat.mediaId];
-                return (
-                  <button
-                    key={cat.name}
-                    data-sakuga="impact"
-                    onClick={() => handleSelectGenre(cat.name)}
-                    className={`sakuga-shine relative flex w-[190px] min-w-[190px] lg:w-full lg:min-w-0 flex-shrink-0 items-center gap-3 rounded-xl p-2 text-left border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd700] ${
-                      isSelected ? "bg-[#ffd700]/12 text-white border-[#ffd700]/70" : "bg-white/[0.03] text-white border-transparent hover:bg-white/[0.08] hover:border-white/15"
-                    }`}
-                  >
-                    {categoryCover ? (
-                      <ProgressiveImage key={`${cat.mediaId}-${categoryCover}`} src={categoryCover} fallbackSrc="/lost.jpg" alt={cat.representativeTitle} wrapperClassName="w-14 h-11 rounded-lg flex-shrink-0" className="w-full h-full object-cover" />
-                    ) : genreCoversReady ? (
-                      <ProgressiveImage src="/lost.jpg" alt="Artwork unavailable" wrapperClassName="w-14 h-11 rounded-lg flex-shrink-0" className="w-full h-full object-contain bg-white" />
-                    ) : (
-                      <span className="w-14 h-11 rounded-lg flex-shrink-0 grid place-items-center font-montserrat font-bold text-base" style={{ color: cat.accent, backgroundColor: `${cat.accent}18` }}>
-                        <span className="image-skeleton h-full w-full rounded-lg" aria-hidden="true" />
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <span className="font-montserrat font-bold text-sm whitespace-nowrap block">{cat.name}</span>
-                      <span className={`block text-[11px] truncate mt-0.5 ${isSelected ? "text-[#ffd700]" : "text-neutral-500"}`}>{cat.representativeTitle}</span>
-                    </div>
-                  </button>
-                );
-              })}
+            {/* Mobile & Tablet: Film-Strip Horizontal Scroller (matches home horizontal strips) */}
+            <div className="lg:hidden pt-3">
+              <TapePullStrip
+                variant="compact"
+                ariaLabel="Browse genres"
+                stepPx={240}
+                viewportClassName="flex items-stretch gap-2 px-2 py-1"
+              >
+                {GENRE_CATEGORIES.map((cat) => renderGenreItem(cat, true))}
+              </TapePullStrip>
             </div>
-            <div className="genre-scroll-indicator lg:hidden" style={{ "--genre-progress": Math.max(.12, genreScrollProgress) } as React.CSSProperties} aria-hidden="true"><span /><small>Browse more <ArrowRight size={12} /></small></div>
+
+            {/* Desktop: Full Non-Trapping Vertical Genre Rail */}
+            <div className="genre-category-rail hidden lg:grid lg:grid-cols-1 gap-2 pt-3 pb-1">
+              {GENRE_CATEGORIES.map((cat) => renderGenreItem(cat, false))}
+            </div>
           </aside>
 
         </div>

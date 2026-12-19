@@ -10,6 +10,8 @@ import AppDropdown from "./AppDropdown";
 import ProgressiveImage from "./ProgressiveImage";
 import SpotlightCard from "./ui/SpotlightCard";
 import SakugaButton from "./ui/SakugaButton";
+import StatefulButton from "./ui/StatefulButton";
+import AnimateIcon from "./ui/AnimateIcon";
 
 export const Manga: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -90,11 +92,15 @@ export const Manga: React.FC = () => {
       />
 
       <main className="manga-catalog-shell max-w-7xl mx-auto px-3 sm:px-8 pt-4 sm:pt-8 pb-16 flex-1 w-full space-y-5 sm:space-y-8">
+        <Link to="/" className="md:hidden helix-back-btn">
+          <ArrowLeft size={16} />
+          <span>Back</span>
+        </Link>
         {/* Header Title & Filter Bar */}
         <header className="manga-catalog-header liquid-glass rounded-2xl p-4 sm:p-6">
           <div className="space-y-1 min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-[#ffd700] uppercase tracking-wider font-montserrat">
-              <BookOpen size={15} />
+              <AnimateIcon animation="pop" animateOnMount><BookOpen size={15} /></AnimateIcon>
               <span>Explore Manga</span>
             </div>
             <h1>
@@ -218,15 +224,15 @@ export const Manga: React.FC = () => {
             {/* Manual Locked Load More */}
             {hasNextPage && !activeSearch && (
               <div className="flex justify-center pt-8">
-                <SakugaButton
+                <StatefulButton
                   onClick={handleLoadMore}
-                  disabled={loading}
-                  effect="slash"
-                  className="px-8 py-3.5 text-xs sm:text-sm shadow-xl"
+                  state={loading ? "loading" : "idle"}
+                  loadingLabel="Loading more manga..."
+                  className="bg-[#ffd700] hover:bg-[#ffe14a] text-black px-8 py-3.5 text-xs sm:text-sm shadow-xl"
                 >
-                  <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                  <span>{loading ? "Loading More Manga..." : `Load More Manga (${mangaList.length} loaded)`}</span>
-                </SakugaButton>
+                  <RefreshCw size={15} />
+                  <span>Load More Manga ({mangaList.length} loaded)</span>
+                </StatefulButton>
               </div>
             )}
           </>

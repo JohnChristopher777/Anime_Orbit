@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import AuthModal from "./AuthModal";
 import ProgressiveImage from "./ProgressiveImage";
 import Footer from "./Footer";
+import RaijinSpinner from "./ui/RaijinSpinner";
 import { deleteCommunityEntryTree } from "../services/communityModeration";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
@@ -181,7 +182,7 @@ export const MyComments: React.FC = () => {
         </div>
       ) : loading ? (
         <div className="py-20 text-center text-[#ffd700] font-montserrat font-bold flex items-center justify-center gap-2">
-          <div className="w-5 h-5 border-2 border-[#ffd700] border-t-transparent rounded-full animate-spin" />
+          <RaijinSpinner size={20} />
           <span>Loading comments...</span>
         </div>
       ) : comments.length > 0 ? (

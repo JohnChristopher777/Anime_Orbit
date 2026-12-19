@@ -64,11 +64,7 @@ export const WatchRankBadge: React.FC<WatchRankBadgeProps> = ({
   }
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.32, ease: "easeOut" }}
+    <section
       className={`scroll-panel p-5 sm:p-6 space-y-5 min-w-0 overflow-hidden ${className}`}
       aria-label="AnimeHelix watch-time ranks"
     >
@@ -160,7 +156,7 @@ export const WatchRankBadge: React.FC<WatchRankBadgeProps> = ({
           );
         })}
       </div>
-    </motion.section>
+    </section>
   );
 };
 

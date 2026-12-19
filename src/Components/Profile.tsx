@@ -1028,22 +1028,26 @@ export const Profile: React.FC = () => {
               const auraNow = getAuraById(equippedAura);
               return (
                 <div className="scroll-ledger-bar mt-5 pt-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span
-                      className="scroll-tag inline-flex items-center gap-2 px-3 py-1.5 text-xs font-montserrat font-bold"
-                      style={{ borderColor: rankNow.current.accent }}
+                      className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-montserrat font-semibold text-white"
+                      style={{
+                        background: `color-mix(in srgb, ${rankNow.current.accent} 14%, rgba(255,255,255,0.04))`,
+                      }}
                     >
-                      <JapaneseSprite name={rankNow.current.sprite} size={18} />
+                      <JapaneseSprite name={rankNow.current.sprite} size={17} />
                       <span>{rankNow.current.name}</span>
-                      <span className="opacity-70">{rankNow.current.kanji}</span>
+                      <span className="opacity-65 text-[11px]">{rankNow.current.kanji}</span>
                     </span>
                     <span
-                      className="scroll-tag inline-flex items-center gap-2 px-3 py-1.5 text-xs font-montserrat font-semibold tabular-nums"
-                      style={{ borderColor: auraNow.primary }}
+                      className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-montserrat font-semibold text-white tabular-nums"
+                      style={{
+                        background: `color-mix(in srgb, ${auraNow.primary} 14%, rgba(255,255,255,0.04))`,
+                      }}
                     >
                       <JapaneseSprite name={auraNow.sprite} size={16} />
                       <span>{auraNow.name}</span>
-                      <span className="opacity-65">· ~{rankNow.approxEpisodes.toLocaleString()} eps</span>
+                      <span className="opacity-65 text-[11px]">~{rankNow.approxEpisodes.toLocaleString()} eps</span>
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
@@ -1170,9 +1174,6 @@ export const Profile: React.FC = () => {
                     <h3 id="profile-viewing-breakdown-title" className="font-montserrat text-sm font-extrabold text-white leading-snug">
                       Watch activity by format
                     </h3>
-                    <p className="text-xs text-neutral-400 leading-snug">
-                      Click any tile to enlarge its breakdown
-                    </p>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch">
                     <InteractiveStatCard

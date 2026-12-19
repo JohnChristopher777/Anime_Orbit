@@ -47,6 +47,7 @@ export const SakugaSlider: React.FC<SakugaSliderProps> = ({
   const lastValRef = useRef(value);
   const lastPuffRef = useRef(0);
   const settleTimerRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; active: boolean } | null>(null);
 
   const safeMax = Math.max(min + step, max || 1);
   const clamped = Math.min(safeMax, Math.max(min, value));
@@ -158,15 +159,36 @@ export const SakugaSlider: React.FC<SakugaSliderProps> = ({
           value={clamped}
           disabled={disabled}
           aria-label={ariaLabel}
-          onPointerDown={() => setDragging(true)}
+          onPointerDown={(e) => {
+            if (e.pointerType === "touch") {
+              touchStartRef.current = { x: e.clientX, y: e.clientY, active: false };
+              return;
+            }
+            setDragging(true);
+          }}
+          onPointerMove={(e) => {
+            if (e.pointerType === "touch" && touchStartRef.current) {
+              const dx = Math.abs(e.clientX - touchStartRef.current.x);
+              const dy = Math.abs(e.clientY - touchStartRef.current.y);
+              if (!touchStartRef.current.active && dx > 6 && dx > dy) {
+                touchStartRef.current.active = true;
+                setDragging(true);
+              }
+            }
+          }}
           onPointerUp={() => {
+            touchStartRef.current = null;
             setDragging(false);
             setStretch(0);
             commitValue(clamped);
           }}
           onKeyUp={() => commitValue(clamped)}
           onBlur={() => commitValue(clamped)}
-          onChange={(e) => handleRangeChange(Number(e.target.value))}
+          onChange={(e) => {
+            if (touchStartRef.current && !touchStartRef.current.active) return;
+            handleRangeChange(Number(e.target.value));
+          }}
+          style={{ touchAction: "pan-y" }}
           className="helix-range-overlay"
         />
 

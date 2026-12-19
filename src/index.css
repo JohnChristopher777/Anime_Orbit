@@ -1585,9 +1585,24 @@ img {
 
 .franchise-page,
 .franchise-detail {
-    width: min(1280px, calc(100% - 32px));
+    width: 100%;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 28px 0 70px;
+    padding: 20px 14px 64px;
+}
+
+@media (min-width: 640px) {
+    .franchise-page,
+    .franchise-detail {
+        padding: 32px 24px 72px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .franchise-page,
+    .franchise-detail {
+        padding: 32px 32px 72px;
+    }
 }
 
 .franchise-page__hero {
@@ -1610,9 +1625,10 @@ img {
 .franchise-page__hero h1 {
     margin-top: 7px;
     font-family: "Montserrat", sans-serif;
-    font-size: clamp(2rem, 5vw, 4rem);
-    font-weight: 700;
-    letter-spacing: -.045em;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.15;
 }
 
 .franchise-page__hero p {
@@ -5925,12 +5941,12 @@ img {
 }
 
 .manga-catalog-header h1 {
-    margin-top: 7px;
+    margin-top: 6px;
     font-family: "Montserrat", sans-serif;
-    font-size: clamp(30px, 5vw, 52px);
-    font-weight: 700;
-    letter-spacing: -.04em;
-    line-height: 1;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.15;
 }
 
 .manga-catalog-header p {
@@ -6108,7 +6124,7 @@ img {
     transition: 180ms ease;
 }
 
-.nav-digest-bell>span {
+.nav-digest-bell>span:not(.animate-ui-icon) {
     position: absolute;
     top: 6px;
     right: 6px;
@@ -6143,10 +6159,12 @@ img {
 .digest-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 14px 30px;
-    align-items: end;
-    border-bottom: 1px solid rgba(255, 255, 255, .11);
-    padding: 24px 0 28px;
+    gap: 10px 24px;
+    align-items: center;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .1);
+    padding: 20px 24px;
 }
 
 .digest-hero__signal {
@@ -6156,44 +6174,46 @@ img {
     align-items: center;
     gap: 8px;
     color: #ffd700;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: .11em;
+    letter-spacing: .1em;
     text-transform: uppercase;
 }
 
 .digest-hero__signal i {
-    width: 54px;
+    width: 40px;
     height: 1px;
     background: #ffd700;
 }
 
 .digest-hero h1 {
     font-family: "Montserrat", sans-serif;
-    font-size: clamp(34px, 6vw, 64px);
-    font-weight: 700;
-    letter-spacing: -.055em;
-    line-height: .98;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.15;
 }
 
 .digest-hero p {
-    max-width: 720px;
-    margin-top: 12px;
+    max-width: 640px;
+    margin-top: 6px;
     color: #aaaab3;
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .digest-hero>button {
     display: inline-flex;
-    min-height: 44px;
+    flex-direction: row;
+    white-space: nowrap;
+    min-height: 40px;
     align-items: center;
     gap: 7px;
-    border: 1px solid rgba(255, 215, 0, .45);
+    border: 1px solid rgba(255, 215, 0, .38);
     border-radius: 999px;
     background: rgba(255, 215, 0, .1);
     color: #ffd700;
-    padding: 10px 15px;
+    padding: 8px 16px;
     font-size: 13px;
     font-weight: 700;
 }
@@ -7011,8 +7031,7 @@ img {
 }
 
 .finder-url>button,
-.finder-search>button,
-.finder-refresh {
+.finder-search>button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -7023,6 +7042,29 @@ img {
     padding: 10px 14px;
     font-size: 12px;
     font-weight: 700;
+}
+
+.finder-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.finder-refresh:hover:not(:disabled) {
+    background: rgba(255, 215, 0, 0.14);
+    border-color: rgba(255, 215, 0, 0.45);
+    color: #ffd700;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(255, 215, 0, 0.16);
 }
 
 .finder-url>button:disabled,
@@ -7797,8 +7839,8 @@ img {
 
     .franchise-page,
     .franchise-detail {
-        width: min(100% - 24px, 1280px);
-        padding-top: 16px;
+        width: 100%;
+        padding: 16px 12px 56px;
     }
 
     .franchise-page__grid {
@@ -8622,11 +8664,12 @@ code {
 }
 
 .franchise-page__hero>div h1 {
-    margin-top: 7px;
+    margin-top: 6px;
     font-family: "Montserrat", sans-serif;
-    font-size: clamp(2rem, 5vw, 4rem);
-    font-weight: 700;
-    letter-spacing: -.045em;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.15;
 }
 
 .franchise-page__hero>div p {
@@ -14310,8 +14353,8 @@ a,
 
     .digest-hero h1 {
         max-width: 100%;
-        font-size: clamp(31px, 11vw, 46px);
-        line-height: 1.02;
+        font-size: clamp(20px, 6vw, 26px);
+        line-height: 1.15;
         white-space: normal !important;
         overflow-wrap: anywhere;
     }
@@ -17836,7 +17879,7 @@ a,
     }
 }
 
-.nav-digest-bell>span {
+.nav-digest-bell>span:not(.animate-ui-icon) {
     top: -4px;
     right: -4px;
     display: grid;
@@ -19830,7 +19873,7 @@ a,
     }
 }
 
-.aceternity-spotlight > * {
+.aceternity-spotlight > *:not(.absolute) {
     position: relative;
     z-index: 1;
 }
@@ -22899,4 +22942,241 @@ html[data-display-mode="classical"] .favorite-trash {
 html[data-display-mode="classical"] body {
   background: #07070c !important;
   color: #f4f4f8 !important;
+}
+
+/* ==========================================================================
+   Final Polish: Zero Scroll-Hide, Mobile Minimal Glass, Active Buttons, Franchise Grid
+   ========================================================================== */
+.helix-game-menu__aura.is-active {
+  border-color: color-mix(in srgb, var(--aura-primary, var(--helix-active-accent, #ffd700)) 65%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aura-primary, var(--helix-active-accent, #ffd700)) 25%, transparent);
+}
+
+/* Balanced Franchise Explorer header & grid spacing */
+@media (min-width: 640px) {
+  .franchise-page__catalog-head {
+    padding: 22px 24px;
+  }
+}
+
+.franchise-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+/* Clean rounded edges on notifications / digest cards */
+.digest-notifications,
+.digest-news,
+.digest-quote,
+.digest-facts {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+/* Mobile performance: minimal glass blur on low-end phones */
+@media (max-width: 767px) {
+  .frosted-liquid,
+  .scroll-panel,
+  .tracker-card,
+  .liquid-glass,
+  .favorite-trash {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+  }
+  .franchise-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Round Digest Hero corners & fix Episode/Chapter detail dialog full-width visual + content stack on PC */
+.digest-hero {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+.media-entry-dialog__number {
+  border: 0 !important;
+  background: rgba(12, 12, 18, 0.84) !important;
+}
+
+@media (min-width: 900px) {
+  .media-entry-dialog:not(.is-side-file) {
+    max-width: 760px !important;
+    width: min(92vw, 760px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: calc(100dvh - 48px) !important;
+    overflow-y: auto !important;
+  }
+  .media-entry-dialog:not(.is-side-file) .media-entry-dialog__visual {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: clamp(220px, 38vh, 360px) !important;
+    min-height: 220px !important;
+    max-height: 360px !important;
+  }
+  .media-entry-dialog:not(.is-side-file) .media-entry-dialog__content {
+    flex: 1 0 auto !important;
+    padding: 24px 30px 26px !important;
+  }
+}
+
+/* Unified Back Button matching AnimeItem */
+.helix-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #dfded8;
+  padding: 0.5rem 1.1rem;
+  border-radius: 25px;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  width: fit-content;
+}
+
+.helix-back-btn:hover {
+  border-color: #ffd700;
+  background: rgba(255, 215, 0, 0.16);
+  color: #ffd700;
+}
+
+@media (max-width: 768px) {
+  .helix-back-btn {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* Itachi 3-tomoe sequential ring rotation */
+@keyframes itachi-ring-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes itachi-tomoe-seq {
+  0%, 10% { opacity: 0.14; transform: scale(0.45); }
+  25%, 82% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0.14; transform: scale(0.45); }
+}
+
+.itachi-tomoe-ring {
+  transform-origin: 32px 32px;
+  animation: itachi-ring-spin 1.35s linear infinite;
+}
+
+.itachi-tomoe-item {
+  transform-origin: 32px 15.5px;
+  animation: itachi-tomoe-seq 1.8s ease-in-out infinite;
+}
+
+.itachi-tomoe-item--1 { animation-delay: 0s; }
+.itachi-tomoe-item--2 { animation-delay: 0.32s; }
+.itachi-tomoe-item--3 { animation-delay: 0.64s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .itachi-tomoe-ring,
+  .itachi-tomoe-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Animate-UI-style hover choreography across Lucide icons in interactive triggers */
+@keyframes ui-icon-bell {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(15deg); }
+  45% { transform: rotate(-13deg); }
+  70% { transform: rotate(8deg); }
+  85% { transform: rotate(-5deg); }
+}
+
+@keyframes ui-icon-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1.06); }
+}
+
+@keyframes ui-icon-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-10deg) scale(1.06); }
+  65% { transform: rotate(8deg) scale(1.06); }
+}
+
+button:not(:disabled):hover svg.lucide,
+a:hover svg.lucide,
+[role="button"]:hover svg.lucide {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:not(:disabled):hover svg.lucide-bell,
+a:hover svg.lucide-bell {
+  transform-origin: 50% 18%;
+  animation: ui-icon-bell 0.52s ease-in-out;
+}
+
+button:not(:disabled):hover svg.lucide-arrow-left,
+a:hover svg.lucide-arrow-left,
+button:not(:disabled):hover svg.lucide-chevron-left,
+a:hover svg.lucide-chevron-left {
+  transform: translateX(-3px);
+}
+
+button:not(:disabled):hover svg.lucide-arrow-right,
+a:hover svg.lucide-arrow-right,
+button:not(:disabled):hover svg.lucide-chevron-right,
+a:hover svg.lucide-chevron-right,
+button:not(:disabled):hover svg.lucide-external-link,
+a:hover svg.lucide-external-link {
+  transform: translateX(3px);
+}
+
+button:not(:disabled):hover svg.lucide-refresh-cw:not(.animate-spin) {
+  transform: rotate(180deg);
+}
+
+button:not(:disabled):hover svg.lucide-heart,
+a:hover svg.lucide-heart,
+button:not(:disabled):hover svg.lucide-star,
+a:hover svg.lucide-star,
+button:not(:disabled):hover svg.lucide-flame,
+a:hover svg.lucide-flame,
+button:not(:disabled):hover svg.lucide-sparkles,
+a:hover svg.lucide-sparkles {
+  animation: ui-icon-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+button:not(:disabled):hover svg.lucide-trash-2,
+button:not(:disabled):hover svg.lucide-clock,
+button:not(:disabled):hover svg.lucide-compass,
+a:hover svg.lucide-compass {
+  animation: ui-icon-wiggle 0.42s ease-in-out;
+}
+
+button:not(:disabled):hover svg.lucide-search,
+button:not(:disabled):hover svg.lucide-layers,
+button:not(:disabled):hover svg.lucide-layers-3,
+button:not(:disabled):hover svg.lucide-book-open,
+a:hover svg.lucide-book-open {
+  transform: translateY(-1.5px) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:hover svg.lucide,
+  a:hover svg.lucide,
+  [role="button"]:hover svg.lucide {
+    animation: none !important;
+    transform: none !important;
+  }
 }

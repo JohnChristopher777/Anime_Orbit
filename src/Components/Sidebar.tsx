@@ -108,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Drawer */}
       <div
-        aria-hidden={!isOpen}
+        inert={!isOpen || undefined}
         className={`helix-sidebar frosted-liquid fixed top-0 right-0 md:right-auto md:left-0 w-72 h-[100dvh] text-white z-[1110] flex flex-col transition-[transform,opacity] duration-300 ease-out overflow-hidden ${
           isOpen
             ? "translate-x-0 opacity-100 pointer-events-auto"

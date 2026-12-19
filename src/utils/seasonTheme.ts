@@ -1,6 +1,6 @@
 import type { JapaneseSpriteName } from "../Components/ui/JapaneseSprite";
 
-export type SeasonMode = "auto" | "spring" | "summer" | "autumn" | "winter";
+export type SeasonMode = "auto" | "off" | "spring" | "summer" | "autumn" | "winter";
 export type ResolvedSeason = "spring" | "summer" | "autumn" | "winter";
 
 export interface SeasonMeta {
@@ -69,13 +69,13 @@ export const detectCurrentSeason = (date = new Date()): ResolvedSeason => {
 };
 
 export const resolveSeason = (mode: SeasonMode): ResolvedSeason =>
-  mode === "auto" ? detectCurrentSeason() : mode;
+  mode === "auto" || mode === "off" ? detectCurrentSeason() : mode;
 
 export const readSeasonMode = (): SeasonMode => {
   if (typeof window === "undefined") return "auto";
   try {
     const raw = localStorage.getItem(SEASON_MODE_STORAGE_KEY);
-    if (raw === "spring" || raw === "summer" || raw === "autumn" || raw === "winter" || raw === "auto") {
+    if (raw === "spring" || raw === "summer" || raw === "autumn" || raw === "winter" || raw === "auto" || raw === "off") {
       return raw;
     }
   } catch {

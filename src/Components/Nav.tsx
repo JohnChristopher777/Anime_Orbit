@@ -22,6 +22,7 @@ import {
 import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
 import JapaneseSprite from "./ui/JapaneseSprite";
 import SakugaSlider from "./ui/SakugaSlider";
+import AnimateIcon from "./ui/AnimateIcon";
 import { triggerSakugaCelebration } from "./ui/SakugaCelebration";
 import { readSeasonSettings, saveSeasonSettings, type SeasonSettings } from "../utils/seasonTheme";
 import {
@@ -381,7 +382,9 @@ export const Nav: React.FC = () => {
               title={unreadCount ? `${unreadCount} unread notifications` : "Notifications and anime digest"}
               className={`nav-digest-bell nav-digest-bell--header ${location.pathname === "/digest" ? "is-active" : ""}`}
             >
-              <Bell size={17} />
+              <AnimateIcon animation="bell" animateOnMount>
+                <Bell size={17} />
+              </AnimateIcon>
               {unreadCount > 0 && <span aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</span>}
             </Link>
 

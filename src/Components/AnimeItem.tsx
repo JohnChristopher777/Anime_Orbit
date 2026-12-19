@@ -89,6 +89,7 @@ import HankoCounter from "./ui/HankoCounter";
 import SakugaSlider from "./ui/SakugaSlider";
 import StatusStampPicker from "./ui/StatusStampPicker";
 import TapePullStrip from "./ui/TapePullStrip";
+import AutoHeight from "./ui/AutoHeight";
 import { triggerSakugaFromElement } from "./ui/SakugaCanvas";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
 import {
@@ -1402,16 +1403,26 @@ export const AnimeItem: React.FC = () => {
             <SectionTitle>Synopsis</SectionTitle>
             <SynopsisText>
               {synopsis ? (
-                <>
-                  {showMore || synopsis.length <= 450
-                    ? synopsis
-                    : `${synopsis.substring(0, 450)}…`}
-                  {synopsis.length > 450 && (
-                    <ReadMoreBtn onClick={() => setShowMore(!showMore)}>
-                      {showMore ? "Show Less" : "Read More"}
-                    </ReadMoreBtn>
-                  )}
-                </>
+                (() => {
+                  if (synopsis.length <= 450) return synopsis;
+                  const sentenceBreak = synopsis.indexOf(". ", 320);
+                  const splitAt =
+                    sentenceBreak !== -1 && sentenceBreak < 520
+                      ? sentenceBreak + 1
+                      : synopsis.lastIndexOf(" ", 450);
+                  const cutoff = splitAt > 200 ? splitAt : 450;
+                  return (
+                    <>
+                      <span>{showMore ? synopsis.slice(0, cutoff) : `${synopsis.slice(0, cutoff)}…`}</span>
+                      <AutoHeight open={showMore}>
+                        <span className="block pt-2">{synopsis.slice(cutoff).trimStart()}</span>
+                      </AutoHeight>
+                      <ReadMoreBtn onClick={() => setShowMore(!showMore)}>
+                        {showMore ? "Show Less" : "Read More"}
+                      </ReadMoreBtn>
+                    </>
+                  );
+                })()
               ) : (
                 "Synopsis not available"
               )}
@@ -3579,7 +3590,7 @@ const SectionTitle = styled.h3`
   margin-bottom: 0.8rem;
 `;
 
-const SynopsisText = styled.p`
+const SynopsisText = styled.div`
   font-family: "Inter", sans-serif;
   color: #d0d0d0;
   line-height: 1.7;
@@ -3845,14 +3856,16 @@ const EpisodeBadge = styled.span`
   position: absolute;
   top: 10px;
   left: 10px;
-  background: rgba(0, 0, 0, 0.8);
-  border: 1px solid #ffd700;
+  background: rgba(12, 12, 18, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #ffd700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
   font-family: "Montserrat", sans-serif;
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
 `;
 
 const EpisodePlayBtn = styled.a`

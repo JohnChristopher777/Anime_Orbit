@@ -1,104 +1,138 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useCachedArtUrls } from "../../utils/cachedMediaArt";
-
-const SPARKLES = [
-  { left: "8%", top: "18%", size: 3, delay: "0s", dur: "4.6s" },
-  { left: "16%", top: "64%", size: 2, delay: "1.1s", dur: "5.2s" },
-  { left: "24%", top: "32%", size: 4, delay: "0.4s", dur: "6.0s" },
-  { left: "44%", top: "14%", size: 3, delay: "0.8s", dur: "5.5s" },
-  { left: "63%", top: "24%", size: 3, delay: "0.2s", dur: "4.9s" },
-  { left: "72%", top: "68%", size: 4, delay: "1.4s", dur: "5.8s" },
-  { left: "81%", top: "36%", size: 2, delay: "2.2s", dur: "5.1s" },
-  { left: "89%", top: "74%", size: 3, delay: "0.6s", dur: "6.4s" },
-  { left: "12%", top: "88%", size: 3, delay: "2.5s", dur: "5.7s" },
-  { left: "48%", top: "84%", size: 2, delay: "1.2s", dur: "5.3s" },
-  { left: "76%", top: "12%", size: 3, delay: "0.9s", dur: "6.1s" },
-  { left: "29%", top: "48%", size: 2, delay: "1.7s", dur: "4.7s" },
-];
 
 const EDGE_SLOTS = [
   "helix-edge-art helix-edge-art--tl",
   "helix-edge-art helix-edge-art--tr",
   "helix-edge-art helix-edge-art--bl",
   "helix-edge-art helix-edge-art--br",
-  "helix-edge-art helix-edge-art--ml",
-  "helix-edge-art helix-edge-art--mr",
 ];
 
 /**
- * Dynamic Ambient Backdrop for Anime Helix:
- * - Zero extra network requests: reuses already-loaded cached anime/manga art around viewport edges
- * - React Bits Aurora-inspired flowing ambient wash tuned to active page theme
- * - Subtle 3D orbital rings + perspective grid floor + edge vignette
- * - Automatically simplified on mobile GPUs for smooth 60fps scrolling
+ * AnimeHelix True Rotating 3D-Projected DNA Double-Helix Background:
+ * - Paired gold (#ffd700) & crimson/slate strands twisting gently with base-pair rungs
+ * - Lightweight HTML5 Canvas, zero purple AI-slop glow, low node budget on mobile
+ * - Respects prefers-reduced-motion (renders static helix frame)
  */
 export const HelixOrbitalBackground: React.FC = () => {
-  const cachedArt = useCachedArtUrls(6);
+  const cachedArt = useCachedArtUrls(4);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = window.innerWidth < 768;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const rungs = isMobile ? 22 : 34;
+    let phase = 0;
+    let rafId = 0;
+
+    const drawHelix = () => {
+      ctx.clearRect(0, 0, width, height);
+      const centerX = isMobile ? width * 0.5 : width * 0.78;
+      const amplitude = isMobile ? Math.min(96, width * 0.25) : 138;
+      const stepY = (height + 160) / rungs;
+      const tilt = isMobile ? -0.1 : -0.18;
+
+      ctx.save();
+      ctx.translate(centerX, height / 2);
+      ctx.rotate(tilt);
+
+      for (let i = 0; i < rungs; i += 1) {
+        const y = -height / 2 - 80 + i * stepY;
+        const t = i * 0.3 + phase;
+        const s1 = Math.sin(t);
+        const c1 = Math.cos(t);
+        const x1 = s1 * amplitude;
+        const x2 = -s1 * amplitude;
+        const depth1 = (c1 + 1) * 0.5;
+        const depth2 = 1 - depth1;
+
+        // Base-pair rung connecting the two strands
+        ctx.strokeStyle = `rgba(255, 215, 0, ${(0.08 + 0.14 * Math.abs(s1)).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+
+        // Strand A node (gold)
+        ctx.fillStyle = `rgba(255, 215, 0, ${(0.18 + depth1 * 0.38).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x1, y, 2.4 + depth1 * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Strand B node (warm crimson)
+        ctx.fillStyle = `rgba(244, 63, 94, ${(0.15 + depth2 * 0.34).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x2, y, 2.4 + depth2 * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    drawHelix();
+
+    if (!reduced) {
+      let last = performance.now();
+      const loop = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        phase += dt * 0.42;
+        drawHelix();
+        rafId = window.requestAnimationFrame(loop);
+      };
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", resize, { passive: true });
+    return () => {
+      window.removeEventListener("resize", resize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
     <div
       className="helix-bg-scene fixed inset-0 pointer-events-none overflow-hidden z-0"
       aria-hidden="true"
     >
-      {/* Atmospheric Radial Depth Base */}
       <div className="helix-bg-base" />
 
-      {/* React Bits-inspired Aurora Top Flow */}
-      <div className="helix-aurora-layer" />
-
-      {/* Dynamic Cached Anime/Manga Artwork Edge Mosaic (fills empty screen margins organically) */}
       {cachedArt.length > 0 && (
-        <div className="helix-edge-mosaic">
+        <div className="helix-edge-mosaic hidden md:block">
           {cachedArt.map((url, idx) => (
-            <div
-              key={`${url}-${idx}`}
-              className={`${EDGE_SLOTS[idx % EDGE_SLOTS.length]} ${idx >= 2 ? "hidden md:block" : ""}`}
-            >
+            <div key={`${url}-${idx}`} className={EDGE_SLOTS[idx % EDGE_SLOTS.length]}>
               <img src={url} alt="" decoding="async" loading="lazy" />
             </div>
           ))}
         </div>
       )}
 
-      {/* 3D Tilted Orbital Helix Rings */}
-      <div className="helix-orbit-stage">
-        <div className="helix-orbit-ring helix-orbit-ring--outer">
-          <span className="helix-orbit-node" />
-          <span className="helix-orbit-node helix-orbit-node--opposite" />
-        </div>
-        <div className="helix-orbit-ring helix-orbit-ring--inner">
-          <span className="helix-orbit-node" />
-        </div>
-        <div className="helix-orbit-ring helix-orbit-ring--vertical" />
-      </div>
+      <canvas
+        ref={canvasRef}
+        className="fixed inset-0 w-full h-full pointer-events-none opacity-85"
+      />
 
-      {/* Subtle 3D Perspective Grid Floor */}
-      <div className="helix-grid-floor" />
-
-      {/* Diagonal Light Beams */}
-      <div className="helix-beam helix-beam--one" />
-      <div className="helix-beam helix-beam--two" />
-      <div className="helix-beam helix-beam--three" />
-
-      {/* Ambient Twinkling Sparkles */}
-      {SPARKLES.map((s, idx) => (
-        <span
-          key={idx}
-          className={`helix-sparkle ${idx >= 6 ? "hidden md:block" : ""}`}
-          style={
-            {
-              left: s.left,
-              top: s.top,
-              width: `${s.size}px`,
-              height: `${s.size}px`,
-              animationDelay: s.delay,
-              animationDuration: s.dur,
-            } as React.CSSProperties
-          }
-        />
-      ))}
-
-      {/* Edge tint vignette preserving crisp center legibility */}
       <div className="helix-bg-vignette" />
     </div>
   );

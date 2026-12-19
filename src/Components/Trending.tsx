@@ -1,14 +1,17 @@
 import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useGlobalContext } from "../context/global";
 import AnimeCard from "./AnimeCard";
 import SEO from "./SEO";
 import Footer from "./Footer";
-import { RefreshCw, Radio, TrendingUp, Compass } from "lucide-react";
+import { ArrowLeft, RefreshCw, Radio, TrendingUp, Compass } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import CatalogGenreFilter, { filterCatalogByGenre } from "./CatalogGenreFilter";
 import SakugaButton from "./ui/SakugaButton";
 import SpotlightCard from "./ui/SpotlightCard";
+import StatefulButton from "./ui/StatefulButton";
+import AnimateIcon from "./ui/AnimateIcon";
 
 interface TrendingProps {
   mode?: "trending" | "airing";
@@ -16,6 +19,7 @@ interface TrendingProps {
 
 export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
   const [genre, setGenre] = React.useState("ALL");
+  const [loadingMore, setLoadingMore] = React.useState(false);
   const {
     trendingAnime,
     trendingPage,
@@ -40,9 +44,14 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
     }
   }, [fetchPage, items.length]);
 
-  const handleLoadMore = () => {
-    if (!loading && hasMore) {
-      fetchPage(page + 1);
+  const handleLoadMore = async () => {
+    if (!loading && !loadingMore && hasMore) {
+      setLoadingMore(true);
+      try {
+        await fetchPage(page + 1);
+      } finally {
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -68,11 +77,15 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
         }}
       />
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 flex flex-col gap-6 sm:gap-8 flex-1 w-full min-w-0">
+        <Link to="/" className="md:hidden helix-back-btn">
+          <ArrowLeft size={16} />
+          <span>Back</span>
+        </Link>
         {/* Header */}
         <div className="liquid-glass rounded-2xl px-4 sm:px-6 py-4 flex items-center justify-between flex-wrap gap-3">
           <div className="min-w-0 flex items-center gap-3">
             <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-[#ffd700]/35 bg-[#ffd700]/12 text-[#ffd700]">
-              {isAiring ? <Radio size={18} /> : <TrendingUp size={18} />}
+              {isAiring ? <AnimateIcon animation="pop" animateOnMount><Radio size={18} /></AnimateIcon> : <AnimateIcon animation="flame" animateOnMount><TrendingUp size={18} /></AnimateIcon>}
             </span>
             <div className="min-w-0">
               <span className="block text-[10px] font-montserrat font-bold uppercase tracking-[0.14em] text-[#ffd700]/80">
@@ -121,19 +134,15 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
 
             {hasMore && (
               <div className="flex flex-col items-center justify-center py-8 gap-3">
-                <SakugaButton
-                  onClick={handleLoadMore}
-                  disabled={loading}
-                  effect="slash"
-                  className="px-8 py-3.5 text-sm shadow-xl"
+                <StatefulButton
+                  onClick={() => void handleLoadMore()}
+                  state={loading || loadingMore ? "loading" : "idle"}
+                  loadingLabel="Loading..."
+                  className="bg-[#ffd700] hover:bg-[#ffe14a] text-black px-8 py-3.5 text-sm shadow-xl"
                 >
-                  <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                  <span>
-                    {loading
-                      ? "Loading..."
-                      : `Load more (${items.length})`}
-                  </span>
-                </SakugaButton>
+                  <RefreshCw size={15} />
+                  <span>Load more ({items.length})</span>
+                </StatefulButton>
               </div>
             )}
           </>

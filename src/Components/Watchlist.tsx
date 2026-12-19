@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import AnimeCard from "./AnimeCard";
 import ProgressiveImage from "./ProgressiveImage";
 import AuthModal from "./AuthModal";
+import RaijinSpinner from "./ui/RaijinSpinner";
 import SEO from "./SEO";
 import {
   ListTodo,
@@ -2187,7 +2188,7 @@ export const Watchlist: React.FC = () => {
                             {alreadyAdded ? (
                               <Check size={14} />
                             ) : addingId === item.mal_id ? (
-                              <span className="block h-3.5 w-3.5 animate-spin rounded-full border-2 border-black/30 border-t-black" />
+                              <RaijinSpinner size={16} />
                             ) : (
                               <Plus size={14} />
                             )}

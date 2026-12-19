@@ -50,6 +50,8 @@ import StatusStampPicker from "./ui/StatusStampPicker";
 import { triggerSakugaCelebration } from "./ui/SakugaCelebration";
 import TapePullStrip from "./ui/TapePullStrip";
 import SumiBrushDivider from "./ui/SumiBrushDivider";
+import AutoHeight from "./ui/AutoHeight";
+import RaijinSpinner from "./ui/RaijinSpinner";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 export const MangaDetails: React.FC = () => {
@@ -70,6 +72,7 @@ export const MangaDetails: React.FC = () => {
   >(null);
   const [chapterProgress, setChapterProgress] = useState(0);
   const [progressSaving, setProgressSaving] = useState(false);
+  const [synopsisExpanded, setSynopsisExpanded] = useState(false);
   const [roadmapOpen, setRoadmapOpen] = useState(false);
   const chapterPagesRef = useRef(new Map<number, any[]>());
   const {
@@ -517,10 +520,11 @@ export const MangaDetails: React.FC = () => {
       {/* Back Button */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-8 pb-4 w-full relative z-20 flex items-center">
         <button
+          type="button"
           onClick={handleBack}
-          className="inline-flex items-center gap-2 bg-[#12121a]/80 hover:bg-[#ffd700] text-neutral-300 hover:text-black border border-white/15 px-4 py-2 rounded-full text-xs font-montserrat font-bold transition-all shadow-md cursor-pointer hover:scale-105 backdrop-blur-md"
+          className="helix-back-btn"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={18} />
           <span>Back</span>
         </button>
       </div>
@@ -907,10 +911,45 @@ export const MangaDetails: React.FC = () => {
               <Layers size={18} className="text-[#ffd700]" />
               <span>Story</span>
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              {manga.synopsis ||
-                "No detailed synopsis available for this manga entry."}
-            </p>
+            {(() => {
+              const rawSynopsis = String(
+                manga.synopsis ||
+                  "No detailed synopsis available for this manga entry.",
+              );
+              const isLong = rawSynopsis.length > 420;
+              const sentenceBreak = isLong ? rawSynopsis.indexOf(". ", 300) : -1;
+              const splitAt = isLong
+                ? sentenceBreak !== -1 && sentenceBreak < 500
+                  ? sentenceBreak + 1
+                  : rawSynopsis.lastIndexOf(" ", 420)
+                : rawSynopsis.length;
+              const cutoff = splitAt > 200 ? splitAt : 420;
+              return (
+                <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                  <span>
+                    {isLong
+                      ? synopsisExpanded
+                        ? rawSynopsis.slice(0, cutoff)
+                        : `${rawSynopsis.slice(0, cutoff)}…`
+                      : rawSynopsis}
+                  </span>
+                  {isLong && (
+                    <>
+                      <AutoHeight open={synopsisExpanded}>
+                        <span className="block pt-1">{rawSynopsis.slice(cutoff).trimStart()}</span>
+                      </AutoHeight>
+                      <button
+                        type="button"
+                        onClick={() => setSynopsisExpanded((prev) => !prev)}
+                        className="mt-2 inline-flex items-center text-xs font-bold text-[#ffd700] hover:text-white transition-colors cursor-pointer"
+                      >
+                        {synopsisExpanded ? "Show Less" : "Read More"}
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           <section
@@ -937,7 +976,7 @@ export const MangaDetails: React.FC = () => {
             >
               {chapterListLoading && (
                 <div className="manga-chapter-guide__loading" role="status">
-                  <span className="ios-spinner" aria-hidden="true" />
+                  <RaijinSpinner size={30} />
                 </div>
               )}
               {chapterWindowItems.length > 0 ? (

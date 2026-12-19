@@ -2,92 +2,93 @@ import React from "react";
 import { Link } from "react-router-dom";
 import SEO from "./SEO";
 import Footer from "./Footer";
-import {
-  Compass,
-  Sparkles,
-  Shield,
-  Zap,
-  Layers,
-  Flame,
-  ArrowRight,
-} from "lucide-react";
+import { Shield, Zap, Layers, ArrowRight } from "lucide-react";
+
+const ASCII_HELIX = `    AT━━━━CG
+   C━━━━━━━G
+    G━━━━TA
+      TA
+    T━━━━AG
+   A━━━━━━━T
+    C━━━━GC`;
 
 export const AboutUs: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col"><main className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 space-y-10 sm:space-y-12 flex-1">
-      <SEO
-        title="About Anime Helix (formerly Anime Orbit)"
-        description="Anime Helix, formerly known as Anime Orbit, connects every strand of your anime and manga journey with watchlists, episode and chapter notes, guides, reviews, ratings, and tier lists."
-        keywords="about Anime Helix, Anime Orbit, AnimeOrbit, anime tracker, manga tracker, anime guide, episode notes, tier lists"
-        url="https://animehelix.web.app/about"
-      />
-      {/* Hero Section */}
-      <div className="text-center space-y-4 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 bg-[#ffd700]/15 border border-[#ffd700]/40 text-[#ffd700] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider font-montserrat">
-          <Sparkles size={14} />
-          <span>About Anime Helix</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-bold font-staatliches uppercase tracking-wider text-white">
-          The Ultimate Interactive Anime Database
-        </h1>
-        <p className="text-neutral-300 text-sm sm:text-base leading-relaxed">
-          Anime Helix connects every strand of your anime and manga journey: real-time ratings, chronological franchise paths, episode and chapter logs, reviews, tier lists, and a personal watchlist that syncs across devices.
-        </p>
-        <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-          Anime Helix is the new name of Anime Orbit. The service, saved journeys, and catalogue continue here under one clearer identity.
-        </p>
-      </div>
+    <div className="min-h-screen flex flex-col">
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-14 space-y-10 flex-1">
+        <SEO
+          title="About Anime Helix — Anime Coded in Our DNA"
+          description="Anime Helix, formerly Anime Orbit, connects every strand of your anime and manga journey with watchlists, episode and chapter notes, guides, reviews, ratings, and tier lists."
+          keywords="about Anime Helix, Anime Orbit, AnimeOrbit, anime tracker, manga tracker, anime guide"
+          url="https://animehelix.web.app/about"
+        />
 
-      {/* Feature Pillars */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="p-6 bg-neutral-900/60 border border-white/10 hover:border-[#ffd700]/40 rounded-2xl space-y-3 transition-all">
-          <div className="w-12 h-12 rounded-xl bg-[#ffd700]/10 border border-[#ffd700]/30 text-[#ffd700] flex items-center justify-center">
-            <Zap size={24} />
+        {/* Hero */}
+        <section className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+          <div className="space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#ffd700]/12 px-3.5 py-1 text-xs font-montserrat font-bold text-[#ffd700]">
+              Anime Helix
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-extrabold font-montserrat tracking-tight text-white leading-tight">
+              Anime coded in our DNA.
+            </h1>
+            <p className="text-neutral-300 text-sm sm:text-base leading-relaxed max-w-xl">
+              Every episode logged, chapter discussed, franchise mapped, and favorite ranked weaves into one living strand. Formerly Anime Orbit, rebuilt with faster discovery, deeper timelines, and cleaner personal tracking.
+            </p>
+            <div className="pt-1">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-bold px-6 py-3 rounded-full text-sm font-montserrat transition-transform hover:scale-[1.03]"
+              >
+                <span>Start Exploring</span>
+                <ArrowRight size={17} />
+              </Link>
+            </div>
           </div>
-          <h3 className="font-montserrat font-bold text-lg text-white">
-            Rich Catalogue Insights
-          </h3>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Ultra-fast, rich metadata including true animation studios, production companies, airing countdowns, and character voice actors.
-          </p>
-        </div>
 
-        <div className="p-6 bg-neutral-900/60 border border-white/10 hover:border-[#ffd700]/40 rounded-2xl space-y-3 transition-all">
-          <div className="w-12 h-12 rounded-xl bg-[#ffd700]/10 border border-[#ffd700]/30 text-[#ffd700] flex items-center justify-center">
-            <Layers size={24} />
+          <pre
+            aria-hidden="true"
+            className="hidden md:block rounded-2xl bg-white/[0.04] border border-white/10 p-6 font-mono text-sm leading-relaxed text-[#ffd700]/85 text-center select-none overflow-hidden"
+          >
+            {ASCII_HELIX}
+          </pre>
+        </section>
+
+        {/* Pillars */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="rounded-2xl bg-white/[0.04] p-6 space-y-3">
+            <div className="w-11 h-11 rounded-full bg-[#ffd700]/14 text-[#ffd700] grid place-items-center">
+              <Zap size={20} />
+            </div>
+            <h2 className="font-montserrat font-bold text-base text-white">Rich Catalogue Insights</h2>
+            <p className="text-xs text-neutral-400 leading-relaxed">
+              Studios, airing schedules, character links, voice casts, and full episode and chapter guides in one place.
+            </p>
           </div>
-          <h3 className="font-montserrat font-bold text-lg text-white">
-            Chronological Relations
-          </h3>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Explore anime timelines sorted strictly by Original Manga/Novel, Prequels/Sequels, Side Stories, and Movies in vertical portrait posters.
-          </p>
-        </div>
 
-        <div className="p-6 bg-neutral-900/60 border border-white/10 hover:border-[#ffd700]/40 rounded-2xl space-y-3 transition-all">
-          <div className="w-12 h-12 rounded-xl bg-[#ffd700]/10 border border-[#ffd700]/30 text-[#ffd700] flex items-center justify-center">
-            <Shield size={24} />
+          <div className="rounded-2xl bg-white/[0.04] p-6 space-y-3">
+            <div className="w-11 h-11 rounded-full bg-[#ffd700]/14 text-[#ffd700] grid place-items-center">
+              <Layers size={20} />
+            </div>
+            <h2 className="font-montserrat font-bold text-base text-white">Chronological Timelines</h2>
+            <p className="text-xs text-neutral-400 leading-relaxed">
+              Navigate complex franchises by original source, prequels, sequels, side stories, and movies without guesswork.
+            </p>
           </div>
-          <h3 className="font-montserrat font-bold text-lg text-white">
-            Cloud Watchlist & Reviews
-          </h3>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Secure cloud persistence for your watching status, favorite anime, reviews, and community comments across devices.
-          </p>
-        </div>
-      </div>
 
-      {/* CTA */}
-      <div className="text-center pt-4">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-bold px-8 py-3.5 rounded-full text-sm font-montserrat shadow-xl hover:scale-105 transition-all cursor-pointer"
-        >
-          <span>Start Exploring Anime</span>
-          <ArrowRight size={18} />
-        </Link>
-      </div>
-    </main><Footer /></div>
+          <div className="rounded-2xl bg-white/[0.04] p-6 space-y-3">
+            <div className="w-11 h-11 rounded-full bg-[#ffd700]/14 text-[#ffd700] grid place-items-center">
+              <Shield size={20} />
+            </div>
+            <h2 className="font-montserrat font-bold text-base text-white">Cloud-Synced Lists</h2>
+            <p className="text-xs text-neutral-400 leading-relaxed">
+              Keep your watchlist, favorites tier boards, progress notes, and reviews safely synced across every device.
+            </p>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 };
 

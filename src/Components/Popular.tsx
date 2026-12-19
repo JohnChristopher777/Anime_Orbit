@@ -7,9 +7,11 @@ import { RefreshCw, Search, ArrowLeft, Home, Flame } from "lucide-react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import CatalogGenreFilter, { filterCatalogByGenre } from "./CatalogGenreFilter";
+import StatefulButton from "./ui/StatefulButton";
 import Footer from "./Footer";
 import SpotlightCard from "./ui/SpotlightCard";
 import SakugaButton from "./ui/SakugaButton";
+import AnimateIcon from "./ui/AnimateIcon";
 
 interface PopularProps {
   rendered?: "popular" | "search" | string;
@@ -18,6 +20,7 @@ interface PopularProps {
 
 export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularAnime }) => {
   const [genre, setGenre] = React.useState("ALL");
+  const [loadingMore, setLoadingMore] = React.useState(false);
   const {
     popularAnime: contextPopularAnime,
     popularPage,
@@ -34,9 +37,14 @@ export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularA
   }, [rendered, contextPopularAnime.length, getPopularAnime]);
 
   // Manual button click pagination only (locked against automatic scroll reloads)
-  const handleLoadMore = () => {
-    if (!loading && hasMorePopular) {
-      getPopularAnime(popularPage + 1);
+  const handleLoadMore = async () => {
+    if (!loading && !loadingMore && hasMorePopular) {
+      setLoadingMore(true);
+      try {
+        await getPopularAnime(popularPage + 1);
+      } finally {
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -140,6 +148,12 @@ export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularA
       />
       {safePopularAnime.length > 0 && (
         <div className="w-full max-w-7xl px-2 sm:px-4 mb-8 min-w-0">
+          {rendered !== "search" && (
+            <Link to="/" className="md:hidden helix-back-btn mb-3">
+              <ArrowLeft size={16} />
+              <span>Back</span>
+            </Link>
+          )}
           <div
             className={`${
               rendered === "search" ? "liquid-glass" : "popular-ember-banner"
@@ -153,7 +167,7 @@ export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularA
                     : "border-orange-500/50 bg-gradient-to-br from-red-600/35 to-amber-500/20 text-orange-300"
                 }`}
               >
-                {rendered === "search" ? <Search size={20} /> : <Flame size={22} />}
+                {rendered === "search" ? <AnimateIcon animation="wiggle" animateOnMount><Search size={20} /></AnimateIcon> : <AnimateIcon animation="flame" animateOnMount><Flame size={22} /></AnimateIcon>}
               </span>
               <div className="min-w-0">
                 <span
@@ -189,17 +203,17 @@ export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularA
           {!visibleAnime.length && <div className="catalog-filter-empty">No {genre} titles are loaded yet. Choose another genre.</div>}
 
           {rendered !== "search" && hasMorePopular && (
-            <div className="flex flex-col items-center justify-center py-8 gap-3">
-              <SakugaButton
-                onClick={handleLoadMore}
-                disabled={loading}
-                effect="slash"
-                className="px-8 py-3.5 text-sm shadow-xl"
-              >
-                <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                <span>{loading ? "Loading..." : `Load more (${safePopularAnime.length})`}</span>
-              </SakugaButton>
-            </div>
+              <div className="flex flex-col items-center justify-center py-8 gap-3">
+                <StatefulButton
+                  onClick={() => void handleLoadMore()}
+                  state={loading || loadingMore ? "loading" : "idle"}
+                  loadingLabel="Loading..."
+                  className="bg-[#ffd700] hover:bg-[#ffe14a] text-black px-8 py-3.5 text-sm shadow-xl"
+                >
+                  <RefreshCw size={15} />
+                  <span>Load more ({safePopularAnime.length})</span>
+                </StatefulButton>
+              </div>
           )}
         </div>
       )}

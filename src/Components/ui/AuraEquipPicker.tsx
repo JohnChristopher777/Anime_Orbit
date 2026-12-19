@@ -35,11 +35,7 @@ export const AuraEquipPicker: React.FC<AuraEquipPickerProps> = ({
   };
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.32, ease: "easeOut" }}
+    <section
       className="scroll-panel p-5 sm:p-6 space-y-4 min-w-0 overflow-hidden"
       aria-label="Equip AnimeHelix aura"
     >
@@ -132,7 +128,7 @@ export const AuraEquipPicker: React.FC<AuraEquipPickerProps> = ({
           );
         })}
       </div>
-    </motion.section>
+    </section>
   );
 };
 

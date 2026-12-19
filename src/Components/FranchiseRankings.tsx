@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Layers3, RefreshCw, Star, Users } from "lucide-react";
 import { getFranchiseGroups } from "../services/anilist";
 import ProgressiveImage from "./ProgressiveImage";
+import RaijinSpinner from "./ui/RaijinSpinner";
 
 export default function FranchiseRankings({ anime }: { anime: any[] }) {
   const [merged, setMerged] = React.useState(false);
@@ -53,8 +54,7 @@ export default function FranchiseRankings({ anime }: { anime: any[] }) {
 
       {loading ? (
         <div className="franchise-ranking__loading">
-          <RefreshCw size={18} className="animate-spin" /> Building franchise
-          groups…
+          <RaijinSpinner size={18} /> Building franchise groups…
         </div>
       ) : (
         <div className="franchise-ranking__grid">
