@@ -130,8 +130,8 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
                   <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                   <span>
                     {loading
-                      ? "Loading more..."
-                      : `Load More (${items.length} loaded)`}
+                      ? "Loading..."
+                      : `Load more (${items.length})`}
                   </span>
                 </SakugaButton>
               </div>

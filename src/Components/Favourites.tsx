@@ -1442,23 +1442,23 @@ export const Favourites: React.FC = () => {
       />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-12 space-y-6 sm:space-y-8 flex-1 w-full">
-        {/* Header & Controls */}
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-[#ffd700]/35 bg-[#ffd700]/12 text-[#ffd700]">
-              <Heart size={20} className="fill-[#ffd700]" />
+        {/* Header & Controls — clean compact single toolbar */}
+        <div className="liquid-glass rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg border border-[#ffd700]/35 bg-[#ffd700]/12 text-[#ffd700]">
+              <Heart size={18} className="fill-[#ffd700]" />
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold font-montserrat text-white">
+            <h1 className="text-xl sm:text-2xl font-bold font-montserrat text-white">
               Favorites
             </h1>
-            <span className="text-xs font-bold text-neutral-300 bg-white/5 border border-white/10 px-3 py-1 rounded-full whitespace-nowrap">
+            <span className="text-xs font-bold text-neutral-300 bg-white/5 border border-white/10 px-2.5 py-0.5 rounded-full whitespace-nowrap tabular-nums">
               {favoriteMedia === "anime"
                 ? `${favourites.length} Anime`
                 : `${mangaFavourites.length} Manga`}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap lg:flex-nowrap flex-shrink-0">
             <AnimatedTabs<"anime" | "manga">
               layoutId="favourites-media-tabs"
               variant="pill"
@@ -1541,12 +1541,12 @@ export const Favourites: React.FC = () => {
               type="button"
               aria-pressed={trashOpen}
               onClick={() => setTrashOpen((value) => !value)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${trashOpen ? "border-[#ffd700]/60 bg-[#ffd700]/10 text-[#ffd700]" : "border-white/15 bg-white/5 text-neutral-300 hover:text-white"}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${trashOpen ? "border-[#ffd700]/60 bg-[#ffd700]/10 text-[#ffd700]" : "border-white/15 bg-white/5 text-neutral-300 hover:text-white"}`}
             >
-              <Trash2 size={14} />
-              Trash
+              <Trash2 size={13} />
+              <span>Trash</span>
               {visibleDeletedFavourites.length > 0 && (
-                <span className="rounded-full bg-white/10 px-1.5">
+                <span className="rounded-full bg-white/10 px-1.5 tabular-nums">
                   {visibleDeletedFavourites.length}
                 </span>
               )}
@@ -2320,7 +2320,7 @@ export const Favourites: React.FC = () => {
               <label className="block text-xs font-bold text-neutral-300 mb-1.5">
                 Badge Color
               </label>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap lg:flex-nowrap flex-shrink-0">
                 {PRESET_COLORS.map((c) => (
                   <button
                     key={c}
@@ -2873,7 +2873,7 @@ export const Favourites: React.FC = () => {
               <label className="text-xs font-semibold text-neutral-300">
                 Tier Header Color
               </label>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap lg:flex-nowrap flex-shrink-0">
                 {PRESET_COLORS.map((c) => (
                   <button
                     key={c}

@@ -23,7 +23,7 @@ export const AuraAvatar: React.FC<AuraAvatarProps> = ({
 }) => {
   const aura = getAuraById(auraId);
   const [flared, setFlared] = useState(false);
-  const hasFire = aura.id !== "none";
+  const hasFire = aura.id !== "sumi";
 
   const ignite = (el: HTMLElement) => {
     if (!interactive || !hasFire) return;
@@ -50,7 +50,7 @@ export const AuraAvatar: React.FC<AuraAvatarProps> = ({
         <>
           <span className="helix-aura-ring" aria-hidden="true" />
           <span className="helix-aura-flames" aria-hidden="true" />
-          {aura.id === "supernova" || aura.id === "inferno" || aura.id === "blazing" ? (
+          {aura.id === "helix-overdrive" || aura.id === "amaterasu" || aura.id === "shonen" ? (
             <span className="helix-aura-ring helix-aura-ring--outer" aria-hidden="true" />
           ) : null}
         </>

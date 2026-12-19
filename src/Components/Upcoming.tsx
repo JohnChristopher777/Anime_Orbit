@@ -156,8 +156,8 @@ export const Upcoming: React.FC = () => {
                   <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                   <span>
                     {loading
-                      ? "Loading more..."
-                      : `Load More (${upcomingAnime.length} loaded)`}
+                      ? "Loading..."
+                      : `Load more (${upcomingAnime.length})`}
                   </span>
                 </SakugaButton>
               </div>

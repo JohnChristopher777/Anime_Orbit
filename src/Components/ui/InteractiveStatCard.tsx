@@ -80,9 +80,37 @@ export const InteractiveStatCard: React.FC<InteractiveStatProps> = ({
           <Maximize2 size={12} />
         </span>
 
-        <div className="flex items-center gap-2 text-neutral-300">
-          <span className="opacity-85">{icon}</span>
-          <span className="text-[11px] font-montserrat font-bold uppercase tracking-wider text-neutral-400">
+        <div className="flex items-center gap-2.5 w-full">
+          {/* Progress ring wrapping a colored icon square */}
+          <div className="relative h-10 w-10 flex-shrink-0 grid place-items-center">
+            <svg viewBox="0 0 40 40" className="absolute inset-0 h-10 w-10 -rotate-90" aria-hidden="true">
+              <circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="2.5" />
+              {pct !== null && (
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="17"
+                  fill="none"
+                  stroke={resolvedAccent}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray={2 * Math.PI * 17}
+                  strokeDashoffset={2 * Math.PI * 17 * (1 - pct / 100)}
+                  className="transition-[stroke-dashoffset] duration-300"
+                />
+              )}
+            </svg>
+            <span
+              className="grid h-7 w-7 place-items-center rounded-md transition-transform duration-150 group-hover:scale-110"
+              style={{
+                background: `color-mix(in srgb, ${resolvedAccent} 18%, transparent)`,
+                color: resolvedAccent,
+              }}
+            >
+              {icon}
+            </span>
+          </div>
+          <span className="text-[11px] font-montserrat font-bold uppercase tracking-wider text-neutral-400 truncate">
             {label}
           </span>
         </div>

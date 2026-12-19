@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useGlobalContext } from "../context/global";
 import HeroCarousel from "./HeroCarousel";
+import ScrollReveal from "./ui/ScrollReveal";
 import SEO from "./SEO";
 import AnimeRow from "./AnimeRow";
 import ProgressiveImage from "./ProgressiveImage";
@@ -909,7 +910,7 @@ export function Homepage() {
 
     return (
       <div className="home-catalog">
-        <HomeProgressDeck />
+        <ScrollReveal><HomeProgressDeck /></ScrollReveal>
         <div className="home-catalog__filter">
           <div>
             <strong>Choose your genre</strong>
@@ -924,45 +925,49 @@ export function Homepage() {
             onChange={setHomeGenre}
           />
         </div>
-        <AnimeRow
-          title="Most Popular"
-          items={safePopularAnime}
-          to="/popular"
-          loading={homeLoading}
-          genre={homeGenre}
-          showGenreFilter={false}
-        />
-        <AnimeRow
-          title="New Episodes"
-          items={Array.isArray(airingAnime) ? airingAnime : []}
-          to="/airing"
-          loading={homeLoading}
-          genre={homeGenre}
-          showGenreFilter={false}
-        />
-        <AnimeRow
-          title="Coming Soon"
-          items={Array.isArray(upcomingAnime) ? upcomingAnime : []}
-          to="/upcoming"
-          loading={homeLoading}
-          genre={homeGenre}
-          showGenreFilter={false}
-        />
-        <SeasonPolls />
-        <FranchiseRankings anime={safePopularAnime} />
-        <DiscoverySpotlight />
+        <ScrollReveal>
+          <AnimeRow
+            title="Most Popular"
+            items={safePopularAnime}
+            to="/popular"
+            loading={homeLoading}
+            genre={homeGenre}
+            showGenreFilter={false}
+          />
+        </ScrollReveal>
+        <ScrollReveal>
+          <AnimeRow
+            title="New Episodes"
+            items={Array.isArray(airingAnime) ? airingAnime : []}
+            to="/airing"
+            loading={homeLoading}
+            genre={homeGenre}
+            showGenreFilter={false}
+          />
+        </ScrollReveal>
+        <ScrollReveal>
+          <AnimeRow
+            title="Coming Soon"
+            items={Array.isArray(upcomingAnime) ? upcomingAnime : []}
+            to="/upcoming"
+            loading={homeLoading}
+            genre={homeGenre}
+            showGenreFilter={false}
+          />
+        </ScrollReveal>
+        <ScrollReveal><SeasonPolls /></ScrollReveal>
+        <ScrollReveal><FranchiseRankings anime={safePopularAnime} /></ScrollReveal>
+        <ScrollReveal><DiscoverySpotlight /></ScrollReveal>
+        <ScrollReveal>
         <section
           className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6"
           aria-labelledby="feature-guide-title"
         >
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#ffd700]">
-                <Sparkles size={13} /> Platform toolkit
-              </span>
               <h2
                 id="feature-guide-title"
-                className="font-montserrat text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1"
+                className="font-montserrat text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
               >
                 Explore Anime Helix
               </h2>
@@ -1002,7 +1007,7 @@ export function Homepage() {
                   <Link
                     to={to}
                     data-sakuga={isSpotlightTile ? "slash" : "impact"}
-                    className="group relative flex flex-col justify-between h-full min-h-[210px] sm:min-h-[230px] p-5 sm:p-6 overflow-hidden rounded-[calc(1.25rem-1.5px)] min-w-0"
+                    className="helix-bento-media group relative flex flex-col justify-between h-full min-h-[210px] sm:min-h-[230px] p-5 sm:p-6 overflow-hidden rounded-[calc(1.25rem-1.5px)] min-w-0"
                   >
                     {artwork && (
                       <div
@@ -1066,6 +1071,7 @@ export function Homepage() {
             )}
           </div>
         </section>
+        </ScrollReveal>
       </div>
     );
   };

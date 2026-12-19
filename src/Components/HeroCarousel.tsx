@@ -57,7 +57,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ trendingAnime = [], 
 
   useEffect(() => {
     if (slides.length < 2 || paused || isMobile) return;
-    const timer = window.setInterval(showNext, 7000);
+    const timer = window.setInterval(showNext, 5000);
     return () => window.clearInterval(timer);
   }, [slides.length, paused, isMobile, showNext]);
 

@@ -16,7 +16,6 @@ import {
   User,
 } from "lucide-react";
 import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
-import DayModeToggle from "./ui/DayModeToggle";
 
 export const Footer: React.FC = () => {
   const handleScrollTop = () => {
@@ -162,18 +161,25 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Signature Dot-Matrix Halftone Wordmark Branding */}
-      <div className="max-w-7xl mx-auto pt-4 pb-6 select-none overflow-hidden" aria-hidden="true">
-        <div className="helix-dot-brand">ANIME HELIX</div>
+      {/* Interactive Dot-Matrix Halftone Wordmark */}
+      <div
+        className="max-w-7xl mx-auto pt-4 pb-6 select-none overflow-hidden"
+        aria-hidden="true"
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+          e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+        }}
+      >
+        <div className="helix-dot-brand helix-dot-brand--interactive">ANIME HELIX</div>
       </div>
 
       <div className="max-w-7xl mx-auto border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-neutral-500 relative z-10">
         <div>
           © {new Date().getFullYear()}{" "}
-          <span className="font-bold" style={{ color: "var(--helix-active-accent, #ffd700)" }}>Anime Helix</span> · Artwork and metadata belong to their respective creators.
+          <span className="font-bold text-[#ffd700]">Anime Helix</span> · Artwork and metadata belong to their respective creators.
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-          <DayModeToggle />
           <SeasonSwitcher />
           <span className="tracking-widest uppercase text-[10px] text-neutral-600">
             Orbit · Discover · Track · Discuss

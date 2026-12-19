@@ -785,20 +785,20 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
         <div className="series-log-modal__diary-body">
         {composerOpen && !editingEntry && <form className="series-log-modal__composer" onSubmit={saveEntry}>
           {targets.length > 1 && (
-            <label className="series-log-modal__series">
+            <div className="series-log-modal__series">
               <span>Series</span>
-              <select
+              <AppDropdown
                 value={selectedTargetKey}
                 disabled={saving || Boolean(editingEntry)}
-                onChange={(event) => setSelectedTargetKey(event.target.value)}
-              >
-                {targets.map((target) => (
-                  <option key={progressLogTargetKey(target)} value={progressLogTargetKey(target)}>
-                    {target.item.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+                ariaLabel="Choose series for log entry"
+                placeholder="Choose series"
+                onChange={(nextValue) => setSelectedTargetKey(nextValue)}
+                options={targets.map((target) => ({
+                  value: progressLogTargetKey(target),
+                  label: target.item.title || "Untitled",
+                }))}
+              />
+            </div>
           )}
           <div className="series-log-modal__entry-row">
             <label>

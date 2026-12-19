@@ -28,7 +28,7 @@
         "ratingValue": 8.5,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 1090215
+        "ratingCount": 1091272
       },
       "productionCompany": [
         {
@@ -68,7 +68,7 @@
         "ratingValue": 8.2,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 1024481
+        "ratingCount": 1025670
       },
       "productionCompany": [
         {
@@ -106,7 +106,7 @@
         "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 1007865
+        "ratingCount": 1009281
       },
       "productionCompany": [
         {
@@ -145,7 +145,7 @@
         "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 993271
+        "ratingCount": 994247
       },
       "productionCompany": [
         {
@@ -162,7 +162,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21459-nYh85uj2Fuwr.jpg",
     "heading": "My Hero Academia",
     "eyebrow": "Anime guide",
-    "summary": "2016 tv · 13 episodes · 76% score. What would the world be like if 80 percent of the population manifested extraordinary superpowers called “Quirks” at age four? Heroes and villains would be…",
+    "summary": "2016 tv · 13 episodes · 77% score. What would the world be like if 80 percent of the population manifested extraordinary superpowers called “Quirks” at age four? Heroes and villains would be…",
     "schema": {
       "@type": "TVSeries",
       "@id": "https://animehelix.web.app/anime/21459#series",
@@ -180,10 +180,10 @@
       "numberOfEpisodes": 13,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 7.6,
+        "ratingValue": 7.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 898492
+        "ratingCount": 899491
       },
       "productionCompany": [
         {
@@ -221,7 +221,7 @@
         "ratingValue": 8.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 866095
+        "ratingCount": 866886
       },
       "productionCompany": [
         {
@@ -260,7 +260,7 @@
         "ratingValue": 8.2,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 786874
+        "ratingCount": 787643
       },
       "productionCompany": [
         {
@@ -299,7 +299,7 @@
         "ratingValue": 8.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 777903
+        "ratingCount": 778618
       },
       "productionCompany": [
         {
@@ -340,7 +340,7 @@
         "ratingValue": 7.6,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 762171
+        "ratingCount": 762847
       },
       "productionCompany": [
         {
@@ -379,7 +379,7 @@
         "ratingValue": 8.5,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 756090
+        "ratingCount": 756964
       },
       "productionCompany": [
         {
@@ -418,7 +418,7 @@
         "ratingValue": 9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 751586
+        "ratingCount": 752256
       },
       "productionCompany": [
         {
@@ -459,7 +459,7 @@
         "ratingValue": 8,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 749158
+        "ratingCount": 749817
       },
       "productionCompany": [
         {
@@ -497,7 +497,7 @@
         "ratingValue": 8.8,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 741403
+        "ratingCount": 742357
       },
       "productionCompany": [
         {
@@ -536,7 +536,7 @@
         "ratingValue": 7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 740123
+        "ratingCount": 740809
       },
       "productionCompany": [
         {
@@ -553,7 +553,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21519-SUo3ZQuCbYhJ.png",
     "heading": "Your Name.",
     "eyebrow": "Anime guide",
-    "summary": "2016 movie · 1 episodes · 85% score. Mitsuha Miyamizu, a high school girl, yearns to live the life of a boy in the bustling city of Tokyo—a dream that stands in stark contrast to her present…",
+    "summary": "2016 movie · 1 episodes · 86% score. Mitsuha Miyamizu, a high school girl, yearns to live the life of a boy in the bustling city of Tokyo—a dream that stands in stark contrast to her present…",
     "schema": {
       "@type": "Movie",
       "@id": "https://animehelix.web.app/anime/21519#series",
@@ -571,10 +571,10 @@
       "numberOfEpisodes": 1,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 8.5,
+        "ratingValue": 8.6,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 736173
+        "ratingCount": 737050
       },
       "productionCompany": [
         {
@@ -613,7 +613,7 @@
         "ratingValue": 8.6,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 707899
+        "ratingCount": 708738
       },
       "productionCompany": [
         {
@@ -651,7 +651,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 671296
+        "ratingCount": 671929
       },
       "productionCompany": [
         {
@@ -690,7 +690,7 @@
         "ratingValue": 8.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 663515
+        "ratingCount": 664335
       },
       "productionCompany": [
         {
@@ -729,7 +729,7 @@
         "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 662581
+        "ratingCount": 663728
       },
       "productionCompany": [
         {
@@ -770,7 +770,7 @@
         "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 648609
+        "ratingCount": 649210
       },
       "productionCompany": [
         {
@@ -812,7 +812,7 @@
         "ratingValue": 8.1,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 645616
+        "ratingCount": 646534
       },
       "productionCompany": [
         {
@@ -853,7 +853,7 @@
         "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 645598
+        "ratingCount": 646310
       },
       "productionCompany": [
         {
@@ -892,7 +892,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 644756
+        "ratingCount": 645280
       },
       "productionCompany": [
         {
@@ -931,7 +931,7 @@
         "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 631271
+        "ratingCount": 631793
       },
       "productionCompany": [
         {
@@ -948,7 +948,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx104578-k61nx3LPjvgd.jpg",
     "heading": "Attack on Titan Season 3 Part 2",
     "eyebrow": "Anime guide",
-    "summary": "2019 tv · 10 episodes · 89% score. The battle to retake Wall Maria begins now! With Eren’s new hardening ability, the Scouts are confident they can seal the wall and take back Shiganshina…",
+    "summary": "2019 tv · 10 episodes · 90% score. The battle to retake Wall Maria begins now! With Eren’s new hardening ability, the Scouts are confident they can seal the wall and take back Shiganshina…",
     "schema": {
       "@type": "TVSeries",
       "@id": "https://animehelix.web.app/anime/104578#series",
@@ -967,10 +967,10 @@
       "numberOfEpisodes": 10,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 8.9,
+        "ratingValue": 9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 630338
+        "ratingCount": 631085
       },
       "productionCompany": [
         {
@@ -1011,7 +1011,7 @@
         "ratingValue": 8.2,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 629623
+        "ratingCount": 630151
       },
       "productionCompany": [
         {
@@ -1051,7 +1051,7 @@
         "ratingValue": 8.1,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 621980
+        "ratingCount": 622623
       },
       "productionCompany": [
         {
@@ -1090,7 +1090,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 615312
+        "ratingCount": 615878
       },
       "productionCompany": [
         {
@@ -1129,7 +1129,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 613760
+        "ratingCount": 614759
       },
       "productionCompany": [
         {
@@ -1168,7 +1168,7 @@
         "ratingValue": 8.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 613163
+        "ratingCount": 613712
       },
       "productionCompany": [
         {
@@ -1206,7 +1206,7 @@
         "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 598753
+        "ratingCount": 599191
       },
       "productionCompany": [
         {
@@ -1247,7 +1247,7 @@
         "ratingValue": 8.1,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 598204
+        "ratingCount": 598928
       },
       "productionCompany": [
         {
@@ -1286,7 +1286,7 @@
         "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 590275
+        "ratingCount": 591088
       },
       "productionCompany": [
         {
@@ -1329,7 +1329,7 @@
         "ratingValue": 8.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 575993
+        "ratingCount": 576705
       },
       "productionCompany": [
         {
@@ -1368,7 +1368,7 @@
         "ratingValue": 8.1,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 571180
+        "ratingCount": 571822
       },
       "productionCompany": [
         {
@@ -1406,50 +1406,12 @@
         "ratingValue": 8.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 567597
+        "ratingCount": 568445
       },
       "productionCompany": [
         {
           "@type": "Organization",
           "name": "WIT STUDIO"
-        }
-      ]
-    }
-  },
-  {
-    "path": "/anime/21827",
-    "title": "Violet Evergarden Anime Details | Anime Helix",
-    "description": "A certain point in time, in the continent of Telesis. The great war which divided the continent into North and South has ended after four years, and the…",
-    "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21827-ubzq619ZA2E9.png",
-    "heading": "Violet Evergarden",
-    "eyebrow": "Anime guide",
-    "summary": "2018 tv · 13 episodes · 85% score. A certain point in time, in the continent of Telesis. The great war which divided the continent into North and South has ended after four years, and the…",
-    "schema": {
-      "@type": "TVSeries",
-      "@id": "https://animehelix.web.app/anime/21827#series",
-      "name": "Violet Evergarden",
-      "alternateName": "ヴァイオレット・エヴァーガーデン",
-      "url": "https://animehelix.web.app/anime/21827",
-      "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21827-ubzq619ZA2E9.png",
-      "description": "A certain point in time, in the continent of Telesis. The great war which divided the continent into North and South has ended after four years, and the…",
-      "genre": [
-        "Drama",
-        "Fantasy",
-        "Slice of Life"
-      ],
-      "datePublished": "2018",
-      "numberOfEpisodes": 13,
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": 8.5,
-        "bestRating": 10,
-        "worstRating": 0,
-        "ratingCount": 563215
-      },
-      "productionCompany": [
-        {
-          "@type": "Organization",
-          "name": "Kyoto Animation"
         }
       ]
     }
@@ -1482,12 +1444,50 @@
         "ratingValue": 8.1,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 563213
+        "ratingCount": 564063
       },
       "productionCompany": [
         {
           "@type": "Organization",
           "name": "CloverWorks"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/anime/21827",
+    "title": "Violet Evergarden Anime Details | Anime Helix",
+    "description": "A certain point in time, in the continent of Telesis. The great war which divided the continent into North and South has ended after four years, and the…",
+    "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21827-ubzq619ZA2E9.png",
+    "heading": "Violet Evergarden",
+    "eyebrow": "Anime guide",
+    "summary": "2018 tv · 13 episodes · 85% score. A certain point in time, in the continent of Telesis. The great war which divided the continent into North and South has ended after four years, and the…",
+    "schema": {
+      "@type": "TVSeries",
+      "@id": "https://animehelix.web.app/anime/21827#series",
+      "name": "Violet Evergarden",
+      "alternateName": "ヴァイオレット・エヴァーガーデン",
+      "url": "https://animehelix.web.app/anime/21827",
+      "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21827-ubzq619ZA2E9.png",
+      "description": "A certain point in time, in the continent of Telesis. The great war which divided the continent into North and South has ended after four years, and the…",
+      "genre": [
+        "Drama",
+        "Fantasy",
+        "Slice of Life"
+      ],
+      "datePublished": "2018",
+      "numberOfEpisodes": 13,
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": 8.5,
+        "bestRating": 10,
+        "worstRating": 0,
+        "ratingCount": 563858
+      },
+      "productionCompany": [
+        {
+          "@type": "Organization",
+          "name": "Kyoto Animation"
         }
       ]
     }
@@ -1521,7 +1521,7 @@
         "ratingValue": 7.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 556689
+        "ratingCount": 557136
       },
       "productionCompany": [
         {
@@ -1563,7 +1563,7 @@
         "ratingValue": 7.3,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 554291
+        "ratingCount": 554745
       },
       "productionCompany": [
         {
@@ -1602,7 +1602,7 @@
         "ratingValue": 7.7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 553424
+        "ratingCount": 553805
       },
       "productionCompany": [
         {
@@ -1641,7 +1641,7 @@
         "ratingValue": 7.8,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 551065
+        "ratingCount": 551416
       },
       "productionCompany": [
         {
@@ -1681,7 +1681,7 @@
         "ratingValue": 7.8,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 546047
+        "ratingCount": 546582
       },
       "productionCompany": [
         {
@@ -1719,7 +1719,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 544256
+        "ratingCount": 544889
       },
       "productionCompany": [
         {
@@ -1760,7 +1760,7 @@
         "ratingValue": 7.2,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 543235
+        "ratingCount": 543652
       },
       "productionCompany": [
         {
@@ -1799,7 +1799,7 @@
         "ratingValue": 7.9,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 533965
+        "ratingCount": 534576
       },
       "productionCompany": [
         {
@@ -1816,7 +1816,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx112151-1qlQwPB1RrJe.png",
     "heading": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
     "eyebrow": "Anime guide",
-    "summary": "2020 movie · 1 episodes · 83% score. This Demon Slayer movie sees Tanjiro Kamado and friends from the Demon Slayer corps board the Infinity Train on a new mission to investigate a mysterious…",
+    "summary": "2020 movie · 1 episodes · 84% score. This Demon Slayer movie sees Tanjiro Kamado and friends from the Demon Slayer corps board the Infinity Train on a new mission to investigate a mysterious…",
     "schema": {
       "@type": "Movie",
       "@id": "https://animehelix.web.app/anime/112151#series",
@@ -1837,10 +1837,10 @@
       "numberOfEpisodes": 1,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 8.3,
+        "ratingValue": 8.4,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 523247
+        "ratingCount": 523843
       },
       "productionCompany": [
         {
@@ -1880,7 +1880,7 @@
         "ratingValue": 8.5,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 519964
+        "ratingCount": 520598
       },
       "productionCompany": [
         {
@@ -1897,7 +1897,7 @@
     "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/nx99423-8MBxtwCeHf8B.png",
     "heading": "DARLING in the FRANXX",
     "eyebrow": "Anime guide",
-    "summary": "2018 tv · 24 episodes · 69% score. The distant future: Humanity established the mobile fort city, Plantation, upon the ruined wasteland. Within the city were pilot quarters, Mistilteinn,…",
+    "summary": "2018 tv · 24 episodes · 70% score. The distant future: Humanity established the mobile fort city, Plantation, upon the ruined wasteland. Within the city were pilot quarters, Mistilteinn,…",
     "schema": {
       "@type": "TVSeries",
       "@id": "https://animehelix.web.app/anime/99423#series",
@@ -1918,10 +1918,10 @@
       "numberOfEpisodes": 24,
       "aggregateRating": {
         "@type": "AggregateRating",
-        "ratingValue": 6.9,
+        "ratingValue": 7,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 515288
+        "ratingCount": 515914
       },
       "productionCompany": [
         {
@@ -1963,7 +1963,7 @@
         "ratingValue": 8.6,
         "bestRating": 10,
         "worstRating": 0,
-        "ratingCount": 514932
+        "ratingCount": 515864
       },
       "productionCompany": [
         {

@@ -197,7 +197,7 @@ export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularA
                 className="px-8 py-3.5 text-sm shadow-xl"
               >
                 <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                <span>{loading ? "Loading more..." : `Load More (${safePopularAnime.length} loaded)`}</span>
+                <span>{loading ? "Loading..." : `Load more (${safePopularAnime.length})`}</span>
               </SakugaButton>
             </div>
           )}

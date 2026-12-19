@@ -17,6 +17,8 @@ import SeasonalAtmosphere from "./Components/ui/SeasonalAtmosphere";
 import SakugaCelebration from "./Components/ui/SakugaCelebration";
 import { applyHelixAccent, loadSavedHelixAccent } from "./utils/watchRank";
 import { applyDisplayMode, readDisplayMode } from "./utils/displayMode";
+import { applyAuraAccent, readSavedAura } from "./utils/profileAura";
+import { applySeasonAttribute, readSeasonMode } from "./utils/seasonTheme";
 
 // Route-level code splitting keeps the first mobile load small.
 const Homepage = lazy(() => import("./Components/Homepage"));
@@ -157,17 +159,19 @@ function Layout({ children }: { children: ReactNode }) {
 
   React.useEffect(() => {
     const savedAccent = loadSavedHelixAccent();
+    applyAuraAccent(readSavedAura());
     if (savedAccent) {
       applyHelixAccent(savedAccent, false);
     }
     applyDisplayMode(readDisplayMode(), false);
+    applySeasonAttribute(readSeasonMode());
   }, []);
 
   return (
     <div data-page-theme={pageTheme} className="helix-page-shell relative min-h-screen bg-[#07070c] text-white flex flex-col overflow-x-clip">
       {/* Creative 3D orbital helix background (GPU CSS 3D + beams + sparkles, mobile-safe) */}
       <HelixOrbitalBackground />
-      {/* Japanese Four Seasons (Shiki) gentle ambient drift */}
+      {/* Unified Japanese Four Seasons (Shiki) + tiny accumulating Winter snow canvas */}
       <SeasonalAtmosphere />
       {/* Desktop subtle scroll-linked tracing beam */}
       <TracingBeam />

@@ -59,8 +59,12 @@ import AuraAvatar from "./ui/AuraAvatar";
 import AuraEquipPicker from "./ui/AuraEquipPicker";
 import InteractiveStatCard, { type StatPreviewItem } from "./ui/InteractiveStatCard";
 import InteractiveRadarChart from "./ui/InteractiveRadarChart";
-import DayModeToggle from "./ui/DayModeToggle";
+import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
+import ActivityHeatmap from "./ui/ActivityHeatmap";
+import JapaneseSprite from "./ui/JapaneseSprite";
+import { getWatchRankProgress } from "../utils/watchRank";
 import {
+  getAuraById,
   readSavedAura,
   saveLocalAura,
   type ProfileAura,
@@ -595,6 +599,7 @@ export const Profile: React.FC = () => {
   };
 
   const handleLogout = async () => {
+    if (!window.confirm("Sign out of Anime Helix?")) return;
     try {
       await logout();
       toast.success("Signed out successfully.");
@@ -862,39 +867,43 @@ export const Profile: React.FC = () => {
           </div>
         )}
 
-        {/* Main Profile View Card with Cover Banner */}
-        <SpotlightCard
+        {/* Main Profile View Card styled as an unfurling Japanese Emakimono Scroll */}
+        <section
           id="profile-card"
-          className="profile-card frosted-liquid relative rounded-3xl overflow-hidden scroll-mt-24"
+          className="profile-card scroll-panel scroll-panel--hero relative overflow-hidden scroll-mt-24"
         >
+          {/* Wooden Lacquer Scroll Rollers (left & right vertical caps) */}
+          <span className="emakimono-roller emakimono-roller--left" aria-hidden="true" />
+          <span className="emakimono-roller emakimono-roller--right" aria-hidden="true" />
+
           {/* Custom Header Cover Banner */}
-          <div className={`profile-cover ${bannerUrl ? "has-banner" : "is-empty"} relative h-40 sm:h-52 w-full overflow-hidden`}>
+          <div className={`profile-cover emakimono-scroll ${bannerUrl ? "has-banner" : "is-empty"} relative h-44 sm:h-56 w-full overflow-hidden`}>
             {bannerUrl ? (
               <img
                 src={bannerUrl}
                 alt="Profile cover banner"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover scale-[1.08] transition-transform duration-500 ease-out"
                 onError={() => setBannerUrl("")}
               />
             ) : (
-              <div className="h-full w-full bg-[radial-gradient(circle_at_25%_30%,rgba(255,215,0,0.2),transparent_38%),linear-gradient(135deg,#191922,#09090d)]" />
+              <div className="h-full w-full bg-[linear-gradient(135deg,#1d1a16,#111013)]" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
+            <div className="emakimono-scroll__scrim absolute inset-0" />
             <button
               onClick={() => openAssetPicker("banner")}
-              className="frosted-liquid absolute top-4 right-4 text-white px-3.5 py-1.5 rounded-full text-xs font-montserrat font-bold flex items-center gap-1.5 transition-transform hover:scale-105 cursor-pointer"
+              className="scroll-action-btn helix-keep-light absolute top-4 right-5 sm:right-7 z-10 px-3.5 py-1.5 text-xs font-montserrat font-bold flex items-center gap-1.5 cursor-pointer"
             >
-              <Camera size={14} className="text-[#ffd700]" />
+              <Camera size={14} style={{ color: "#facc15" }} />
               <span>Change Cover</span>
             </button>
           </div>
 
-          <div className="relative px-5 sm:px-8 pb-7 pt-0 -mt-12 sm:-mt-16">
-            <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-6">
-              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left min-w-0">
-                {/* Round Avatar Frame with Interactive Fire Aura */}
-                <AuraAvatar auraId={equippedAura} className="group flex-shrink-0">
-                  <div className="relative h-full w-full rounded-full overflow-hidden bg-neutral-900 flex items-center justify-center ring-4 ring-[#0d0d14]">
+          <div className="relative px-6 sm:px-9 pb-6 pt-3 min-w-0">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 min-w-0">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left min-w-0 w-full">
+                {/* LARGE Primary Equipped Aura Avatar Frame */}
+                <AuraAvatar auraId={equippedAura} className="group flex-shrink-0 -mt-16 sm:-mt-20 z-10 !h-28 !w-28 sm:!h-32 sm:!w-32">
+                  <div className="relative h-full w-full rounded-full overflow-hidden bg-neutral-900 flex items-center justify-center ring-4 ring-[#141210]">
                     {avatarUrl ? (
                       <img
                         src={avatarUrl}
@@ -921,25 +930,25 @@ export const Profile: React.FC = () => {
                   </div>
                 </AuraAvatar>
 
-                <div className="profile-identity-panel space-y-2 min-w-0 sm:pb-1">
-                  <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
-                    <h1 className="text-2xl sm:text-3xl font-extrabold font-montserrat text-white truncate">
+                <div className="profile-identity-panel space-y-2 min-w-0 flex-1 sm:pb-1">
+                  <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap min-w-0">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold font-montserrat text-white break-words max-w-full">
                       {displayName || currentUser.email?.split("@")[0]}
                     </h1>
-                    <span className="inline-flex items-center gap-1 bg-white/[0.1] text-[#ffd700] text-xs font-bold font-montserrat px-2.5 py-0.5 rounded-full">
+                    <span className="scroll-tag inline-flex items-center gap-1 text-xs font-bold font-montserrat px-2.5 py-0.5">
                       <Tag size={10} />
                       {favoriteGenre}
                     </span>
 
                     {calculatedAge !== null && (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold font-montserrat px-2.5 py-0.5 rounded-full bg-white/[0.08] text-neutral-200">
+                      <span className="scroll-tag inline-flex items-center gap-1 text-xs font-semibold font-montserrat px-2.5 py-0.5">
                         {calculatedAge} yrs
                       </span>
                     )}
                   </div>
 
                   {userId && (
-                    <p className="text-xs font-mono font-bold text-[#ffd700]">
+                    <p className="text-xs font-montserrat font-bold" style={{ color: "var(--helix-active-accent, #ffd700)" }}>
                       @{userId}
                     </p>
                   )}
@@ -951,24 +960,21 @@ export const Profile: React.FC = () => {
                     const level = Math.max(1, Math.floor(rawLvl) + 1);
                     const xpPct = Math.round((rawLvl - Math.floor(rawLvl)) * 100);
                     return (
-                      <div className="flex items-center gap-3 justify-center sm:justify-start pt-0.5 flex-wrap">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-montserrat font-extrabold uppercase tracking-wider text-black"
-                          style={{ background: "var(--helix-active-accent, #ffd700)" }}
-                        >
-                          LVL {level}
+                      <div className="flex items-center gap-3 justify-center sm:justify-start pt-0.5 flex-wrap min-w-0">
+                        <span className="hanko-seal inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-montserrat font-extrabold tabular-nums">
+                          Lv. {level}
                         </span>
-                        <div className="flex items-center gap-2 min-w-[160px] max-w-[240px] flex-1">
-                          <div className="h-2 flex-1 rounded-full bg-white/[0.14] overflow-hidden">
+                        <div className="flex items-center gap-2 min-w-[140px] max-w-[220px] flex-1">
+                          <div className="scroll-meter-track h-2 flex-1 overflow-hidden">
                             <div
-                              className="h-full rounded-full transition-[width] duration-300"
+                              className="h-full transition-[width] duration-300"
                               style={{
                                 width: `${Math.max(4, xpPct)}%`,
                                 background: "var(--helix-active-accent, #ffd700)",
                               }}
                             />
                           </div>
-                          <span className="text-[10px] font-montserrat font-bold text-neutral-300 tabular-nums whitespace-nowrap">
+                          <span className="text-[11px] font-montserrat font-bold text-neutral-200 tabular-nums whitespace-nowrap">
                             {xpPct}% XP
                           </span>
                         </div>
@@ -979,28 +985,24 @@ export const Profile: React.FC = () => {
                     );
                   })()}
 
-                  <div className="flex items-center gap-2.5 justify-center sm:justify-start text-xs text-neutral-300 flex-wrap">
-                    <span className="truncate">{currentUser.email}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar size={13} className="text-[#ffd700]" />
+                  <div className="flex items-center gap-x-3 gap-y-1 justify-center sm:justify-start text-xs text-neutral-300 flex-wrap min-w-0">
+                    <span className="truncate max-w-full">{currentUser.email}</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Calendar size={13} style={{ color: "var(--helix-active-accent, #ffd700)" }} />
                       <span>Joined {joinedDate}</span>
                     </span>
                     {formattedBirthDate && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>Born {formattedBirthDate}</span>
-                      </>
+                      <span className="whitespace-nowrap">Born {formattedBirthDate}</span>
                     )}
                   </div>
 
-                  <p className="text-sm text-neutral-300 pt-0.5 leading-relaxed max-w-xl">
+                  <p className="text-sm text-neutral-200 pt-0.5 leading-relaxed max-w-xl mx-auto sm:mx-0 break-words">
                     {bio || "Add a short bio about the anime and manga you enjoy."}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-center sm:pb-1">
+              <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-center sm:justify-end sm:pb-1 w-full sm:w-auto">
                 <SakugaButton
                   effect="slash"
                   onClick={handleToggleEdit}
@@ -1011,8 +1013,7 @@ export const Profile: React.FC = () => {
                 </SakugaButton>
                 <button
                   onClick={handleLogout}
-                  data-sakuga="pulse"
-                  className="inline-flex items-center gap-2 bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white font-montserrat font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+                  className="helix-logout-btn inline-flex items-center gap-2 font-montserrat font-bold text-xs sm:text-sm px-4 py-2.5 rounded-md transition-colors cursor-pointer"
                   title="Sign Out"
                 >
                   <LogOut size={16} />
@@ -1020,29 +1021,54 @@ export const Profile: React.FC = () => {
                 </button>
               </div>
             </div>
-          </div>
-        </SpotlightCard>
 
-        {/* Unified Enthusiast Stats & Taste Bento Panel (all metrics together, zero fragmented boxes) */}
+            {/* Primary Showcase Footer: Active Rank + Aura + Quick Controls (ALL sections visible below!) */}
+            {(() => {
+              const rankNow = getWatchRankProgress(Number(watchHours));
+              const auraNow = getAuraById(equippedAura);
+              return (
+                <div className="scroll-ledger-bar mt-5 pt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span
+                      className="scroll-tag inline-flex items-center gap-2 px-3 py-1.5 text-xs font-montserrat font-bold"
+                      style={{ borderColor: rankNow.current.accent }}
+                    >
+                      <JapaneseSprite name={rankNow.current.sprite} size={18} />
+                      <span>{rankNow.current.name}</span>
+                      <span className="opacity-70">{rankNow.current.kanji}</span>
+                    </span>
+                    <span
+                      className="scroll-tag inline-flex items-center gap-2 px-3 py-1.5 text-xs font-montserrat font-semibold tabular-nums"
+                      style={{ borderColor: auraNow.primary }}
+                    >
+                      <JapaneseSprite name={auraNow.sprite} size={16} />
+                      <span>{auraNow.name}</span>
+                      <span className="opacity-65">· ~{rankNow.approxEpisodes.toLocaleString()} eps</span>
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <SeasonSwitcher />
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </section>
+
+        {/* Complete Stats & Taste Panel (always visible on the Game Screen, zero hidden tabs) */}
         <section
-          className="frosted-liquid rounded-3xl p-5 sm:p-7 space-y-6"
+          className="scroll-panel p-5 sm:p-7 space-y-6 min-w-0 overflow-hidden"
           aria-labelledby="profile-insights-title"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="profile-insights-title" className="font-montserrat text-xl font-extrabold text-white">
-                Stats & Taste Overview
-              </h2>
-              <p className="text-xs sm:text-sm text-neutral-400 mt-0.5">
-                {identityGenre} fan · {completedCount} completed · {watchHours} hrs logged
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <DayModeToggle />
-              <Link to="/watchlist" className="rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-3.5 py-1.5 text-xs font-montserrat font-bold text-white transition-colors">
+            <h2 id="profile-insights-title" className="font-montserrat text-xl font-extrabold text-white">
+              Overview
+            </h2>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <Link to="/watchlist" className="frosted-liquid inline-flex items-center rounded-full px-4 py-1.5 text-xs font-montserrat font-bold hover:scale-[1.03] transition-transform">
                 Watchlist
               </Link>
-              <Link to="/favourites" className="rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-3.5 py-1.5 text-xs font-montserrat font-bold text-white transition-colors">
+              <Link to="/favourites" className="frosted-liquid inline-flex items-center rounded-full px-4 py-1.5 text-xs font-montserrat font-bold hover:scale-[1.03] transition-transform">
                 Favorites
               </Link>
             </div>
@@ -1140,15 +1166,15 @@ export const Profile: React.FC = () => {
 
                 {/* Complete Watch Format Activity Strip (kept unified right below KPIs) */}
                 <div className="profile-viewing-breakdown space-y-3 !p-0 !bg-transparent !border-0">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 id="profile-viewing-breakdown-title" className="font-montserrat text-sm font-extrabold uppercase tracking-wider text-neutral-300">
-                      Watch Activity by Format
+                  <div className="space-y-1">
+                    <h3 id="profile-viewing-breakdown-title" className="font-montserrat text-sm font-extrabold text-white leading-snug">
+                      Watch activity by format
                     </h3>
-                    <span className="text-xs text-neutral-400">
+                    <p className="text-xs text-neutral-400 leading-snug">
                       Click any tile to enlarge its breakdown
-                    </span>
+                    </p>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 items-stretch">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch">
                     <InteractiveStatCard
                       label="TV eps"
                       value={viewingBreakdown.tvEpisodes}
@@ -1200,91 +1226,23 @@ export const Profile: React.FC = () => {
                         (f) => !["TV", "TV_SHORT", "MOVIE", "OVA", "ONA", "SPECIAL"].includes(f),
                       )}
                     />
-                    <InteractiveStatCard
-                      label="Watch time"
-                      value={`${watchHours}h`}
-                      icon={<Clock3 size={16} aria-hidden="true" />}
-                      sprite="flame"
-                      accent="#f43f5e"
-                      subtitle={`${(Number(watchHours) / 24).toFixed(1)} full days watched`}
-                      className="is-hours"
-                      items={toPreview(completedList.length ? completedList : watchlist)}
-                    />
                   </div>
                 </div>
 
                 <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
 
-                {/* Unified Analytics Row: Completion + Genres + Interactive Radar */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-                  <div className="profile-completion !bg-white/[0.04] !border-0 rounded-2xl p-5">
-                    <div
-                      className="profile-completion__ring"
-                      style={
-                        {
-                          "--completion": `${completionRate * 3.6}deg`,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <strong>{completionRate}%</strong>
-                    </div>
-                    <div>
-                      <h3>List progress</h3>
-                      <p>
-                        {watchlist.length
-                          ? `${completedCount} completed · ${caughtUpCount} caught up · ${pausedCount} paused`
-                          : "Start tracking anime to build your viewing overview."}
-                      </p>
-                      <div className="profile-status-bar">
-                        <span
-                          style={{
-                            width: `${(watchingCount / (watchlist.length || 1)) * 100}%`,
-                          }}
-                        />
-                        <span
-                          style={{
-                            width: `${(caughtUpCount / (watchlist.length || 1)) * 100}%`,
-                          }}
-                        />
-                        <span
-                          style={{
-                            width: `${(completedCount / (watchlist.length || 1)) * 100}%`,
-                          }}
-                        />
-                        <span
-                          style={{
-                            width: `${(planToWatchCount / (watchlist.length || 1)) * 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="profile-genres !bg-white/[0.04] !border-0 rounded-2xl p-5">
-                    <h3>Most watched genres</h3>
-                    {topGenres.length ? (
-                      topGenres.map(([genre, count]) => (
-                        <div key={genre}>
-                          <span>{genre}</span>
-                          <i>
-                            <b
-                              style={{
-                                width: `${(count / maxGenreCount) * 100}%`,
-                              }}
-                            />
-                          </i>
-                          <small>{count}</small>
-                        </div>
-                      ))
-                    ) : (
-                      <p>
-                        Add genres through your Watchlist and Favorites to see your taste here.
-                      </p>
-                    )}
-                  </div>
+                {/* Genre Taste Radar + Activity Heatmap paired cleanly side-by-side */}
+                <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-5 items-stretch">
                   <InteractiveRadarChart
-                    title={userId ? `@${userId}` : displayName || "Anime fan"}
+                    title="Genre taste"
                     subtitle="Hover or tap a genre point to inspect counts."
                     axes={interestAxes}
+                  />
+                  <ActivityHeatmap
+                    watchlist={watchlist}
+                    completedCount={completedCount}
+                    totalTracked={watchlist.length}
+                    className="h-full"
                   />
                 </div>
               </div>
@@ -1292,12 +1250,11 @@ export const Profile: React.FC = () => {
           })()}
         </section>
 
-        {/* Customization & Progression Row (cleanly paired with equal breathing room) */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1fr] gap-6 items-stretch">
+        {/* Ranks & Auras placed cleanly AFTER Profile Stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch min-w-0">
           <WatchRankBadge
             watchHours={Number(watchHours)}
             interactiveAccent
-            className="h-full"
           />
           <AuraEquipPicker
             watchHours={Number(watchHours)}
@@ -1307,7 +1264,7 @@ export const Profile: React.FC = () => {
           />
         </div>
 
-        {/* Edit Profile Form */}
+        {/* Full Edit Profile Form (all settings: avatar, banner, handle, bio, privacy, birth date, delete) */}
         {isEditing && (
           <form
             id="edit-profile-form"

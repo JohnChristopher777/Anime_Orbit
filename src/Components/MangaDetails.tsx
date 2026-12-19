@@ -47,6 +47,7 @@ import SpotlightCard from "./ui/SpotlightCard";
 import HankoCounter from "./ui/HankoCounter";
 import SakugaSlider from "./ui/SakugaSlider";
 import StatusStampPicker from "./ui/StatusStampPicker";
+import { triggerSakugaCelebration } from "./ui/SakugaCelebration";
 import TapePullStrip from "./ui/TapePullStrip";
 import SumiBrushDivider from "./ui/SumiBrushDivider";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
@@ -327,6 +328,7 @@ export const MangaDetails: React.FC = () => {
     try {
       if (status === "remove") {
         await removeMangaFromWatchlist(manga.mal_id);
+        triggerSakugaCelebration("Removed from reading list", { duration: 1500 });
       } else {
         if (!isInMangaWatchlist) await addMangaToWatchlist(manga);
         const total = chapterTotal || Number(manga.chapters || 0);
@@ -340,6 +342,9 @@ export const MangaDetails: React.FC = () => {
           total
             ? { progress: total }
             : {}),
+        });
+        triggerSakugaCelebration(`Marked as ${normalizedStatus}`, {
+          duration: 1600,
         });
       }
     } finally {

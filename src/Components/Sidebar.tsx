@@ -26,8 +26,6 @@ import { useWatchlist } from "../context/WatchlistContext";
 import { useProfileIdentity } from "../hooks/useProfileIdentity";
 import { calculateWatchHours } from "../utils/watchRank";
 import WatchRankBadge from "./ui/WatchRankBadge";
-import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
-import DayModeToggle from "./ui/DayModeToggle";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -263,15 +261,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* User Account / Sign In Bottom Section */}
         <div className="flex-shrink-0 border-t border-white/[0.08] bg-white/[0.03] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {currentUser ? (
+          {currentUser && (
+            <div className="flex items-center">
               <WatchRankBadge watchHours={watchHours} variant="compact" className="min-w-0 max-w-full" />
-            ) : null}
-            <div className="flex items-center gap-2 flex-nowrap">
-              <DayModeToggle />
-              <SeasonSwitcher />
             </div>
-          </div>
+          )}
           {currentUser ? (
             <div className="flex items-center gap-2">
               <Link to="/profile" onClick={() => handleLinkClick("/profile")} className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition-colors ${location.pathname.startsWith("/profile") ? "bg-[#ffd700]/14" : "hover:bg-white/[0.07]"}`} aria-label="Open profile">

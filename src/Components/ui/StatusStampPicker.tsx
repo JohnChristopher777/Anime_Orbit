@@ -15,24 +15,26 @@ interface StatusOption {
   value: string;
   label: string;
   icon: React.ElementType;
+  bg: string;
+  ink: string;
 }
 
 const ANIME_STATUSES: StatusOption[] = [
-  { value: "Watching", label: "Watching", icon: PlayCircle },
-  { value: "Plan to Watch", label: "Plan to Watch", icon: Clock },
-  { value: "Caught Up", label: "Caught Up", icon: Radio },
-  { value: "Completed", label: "Completed", icon: CheckCircle2 },
-  { value: "On-Hold", label: "On Hold", icon: PauseCircle },
-  { value: "Dropped", label: "Dropped", icon: XCircle },
+  { value: "Watching", label: "Watching", icon: PlayCircle, bg: "#10b981", ink: "#052e16" },
+  { value: "Plan to Watch", label: "Plan to Watch", icon: Clock, bg: "#94a3b8", ink: "#0f172a" },
+  { value: "Caught Up", label: "Caught Up", icon: Radio, bg: "#38bdf8", ink: "#082f49" },
+  { value: "Completed", label: "Completed", icon: CheckCircle2, bg: "#ffd700", ink: "#111111" },
+  { value: "On-Hold", label: "On Hold", icon: PauseCircle, bg: "#f59e0b", ink: "#1c1917" },
+  { value: "Dropped", label: "Dropped", icon: XCircle, bg: "#f43f5e", ink: "#ffffff" },
 ];
 
 const MANGA_STATUSES: StatusOption[] = [
-  { value: "Reading", label: "Reading", icon: BookOpen },
-  { value: "Plan to Read", label: "Plan to Read", icon: Clock },
-  { value: "Caught Up", label: "Caught Up", icon: Radio },
-  { value: "Completed", label: "Completed", icon: CheckCircle2 },
-  { value: "On-Hold", label: "On Hold", icon: PauseCircle },
-  { value: "Dropped", label: "Dropped", icon: XCircle },
+  { value: "Reading", label: "Reading", icon: BookOpen, bg: "#10b981", ink: "#052e16" },
+  { value: "Plan to Read", label: "Plan to Read", icon: Clock, bg: "#94a3b8", ink: "#0f172a" },
+  { value: "Caught Up", label: "Caught Up", icon: Radio, bg: "#38bdf8", ink: "#082f49" },
+  { value: "Completed", label: "Completed", icon: CheckCircle2, bg: "#ffd700", ink: "#111111" },
+  { value: "On-Hold", label: "On Hold", icon: PauseCircle, bg: "#f59e0b", ink: "#1c1917" },
+  { value: "Dropped", label: "Dropped", icon: XCircle, bg: "#f43f5e", ink: "#ffffff" },
 ];
 
 interface StatusStampPickerProps {
@@ -45,7 +47,9 @@ interface StatusStampPickerProps {
 }
 
 /**
- * Clean single-accent, borderless status pills using frosted surfaces.
+ * Semantic color-coded status pills shared across Anime & Manga:
+ * Watching/Reading (Emerald), Caught Up (Sky), Completed (Gold),
+ * Plan (Slate), On-Hold (Amber), Dropped (Rose).
  */
 export const StatusStampPicker: React.FC<StatusStampPickerProps> = ({
   mediaType = "anime",
@@ -77,12 +81,12 @@ export const StatusStampPicker: React.FC<StatusStampPickerProps> = ({
             aria-pressed={active}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-montserrat font-semibold transition-colors cursor-pointer disabled:opacity-45 ${
               active
-                ? "text-black"
+                ? ""
                 : "bg-white/[0.06] text-neutral-300 hover:bg-white/[0.12] hover:text-white"
             }`}
             style={
               active
-                ? { background: "var(--helix-active-accent, #ffd700)" }
+                ? { background: opt.bg, color: opt.ink }
                 : undefined
             }
           >
@@ -98,11 +102,10 @@ export const StatusStampPicker: React.FC<StatusStampPickerProps> = ({
           disabled={disabled}
           data-sakuga="pulse"
           onClick={() => onChange("remove")}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06] text-neutral-400 hover:bg-red-500/20 hover:text-red-300 transition-colors cursor-pointer"
-          aria-label="Remove from list"
-          title="Remove from list"
+          className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500 px-3 py-1.5 text-xs font-montserrat font-semibold text-rose-200 hover:text-white transition-colors cursor-pointer disabled:opacity-45"
         >
           <Trash2 size={13} />
+          <span>Remove</span>
         </button>
       )}
     </div>

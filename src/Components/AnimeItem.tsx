@@ -2117,7 +2117,17 @@ export const AnimeItem: React.FC = () => {
                       min={1}
                       max={totalEpisodes || 5000}
                       value={commentScopeNumber}
-                      onChange={(e) => setCommentScopeNumber(e.target.value)}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === "") {
+                          setCommentScopeNumber("");
+                          return;
+                        }
+                        const maxVal = commentScope === "season" ? 100 : (Number(totalEpisodes) > 0 ? Number(totalEpisodes) : 5000);
+                        const num = Math.floor(Number(raw));
+                        if (!Number.isFinite(num)) return;
+                        setCommentScopeNumber(String(Math.max(1, Math.min(maxVal, num))));
+                      }}
                       placeholder={commentScope === "season" ? "Season #" : "Ep #"}
                       aria-label={`Optional ${commentScope} number`}
                       className="w-20 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]"
@@ -3035,8 +3045,8 @@ const EpisodesView: React.FC<{
                     <ProgressiveImage
                       src={episodeImage}
                       alt={episode.title}
-                      wrapperClassName="w-full h-full"
-                      className={`w-full h-full object-cover ${episode.thumbnail ? "" : "opacity-55 scale-105"}`}
+                      wrapperClassName="w-full h-full bg-[#09090e]"
+                      className={`w-full h-full object-cover md:object-contain ${episode.thumbnail ? "" : "opacity-55 scale-105"}`}
                     />
                   ) : (
                     <EpisodePlaceholder>

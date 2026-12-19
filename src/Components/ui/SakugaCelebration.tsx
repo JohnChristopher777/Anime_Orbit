@@ -34,6 +34,20 @@ export const pickJapaneseMotif = (message: string): {
   badge: string;
 } => {
   const lower = message.toLowerCase();
+  if (/drop|dropped|cancel|removed|trash|delet|sad|sorrow/.test(lower)) {
+    return {
+      sprite: "yuki",
+      extras: ["yuki", "lantern", "fan"],
+      badge: "DROPPED",
+    };
+  }
+  if (/pause|on-hold|hold/.test(lower)) {
+    return {
+      sprite: "lantern",
+      extras: ["lantern", "yuki", "fan"],
+      badge: "PAUSED",
+    };
+  }
   if (/complete|finish|masterpiece|10\/10|peak|rank|level|badge/.test(lower)) {
     return {
       sprite: "hanabi",

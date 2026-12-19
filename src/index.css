@@ -4295,11 +4295,19 @@ img {
     border-color: rgba(255, 215, 0, .65);
 }
 
-.manga-community__composer>div {
+.manga-community__composer>div:last-of-type {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+}
+
+.manga-community__composer>div:first-of-type {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .manga-community__composer>div>span {
@@ -4311,7 +4319,7 @@ img {
     line-height: 1.4;
 }
 
-.manga-community__composer button,
+.manga-community__composer>div:last-of-type>button,
 .manga-community__review-form>button,
 .manga-community__signin {
     min-height: 39px;
@@ -4325,7 +4333,7 @@ img {
     cursor: pointer;
 }
 
-.manga-community__composer button:disabled,
+.manga-community__composer>div:last-of-type>button:disabled,
 .manga-community__review-form>button:disabled {
     cursor: not-allowed;
     opacity: .45;
@@ -21443,52 +21451,57 @@ button.helix-jump-btn {
 }
 
 /* ============================================================================
-   Classical Day Mode (古典昼 — Old Anime Cel & Traditional Washi Paper)
+   Sky-Blue Day Mode (Unified airy sky palette, zero clashing cream/dark surfaces)
    ============================================================================ */
 html[data-display-mode="classical"],
 html[data-display-mode="classical"] body {
-    background-color: #f3ecdc !important;
-    color: #1c1814 !important;
-    --helix-active-accent: #b8321e;
+    background-color: #eef6ff !important;
+    color: #0f172a !important;
+    --helix-active-accent: #0284c7;
+    --scroll-bg: #ffffff;
+    --scroll-surface: #f4f9ff;
+    --scroll-plaque-bg: #e6f2ff;
+    --scroll-ink: #0f172a;
+    --scroll-muted: #475569;
+    --scroll-rule: rgba(2, 132, 199, 0.16);
+    --scroll-hanko: #0284c7;
+    --scroll-hanko-ink: #ffffff;
 }
 
 html[data-display-mode="classical"] .helix-page-shell {
-    background: #f3ecdc !important;
-    color: #1c1814 !important;
+    background: transparent !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .helix-bg-base {
     background:
-        /* Traditional Japanese Seigaiha-inspired subtle wave arc watermark */
-        radial-gradient(circle at 50% 100%, transparent 18px, rgba(28, 24, 20, 0.035) 19px, rgba(28, 24, 20, 0.035) 20px, transparent 21px) 0 0 / 48px 28px,
-        /* Nostalgic cel-paper warm wash */
-        radial-gradient(ellipse 75% 55% at 50% -10%, rgba(184, 50, 30, 0.07), transparent 62%),
-        radial-gradient(ellipse 60% 45% at 85% 80%, rgba(148, 107, 26, 0.08), transparent 60%),
-        linear-gradient(180deg, #f6efe0 0%, #efe4cc 55%, #ebe0c4 100%) !important;
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.24), transparent 62%),
+        radial-gradient(ellipse 65% 45% at 90% 85%, rgba(14, 165, 233, 0.14), transparent 60%),
+        linear-gradient(180deg, #dff0ff 0%, #eef6ff 52%, #f8fbff 100%) !important;
 }
 
 html[data-display-mode="classical"] .helix-orbit-ring {
-    border-color: rgba(184, 50, 30, 0.2) !important;
+    border-color: rgba(2, 132, 199, 0.16) !important;
 }
 
 html[data-display-mode="classical"] .helix-orbit-node {
-    background: #b8321e !important;
-    box-shadow: 0 0 12px rgba(184, 50, 30, 0.45) !important;
+    background: #0284c7 !important;
+    box-shadow: 0 0 10px rgba(2, 132, 199, 0.38) !important;
 }
 
 html[data-display-mode="classical"] .helix-grid-floor {
     background-image:
-        linear-gradient(rgba(28, 24, 20, 0.065) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(28, 24, 20, 0.065) 1px, transparent 1px) !important;
+        linear-gradient(rgba(2, 132, 199, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(2, 132, 199, 0.06) 1px, transparent 1px) !important;
 }
 
 html[data-display-mode="classical"] .helix-beam {
-    opacity: 0.14 !important;
+    opacity: 0.08 !important;
 }
 
 html[data-display-mode="classical"] .helix-bg-vignette {
     background:
-        radial-gradient(ellipse at center, transparent 58%, rgba(62, 46, 26, 0.16) 100%) !important;
+        radial-gradient(ellipse at center, transparent 62%, rgba(2, 132, 199, 0.09) 100%) !important;
 }
 
 /* Smooth global theme switch transition */
@@ -21502,19 +21515,16 @@ body,
     transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
 }
 
-/* Borderless frosted liquid-glass refraction across Classical Day & Night modes */
+/* Clean sky-tinted frosted surfaces in Day Mode */
 html[data-display-mode="classical"] .liquid-glass,
 html[data-display-mode="classical"] .liquid-glass-pill,
 html[data-display-mode="classical"] .liquid-glass-pill--top {
-    background: rgba(255, 250, 242, 0.64) !important;
-    backdrop-filter: blur(24px) saturate(195%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(195%) !important;
-    border: none !important;
-    color: #1c1814 !important;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.92),
-        inset 0 -1px 0 rgba(28, 24, 20, 0.05),
-        0 12px 32px rgba(28, 24, 20, 0.09) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(20px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+    border: 1px solid rgba(2, 132, 199, 0.14) !important;
+    color: #0f172a !important;
+    box-shadow: 0 10px 26px rgba(2, 132, 199, 0.08) !important;
 }
 
 html[data-display-mode="classical"] .aceternity-spotlight,
@@ -21534,18 +21544,16 @@ html[data-display-mode="classical"] .popular-ember-banner,
 html[data-display-mode="classical"] .upcoming-radar-banner,
 html[data-display-mode="classical"] .helix-sidebar,
 html[data-display-mode="classical"] footer {
-    background: rgba(255, 249, 240, 0.72) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
     background-image: none !important;
-    backdrop-filter: blur(24px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
-    border: none !important;
-    color: #1c1814 !important;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.88),
-        0 14px 34px rgba(28, 24, 20, 0.08) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    border: 1px solid rgba(2, 132, 199, 0.14) !important;
+    color: #0f172a !important;
+    box-shadow: 0 10px 28px rgba(2, 132, 199, 0.08) !important;
 }
 
-/* Force-theme dark Tailwind utility surfaces globally in Classical Day (borderless warm frosted washi) */
+/* Force-theme dark Tailwind utility surfaces globally in Sky-Blue Day */
 html[data-display-mode="classical"] [class*="bg-[#0"],
 html[data-display-mode="classical"] [class*="bg-[#1"],
 html[data-display-mode="classical"] [class*="bg-[#2"],
@@ -21574,38 +21582,38 @@ html[data-display-mode="classical"] .franchise-timeline__list article,
 html[data-display-mode="classical"] .home-feature-story,
 html[data-display-mode="classical"] .genre-hero,
 html[data-display-mode="classical"] .franchise-page__catalog-head {
-    background: rgba(252, 245, 232, 0.78) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
     background-image: none !important;
-    border-color: transparent !important;
-    color: #1c1814 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 8px 22px rgba(28, 24, 20, 0.05) !important;
+    border-color: rgba(2, 132, 199, 0.14) !important;
+    color: #0f172a !important;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.07) !important;
 }
 
-/* Soft translucent pill/card fills in Classical Day (avoid invisible white-on-cream) */
+/* Soft translucent pill/card fills in Sky-Blue Day */
 html[data-display-mode="classical"] [class*="bg-white/["],
 html[data-display-mode="classical"] .bg-white\/5,
 html[data-display-mode="classical"] .bg-white\/10 {
-    background-color: rgba(28, 24, 20, 0.055) !important;
+    background-color: rgba(2, 132, 199, 0.07) !important;
 }
 
-/* Soften stray hard borders globally in Classical Day */
+/* Soften stray hard borders globally in Sky-Blue Day */
 html[data-display-mode="classical"] [class*="border-white/"],
 html[data-display-mode="classical"] [class*="border-neutral-"],
 html[data-display-mode="classical"] [class*="border-[#ffd700]"] {
-    border-color: rgba(28, 24, 20, 0.09) !important;
+    border-color: rgba(2, 132, 199, 0.16) !important;
 }
 
-/* Navbar crisp ink legibility in Classical Day */
+/* Navbar crisp ink legibility in Sky-Blue Day */
 html[data-display-mode="classical"] nav a,
 html[data-display-mode="classical"] nav button,
 html[data-display-mode="classical"] .nav-digest-bell,
 html[data-display-mode="classical"] .nav-profile-label {
-    color: #241d17 !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] nav a:hover,
 html[data-display-mode="classical"] nav button:hover {
-    color: #b8321e !important;
+    color: #0284c7 !important;
 }
 
 html[data-display-mode="classical"] nav a span.text-\[\#ffd700\],
@@ -21614,33 +21622,33 @@ html[data-display-mode="classical"] .text-amber-300,
 html[data-display-mode="classical"] .text-amber-400,
 html[data-display-mode="classical"] .text-yellow-300,
 html[data-display-mode="classical"] .text-yellow-400 {
-    color: #b8321e !important;
+    color: #0284c7 !important;
 }
 
 html[data-display-mode="classical"] nav input,
 html[data-display-mode="classical"] input,
 html[data-display-mode="classical"] textarea,
 html[data-display-mode="classical"] select {
-    background: rgba(28, 24, 20, 0.06) !important;
-    border-color: transparent !important;
-    color: #1c1814 !important;
+    background: rgba(2, 132, 199, 0.06) !important;
+    border-color: rgba(2, 132, 199, 0.18) !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] nav input::placeholder,
 html[data-display-mode="classical"] input::placeholder,
 html[data-display-mode="classical"] textarea::placeholder {
-    color: #6b5f50 !important;
+    color: #64748b !important;
 }
 
 html[data-display-mode="classical"] .nav-profile-trigger {
-    background: rgba(252, 246, 236, 0.94) !important;
-    border: none !important;
-    color: #1c1814 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(2, 132, 199, 0.18) !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .tape-end-strap {
-    background: rgba(28, 24, 20, 0.07) !important;
-    color: #1c1814 !important;
+    background: rgba(2, 132, 199, 0.08) !important;
+    color: #0f172a !important;
     border: none !important;
 }
 
@@ -21650,49 +21658,49 @@ html[data-display-mode="classical"] [class*="text-neutral-2"],
 html[data-display-mode="classical"] [class*="text-slate-1"],
 html[data-display-mode="classical"] [class*="text-slate-2"],
 html[data-display-mode="classical"] [class*="text-white/"] {
-    color: #1c1814 !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .text-neutral-300,
 html[data-display-mode="classical"] .text-neutral-400,
 html[data-display-mode="classical"] .text-slate-300,
 html[data-display-mode="classical"] .text-slate-400 {
-    color: #4f463b !important;
+    color: #334155 !important;
 }
 
 html[data-display-mode="classical"] .text-neutral-500,
 html[data-display-mode="classical"] .text-neutral-600 {
-    color: #6b5f50 !important;
+    color: #64748b !important;
 }
 
 html[data-display-mode="classical"] .app-dropdown > button {
-    background: rgba(28, 24, 20, 0.06) !important;
-    border: none !important;
-    color: #1c1814 !important;
+    background: rgba(2, 132, 199, 0.08) !important;
+    border: 1px solid rgba(2, 132, 199, 0.16) !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .home-rail__link,
 html[data-display-mode="classical"] .home-rail__actions > button,
 html[data-display-mode="classical"] .franchise-detail__back,
 html[data-display-mode="classical"] .franchise-ranking__controls > a {
-    background: rgba(28, 24, 20, 0.06) !important;
-    border: none !important;
-    color: #1c1814 !important;
+    background: rgba(2, 132, 199, 0.08) !important;
+    border: 1px solid rgba(2, 132, 199, 0.14) !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .tracker-card__summary p,
 html[data-display-mode="classical"] .season-poll__title strong,
 html[data-display-mode="classical"] .franchise-ranking__grid h3,
 html[data-display-mode="classical"] .franchise-detail__stats strong {
-    color: #1c1814 !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .helix-dot-brand {
-    background-image: radial-gradient(rgba(184, 50, 30, 0.34) 1.6px, transparent 1.7px) !important;
-    -webkit-text-stroke: 1px rgba(28, 24, 20, 0.12) !important;
+    background-image: radial-gradient(rgba(2, 132, 199, 0.34) 1.6px, transparent 1.7px) !important;
+    -webkit-text-stroke: 1px rgba(15, 23, 42, 0.1) !important;
 }
 
-/* Preserve white typography strictly over dark photographic hero scrims */
+/* Preserve white typography strictly over dark photographic hero scrims & bento media */
 html[data-display-mode="classical"] .hero-shell h1,
 html[data-display-mode="classical"] .hero-shell p,
 html[data-display-mode="classical"] .hero-shell .hero-meta,
@@ -21703,8 +21711,12 @@ html[data-display-mode="classical"] .manga-detail-hero p,
 html[data-display-mode="classical"] .franchise-detail__hero h1,
 html[data-display-mode="classical"] .franchise-detail__hero p,
 html[data-display-mode="classical"] .public-profile-hero h1,
-html[data-display-mode="classical"] .public-profile-hero p {
-    color: #ffffff !important;
+html[data-display-mode="classical"] .public-profile-hero p,
+html[data-display-mode="classical"] .helix-bento-media h2,
+html[data-display-mode="classical"] .helix-bento-media h3,
+html[data-display-mode="classical"] .helix-bento-media p,
+html[data-display-mode="classical"] .helix-bento-media span {
+    color: #f8fafc !important;
 }
 
 /* Makimono wooden/brass scroll rod crown for Log Book dialog */
@@ -21715,7 +21727,7 @@ html[data-display-mode="classical"] .public-profile-hero p {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* Smoky-gray frosted cards (balanced tint prevents color aberration, keeps backdrop crisp) */
+/* Smoky-gray frosted cards in Dark Mode */
 .media-progress,
 .digest-hero,
 .digest-notifications,
@@ -21741,7 +21753,7 @@ html[data-display-mode="classical"] .public-profile-hero p {
         0 16px 38px rgba(0, 0, 0, 0.36) !important;
 }
 
-/* Full rich backing on EVERY dropdown, sidebar, search panel & dialog (ZERO bleed-through transparency!) */
+/* Full rich backing on EVERY dropdown, sidebar, search panel & dialog */
 .helix-sidebar,
 .nav-profile-dropdown,
 .app-dropdown__menu,
@@ -21781,9 +21793,10 @@ html[data-display-mode="classical"] .tracker-card,
 html[data-display-mode="classical"] .franchise-page__grid > a,
 html[data-display-mode="classical"] .franchise-detail__stats,
 html[data-display-mode="classical"] .franchise-timeline__list article {
-    background: linear-gradient(145deg, rgba(248, 245, 238, 0.88), rgba(238, 233, 224, 0.82)) !important;
-    color: #1c1814 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 30px rgba(28, 24, 20, 0.08) !important;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(240, 249, 255, 0.92)) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(2, 132, 199, 0.14) !important;
+    box-shadow: 0 10px 26px rgba(2, 132, 199, 0.08) !important;
 }
 
 html[data-display-mode="classical"] .helix-sidebar,
@@ -21795,9 +21808,10 @@ html[data-display-mode="classical"] .tracker-editor-modal,
 html[data-display-mode="classical"] .quick-roadmap,
 html[data-display-mode="classical"] .media-entry-dialog,
 html[data-display-mode="classical"] .home-progress-editor > form {
-    background: linear-gradient(160deg, rgba(250, 246, 238, 0.97), rgba(240, 235, 225, 0.96)) !important;
-    color: #1c1814 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 48px rgba(28, 24, 20, 0.16) !important;
+    background: rgba(255, 255, 255, 0.97) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(2, 132, 199, 0.18) !important;
+    box-shadow: 0 18px 42px rgba(2, 132, 199, 0.14) !important;
 }
 
 html[data-display-mode="classical"] .app-dropdown__menu button,
@@ -21805,18 +21819,18 @@ html[data-display-mode="classical"] .digest-news h3,
 html[data-display-mode="classical"] .digest-notifications h2,
 html[data-display-mode="classical"] .voice-detail-hero h1,
 html[data-display-mode="classical"] .home-progress-editor h2 {
-    color: #1c1814 !important;
+    color: #0f172a !important;
 }
 
 html[data-display-mode="classical"] .app-dropdown__menu button:hover {
-    background: rgba(184, 50, 30, 0.12) !important;
-    color: #b8321e !important;
+    background: rgba(2, 132, 199, 0.12) !important;
+    color: #0284c7 !important;
 }
 
 html[data-display-mode="classical"] .helix-counter {
-    background: rgba(28, 24, 20, 0.08) !important;
+    background: rgba(2, 132, 199, 0.08) !important;
     border: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
 }
 
 html[data-display-mode="classical"] .helix-counter input[type="number"],
@@ -21864,4 +21878,1025 @@ html[data-display-mode="classical"] .profile-viewing-breakdown > div > button st
         backdrop-filter: blur(12px) saturate(140%) !important;
         -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
     }
+}
+
+/* ==========================================================================
+   Sakuga VFX Web Components Tokens & Host Layout
+   ========================================================================== */
+:root {
+  --sk-ink: #f4f4f8;
+  --sk-card: rgba(16, 16, 24, 0.92);
+  --sk-fill: rgba(24, 24, 34, 0.95);
+  --sk-soft: rgba(255, 255, 255, 0.08);
+  --sk-dim: #a1a1b5;
+  --sk-sh: rgba(0, 0, 0, 0.55);
+  --sk-track: rgba(255, 255, 255, 0.16);
+  --sk-pri: var(--helix-active-accent, #ffd700);
+  --sk-pri-ink: #0b0b10;
+  --sk-on-pri: #0b0b10;
+  --sk-acc: var(--helix-aura-accent, var(--helix-active-accent, #ffd700));
+  --sk-tick: var(--helix-active-accent, #ffd700);
+  --sk-btn-line: rgba(255, 255, 255, 0.22);
+  --sk-btn-sh: rgba(0, 0, 0, 0.48);
+  --sk-alt-line: rgba(255, 255, 255, 0.16);
+  --sk-alt-sh: rgba(0, 0, 0, 0.4);
+  --sk-bw: 1.5px;
+  --sk-r: 12px;
+}
+
+html[data-display-mode="classical"] {
+  --sk-ink: #1c1814;
+  --sk-card: rgba(249, 245, 236, 0.95);
+  --sk-fill: rgba(242, 236, 224, 0.96);
+  --sk-soft: rgba(28, 24, 20, 0.07);
+  --sk-dim: #574f45;
+  --sk-sh: rgba(28, 24, 20, 0.22);
+  --sk-track: rgba(28, 24, 20, 0.18);
+  --sk-pri-ink: #141210;
+  --sk-on-pri: #ffffff;
+  --sk-btn-line: rgba(28, 24, 20, 0.28);
+  --sk-btn-sh: rgba(28, 24, 20, 0.16);
+  --sk-alt-line: rgba(28, 24, 20, 0.18);
+  --sk-alt-sh: rgba(28, 24, 20, 0.1);
+}
+
+html.is-winter-season {
+  --sk-acc: #bae6fd;
+  --sk-tick: #e0f2fe;
+}
+
+html.is-winter-season .helix-page-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 18% 0%, rgba(186, 230, 253, 0.07), transparent 45%),
+              radial-gradient(circle at 86% 10%, rgba(224, 242, 254, 0.05), transparent 40%);
+}
+
+/* Keep margin around <sakuga-toggle> so its splash canvas never clips */
+.sakuga-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.sakuga-select-host {
+  display: inline-flex;
+  align-items: center;
+  min-width: 140px;
+}
+
+.sakuga-select-host sakuga-select {
+  width: 100%;
+  min-height: 40px;
+  font-family: "Montserrat", "Inter", sans-serif;
+}
+
+/* ==========================================================================
+   Hero Sumi-e Brush Strokes & Animated Pixel Sprites
+   ========================================================================== */
+.hero-sumi-frame {
+  width: min(360px, 78%);
+  margin-bottom: 10px;
+  color: var(--helix-active-accent, #ffd700);
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.hero-sumi-stroke {
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-pixel-sprite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Emakimono Profile Scroll Banner & Chain Unlocks
+   ========================================================================== */
+.emakimono-scroll {
+  border-top: 2px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+}
+
+.emakimono-roller {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(90deg, #1b1612 0%, #57412e 48%, #221b16 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 0, 0.28);
+}
+
+.emakimono-roller--left { left: 0; }
+.emakimono-roller--right { right: 0; }
+
+.emakimono-scroll__scrim {
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 12, 0.92) 0%,
+    rgba(8, 8, 12, 0.56) 44%,
+    rgba(8, 8, 12, 0.26) 100%
+  );
+  pointer-events: none;
+}
+
+.emakimono-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: "Montserrat", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #f8f8fc;
+  background: rgba(10, 10, 16, 0.78);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.emakimono-chain-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.emakimono-locked-tile {
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+/* ==========================================================================
+   LeetCode-Style Activity Heatmap Grid
+   ========================================================================== */
+.helix-activity-panel {
+  background: rgba(12, 12, 18, 0.84);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-display-mode="classical"] .helix-activity-panel {
+  background: rgba(248, 244, 236, 0.9);
+  border-color: rgba(28, 24, 20, 0.14);
+}
+
+.helix-heatmap-grid {
+  display: inline-flex;
+  gap: 4px;
+  min-width: max-content;
+}
+
+.helix-heatmap-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.helix-heatmap-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: transform 140ms ease-out;
+}
+
+.helix-heatmap-cell:hover {
+  transform: scale(1.25);
+}
+
+.helix-heatmap-cell[data-level="1"] { background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 28%, transparent); }
+.helix-heatmap-cell[data-level="2"] { background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 50%, transparent); }
+.helix-heatmap-cell[data-level="3"] { background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 74%, transparent); }
+.helix-heatmap-cell[data-level="4"] { background: var(--helix-active-accent, #ffd700); }
+
+/* ==========================================================================
+   High-Contrast Frosted Glass Scrims & Watchlist/Favourites Density Polish
+   ========================================================================== */
+.hero-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 7, 12, 0.92) 0%,
+    rgba(7, 7, 12, 0.68) 46%,
+    rgba(7, 7, 12, 0.22) 100%
+  ),
+  linear-gradient(
+    0deg,
+    rgba(7, 7, 12, 0.94) 0%,
+    rgba(7, 7, 12, 0.28) 48%,
+    rgba(7, 7, 12, 0.36) 100%
+  ) !important;
+}
+
+.tracker-card {
+  gap: 14px;
+  padding: 14px;
+  background: rgba(12, 12, 18, 0.86) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+}
+
+.tracker-card__summary {
+  background: rgba(8, 8, 12, 0.56);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 640px) {
+  .helix-heatmap-cell {
+    width: 10px;
+    height: 10px;
+  }
+  .tracker-card {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helix-cursor-sparks {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Traditional Japanese Paper Scroll (Emakimono) Game UI System
+   (Replaces generic AI-slop rounded-3xl glass-on-glass stacking)
+   ========================================================================== */
+:root {
+  --scroll-bg: #141210;
+  --scroll-surface: #1b1815;
+  --scroll-plaque-bg: #221e1a;
+  --scroll-ink: #f4efe6;
+  --scroll-muted: #c2b8a8;
+  --scroll-rule: rgba(244, 239, 230, 0.14);
+  --scroll-hanko: #c83e2b;
+  --scroll-hanko-ink: #fffaf4;
+  --scroll-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+html[data-display-mode="classical"] {
+  --scroll-bg: #f3ecde;
+  --scroll-surface: #faf5ea;
+  --scroll-plaque-bg: #ebe1ce;
+  --scroll-ink: #1e1914;
+  --scroll-muted: #594f43;
+  --scroll-rule: rgba(30, 25, 20, 0.18);
+  --scroll-hanko: #b8321e;
+  --scroll-hanko-ink: #fffcf7;
+  --scroll-shadow: 0 10px 26px rgba(28, 22, 16, 0.14);
+}
+
+.scroll-panel {
+  position: relative;
+  border-radius: 10px;
+  background: var(--scroll-bg);
+  color: var(--scroll-ink);
+  border: 1px solid var(--scroll-rule);
+  box-shadow: var(--scroll-shadow);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.scroll-panel--hero {
+  border-radius: 8px;
+  border-top: 2px solid color-mix(in srgb, var(--helix-active-accent, #ffd700) 42%, var(--scroll-rule));
+  border-bottom: 2px solid color-mix(in srgb, var(--helix-active-accent, #ffd700) 42%, var(--scroll-rule));
+}
+
+.scroll-plaque {
+  border-radius: 6px;
+  background: var(--scroll-plaque-bg);
+  border: 1px solid var(--scroll-rule);
+  color: var(--scroll-ink);
+}
+
+.scroll-plaque.is-active {
+  background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 14%, var(--scroll-plaque-bg));
+  border-color: var(--helix-active-accent, #ffd700);
+}
+
+.scroll-tag {
+  border-radius: 4px;
+  background: var(--scroll-plaque-bg);
+  color: var(--scroll-ink);
+  border: 1px solid var(--scroll-rule);
+}
+
+.hanko-seal {
+  border-radius: 3px;
+  background: var(--scroll-hanko);
+  color: var(--scroll-hanko-ink);
+  border: 1px solid rgba(255, 250, 244, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.scroll-meter-track {
+  border-radius: 2px;
+  background: rgba(244, 239, 230, 0.14);
+  border: 1px solid var(--scroll-rule);
+}
+
+.scroll-action-btn {
+  border-radius: 6px;
+  background: rgba(14, 12, 10, 0.84);
+  color: #f6f1e7;
+  border: 1px solid rgba(244, 239, 230, 0.26);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.scroll-action-btn:hover {
+  border-color: var(--helix-active-accent, #ffd700);
+}
+
+.scroll-ledger-bar {
+  border-top: 1px solid var(--scroll-rule);
+}
+
+.scroll-ledger-divider {
+  border-left: 1px solid var(--scroll-rule);
+}
+
+html[data-display-mode="classical"] .scroll-panel h1,
+html[data-display-mode="classical"] .scroll-panel h2,
+html[data-display-mode="classical"] .scroll-panel h3,
+html[data-display-mode="classical"] .scroll-panel strong {
+  color: var(--scroll-ink) !important;
+}
+
+html[data-display-mode="classical"] .scroll-panel .text-neutral-200,
+html[data-display-mode="classical"] .scroll-panel .text-neutral-300,
+html[data-display-mode="classical"] .scroll-panel .text-neutral-400 {
+  color: var(--scroll-muted) !important;
+}
+
+/* Override global horizontal overflow safety */
+html,
+body,
+#root,
+.helix-page-shell {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+@media (max-width: 640px) {
+  .scroll-panel {
+    border-radius: 8px;
+  }
+  .emakimono-roller {
+    width: 8px;
+  }
+}
+
+/* ==========================================================================
+   Live-Inspection Refinements (proportional sakuga controls & layout polish)
+   ========================================================================== */
+:root {
+  --sk-btn-line: rgba(244, 239, 230, 0.2);
+  --sk-btn-sh: rgba(0, 0, 0, 0.28);
+  --sk-alt-line: rgba(244, 239, 230, 0.14);
+  --sk-alt-sh: rgba(0, 0, 0, 0.22);
+  --sk-bw: 1px;
+  --sk-r: 8px;
+}
+
+.sakuga-toggle-wrap {
+  width: 58px;
+  height: 30px;
+  padding: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.sakuga-toggle-wrap sakuga-toggle {
+  transform: scale(0.54);
+  transform-origin: center center;
+  flex-shrink: 0;
+}
+
+.hero-sumi-frame {
+  width: min(260px, 68%);
+  margin: 4px 0 12px;
+  opacity: 0.78;
+}
+
+.hero-sumi-stroke {
+  height: 9px;
+}
+
+.tracker-toolbar__sort {
+  gap: 8px;
+}
+
+.tracker-status-tabs {
+  padding-inline-end: 16px;
+}
+
+@media (max-width: 640px) {
+  .tracker-search-box {
+    flex-wrap: nowrap;
+  }
+  .tracker-search-box small,
+  .tracker-search-box span {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+/* Day-mode (Classical washi paper) high-contrast fixes for Homepage & Nav */
+html[data-display-mode="classical"] .home-quote-card,
+html[data-display-mode="classical"] .home-fact-card,
+html[data-display-mode="classical"] .home-discovery-pulse,
+html[data-display-mode="classical"] .home-pulse-card {
+  background: #f5efe2 !important;
+  color: #1c1814 !important;
+  border-color: rgba(28, 24, 20, 0.16) !important;
+}
+
+html[data-display-mode="classical"] .home-quote-card *,
+html[data-display-mode="classical"] .home-fact-card *,
+html[data-display-mode="classical"] .home-pulse-card * {
+  color: #1c1814 !important;
+}
+
+html[data-display-mode="classical"] .home-toolkit-card,
+html[data-display-mode="classical"] .helix-feature-card,
+html[data-display-mode="classical"] .home-feature-card {
+  background: #f7f1e5 !important;
+  color: #1c1814 !important;
+  border-color: rgba(28, 24, 20, 0.16) !important;
+}
+
+html[data-display-mode="classical"] .home-toolkit-card h2,
+html[data-display-mode="classical"] .home-toolkit-card h3,
+html[data-display-mode="classical"] .home-toolkit-card p {
+  color: #1c1814 !important;
+}
+
+.nav-profile-dropdown {
+  padding-inline: 12px;
+}
+
+/* ==========================================================================
+   Custom AnimeOrbit Dropdown & Sliding Switch Controls (replaces sakuga-*)
+   ========================================================================== */
+.helix-dropdown-trigger {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Montserrat", "Inter", sans-serif;
+  background: var(--scroll-plaque-bg, #1c1a22);
+  color: var(--scroll-ink, #f4f4f8);
+  border: 1px solid var(--scroll-rule, rgba(255, 255, 255, 0.14));
+  transition: border-color 150ms ease, background 150ms ease;
+  cursor: pointer;
+}
+
+.helix-dropdown-trigger:hover:not(:disabled) {
+  border-color: var(--helix-active-accent, #ffd700);
+}
+
+.helix-dropdown-menu {
+  background: var(--scroll-surface, #16141c);
+  border: 1px solid var(--scroll-rule, rgba(255, 255, 255, 0.16));
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
+}
+
+.helix-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.helix-switch__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.helix-switch.is-on.is-sky .helix-switch__track {
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+.helix-switch.is-on.is-frost .helix-switch__track {
+  background: #0ea5e9;
+  border-color: #bae6fd;
+}
+
+.helix-switch__thumb {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  margin-left: 0;
+  background: #16151c;
+  color: #facc15;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+
+.helix-switch.is-on .helix-switch__thumb {
+  margin-left: auto;
+  background: #ffffff;
+  color: #0284c7;
+}
+
+.helix-switch__label {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: "Montserrat", sans-serif;
+  color: var(--scroll-ink, #f4efe6);
+}
+
+/* ==========================================================================
+   Global Sky-Blue Day Mode Theme (replaces beige/hardcoded dark overlays)
+   ========================================================================== */
+html[data-display-mode="classical"] {
+  --scroll-bg: #ffffff;
+  --scroll-surface: #f4f9ff;
+  --scroll-plaque-bg: #e8f3ff;
+  --scroll-ink: #0f172a;
+  --scroll-muted: #475569;
+  --scroll-rule: rgba(14, 116, 144, 0.18);
+  --scroll-hanko: #0284c7;
+  --scroll-hanko-ink: #ffffff;
+  --scroll-shadow: 0 10px 28px rgba(2, 132, 199, 0.12);
+  --helix-sky-accent: #0284c7;
+}
+
+html[data-display-mode="classical"] body,
+html[data-display-mode="classical"] #root,
+html[data-display-mode="classical"] .helix-page-shell {
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 38%, #f8fafc 100%) !important;
+  color: #0f172a !important;
+}
+
+html[data-display-mode="classical"] nav > div,
+html[data-display-mode="classical"] .frosted-liquid,
+html[data-display-mode="classical"] .helix-activity-panel {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0f172a !important;
+  border-color: rgba(2, 132, 199, 0.18) !important;
+}
+
+html[data-display-mode="classical"] .hero-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(240, 249, 255, 0.94) 0%,
+    rgba(240, 249, 255, 0.72) 48%,
+    rgba(224, 242, 254, 0.18) 100%
+  ),
+  linear-gradient(
+    0deg,
+    rgba(240, 249, 255, 0.96) 0%,
+    rgba(240, 249, 255, 0.25) 45%,
+    rgba(224, 242, 254, 0.4) 100%
+  ) !important;
+}
+
+html[data-display-mode="classical"] .hero-content h1,
+html[data-display-mode="classical"] .hero-content p,
+html[data-display-mode="classical"] .hero-meta,
+html[data-display-mode="classical"] .scroll-panel .text-white,
+html[data-display-mode="classical"] .tracker-card,
+html[data-display-mode="classical"] .tracker-card * {
+  color: #0f172a !important;
+}
+
+html[data-display-mode="classical"] .tracker-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(2, 132, 199, 0.16) !important;
+}
+
+html[data-display-mode="classical"] .tracker-card__summary {
+  background: #e8f3ff !important;
+}
+
+html[data-display-mode="classical"] footer {
+  background: rgba(224, 242, 254, 0.85) !important;
+  border-top: 1px solid rgba(2, 132, 199, 0.18) !important;
+  color: #334155 !important;
+}
+
+/* ==========================================================================
+   8-Tier Profile Aura Halos (Distinct Colors & Geometry)
+   ========================================================================== */
+.helix-aura-avatar.is-kitsune .helix-aura-ring {
+  border-color: #2dd4bf #a78bfa #2dd4bf #a78bfa !important;
+}
+
+.helix-aura-avatar.is-raijin .helix-aura-ring {
+  border-style: dashed !important;
+  border-color: #38bdf8 #fef08a #38bdf8 #fef08a !important;
+  animation-duration: 3.2s !important;
+}
+
+.helix-aura-avatar.is-supernova .helix-aura-ring {
+  background: conic-gradient(from 0deg, #c084fc, #22d3ee, #fbbf24, #c084fc) !important;
+  padding: 2px;
+  border: 0 !important;
+  animation-duration: 5.5s !important;
+}
+
+/* ==========================================================================
+   Compact Mobile Movie-Frame Horizontal Scrolls
+   ========================================================================== */
+@media (max-width: 767px) {
+  .anime-row-arrows,
+  .helix-row-arrows {
+    position: static !important;
+    display: inline-flex !important;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .anime-row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .anime-row-track > *,
+  .helix-row-track > * {
+    flex: 0 0 132px !important;
+    max-width: 132px !important;
+  }
+}
+
+/* Profile Compact Tab Switcher */
+.profile-tab-bar {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--scroll-plaque-bg);
+  border: 1px solid var(--scroll-rule);
+}
+
+.profile-tab-btn {
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: "Montserrat", sans-serif;
+  color: var(--scroll-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+
+.profile-tab-btn.is-active {
+  background: var(--scroll-bg);
+  color: var(--scroll-ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+/* ==========================================================================
+   Portaled Dropdowns, Monochrome Rank Seals, Double-Helix Apex & Mobile Strips
+   ========================================================================== */
+.helix-dropdown-portal {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.helix-dropdown-portal > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--scroll-ink, #f4efe6);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Montserrat", "Inter", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.helix-dropdown-portal > button:hover,
+.helix-dropdown-portal > button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--helix-active-accent, #ffd700) 16%, transparent);
+}
+
+.helix-rank-badge[data-active="true"] {
+  color: var(--aura-primary, var(--helix-active-accent, #ffd700));
+  filter: drop-shadow(0 0 6px var(--aura-glow, rgba(255, 215, 0, 0.35)));
+}
+
+/* Counter-rotating Double-Helix Rings for 2,400h Apex (Helix Overdrive) */
+.helix-aura-avatar.is-helix-overdrive .helix-aura-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  border-top-color: #dc2626;
+  border-bottom-color: #dc2626;
+  animation: helix-spin-cw 2.8s linear infinite;
+}
+
+.helix-aura-avatar.is-helix-overdrive .helix-aura-ring-counter {
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  border-left-color: #a855f7;
+  border-right-color: #a855f7;
+  animation: helix-spin-ccw 3.4s linear infinite;
+}
+
+@keyframes helix-spin-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes helix-spin-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+/* Clean Mobile Movie-Frame Film Strips (no clunky side arrow bars) */
+@media (max-width: 767px) {
+  .film-strip__btn {
+    display: none !important;
+  }
+
+  .film-strip__body {
+    padding-inline: 0 !important;
+  }
+
+  .film-strip__viewport.catalog-row {
+    padding-inline: 12px !important;
+    gap: 10px !important;
+  }
+
+  .film-strip__viewport.catalog-row .catalog-row__item {
+    flex: 0 0 132px !important;
+    width: 132px !important;
+    min-width: 132px !important;
+  }
+
+  .film-strip__viewport.catalog-row .catalog-row__more {
+    flex: 0 0 132px !important;
+    width: 132px !important;
+    min-width: 132px !important;
+  }
+
+  .home-rail__link span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helix-aura-avatar.is-helix-overdrive .helix-aura-ring,
+  .helix-aura-avatar.is-helix-overdrive .helix-aura-ring-counter {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   3-Section Game Menu, Protected Media Overlays, Scroll Reveal & Polish
+   ========================================================================== */
+.helix-game-menu {
+  background: var(--scroll-surface, #16141a);
+  color: var(--scroll-ink, #f4efe6);
+  border: 1px solid var(--scroll-rule, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+}
+
+.helix-game-menu__section {
+  background: var(--scroll-plaque-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--scroll-rule, rgba(255, 255, 255, 0.08));
+}
+
+.helix-game-menu__aura {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--scroll-muted, #a1a1aa);
+  border: 1px solid transparent;
+}
+
+.helix-game-menu__aura.is-active {
+  color: var(--aura-primary, #ffd700);
+  border-color: var(--aura-primary, #ffd700);
+  background: color-mix(in srgb, var(--aura-primary, #ffd700) 14%, transparent);
+  filter: drop-shadow(0 0 6px var(--aura-glow, rgba(255, 215, 0, 0.3)));
+}
+
+.helix-game-menu__link {
+  color: var(--scroll-ink, #f4efe6);
+}
+
+.helix-game-menu__link:hover {
+  background: var(--scroll-plaque-bg, rgba(255, 255, 255, 0.08));
+}
+
+.helix-game-menu__link:hover .helix-icon-nudge {
+  transform: translateX(2px) scale(1.08);
+  color: var(--helix-active-accent, #0284c7);
+}
+
+.helix-icon-nudge {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+}
+
+.helix-game-menu__link--danger {
+  color: #dc2626 !important;
+}
+
+html[data-display-mode="classical"] .helix-game-menu__link--danger {
+  color: #b91c1c !important;
+}
+
+.helix-game-menu__link--danger:hover {
+  background: rgba(220, 38, 38, 0.12) !important;
+}
+
+/* Keep crisp white text over dark image overlays in BOTH Night & Sky-Blue Day modes */
+html[data-display-mode="classical"] .helix-bento-media,
+html[data-display-mode="classical"] .helix-bento-media h2,
+html[data-display-mode="classical"] .helix-bento-media h3,
+html[data-display-mode="classical"] .helix-bento-media p,
+html[data-display-mode="classical"] .helix-bento-media span,
+html[data-display-mode="classical"] .helix-keep-light,
+html[data-display-mode="classical"] .helix-keep-light span {
+  color: #f8fafc !important;
+}
+
+html[data-display-mode="classical"] .helix-keep-light {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* High-contrast Log Out button in both themes */
+.helix-logout-btn {
+  background: rgba(220, 38, 38, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+}
+
+.helix-logout-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+html[data-display-mode="classical"] .helix-logout-btn {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+html[data-display-mode="classical"] .helix-logout-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Ghost-of-Tsushima-style vertical scroll emerge/fade */
+.helix-scroll-emerge {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.helix-scroll-emerge.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helix-scroll-emerge {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Full-width smooth horizontal film strips */
+.film-strip {
+  width: 100%;
+  max-width: 100%;
+}
+
+.film-strip__viewport {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   Aceternity-Style Shimmer Pill, Global Trash Surface & Clean Load-More Polish
+   ========================================================================== */
+.aceternity-pill {
+  position: relative;
+  overflow: hidden;
+  background: rgba(20, 20, 28, 0.76);
+  color: #f4f4f8;
+  border: 1px solid color-mix(in srgb, var(--pill-accent, #38bdf8) 38%, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 160ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.aceternity-pill:hover {
+  border-color: var(--pill-accent, #38bdf8);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--pill-accent, #38bdf8) 26%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+html[data-display-mode="classical"] .aceternity-pill {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  border-color: color-mix(in srgb, var(--pill-accent, #0284c7) 42%, rgba(15, 23, 42, 0.12));
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12);
+}
+
+/* Align Favorites Trash panel cleanly with global frosted surface */
+.favorite-trash {
+  border-radius: 16px;
+  background: rgba(18, 20, 26, 0.86);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 16px;
+}
+
+html[data-display-mode="classical"] .favorite-trash {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  border-color: rgba(2, 132, 199, 0.16);
+}
+
+/* Interactive Halftone Dot-Matrix Footer Wordmark */
+.helix-dot-brand--interactive {
+  position: relative;
+  background-image:
+    radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), rgba(255, 215, 0, 0.85), rgba(255, 215, 0, 0.16) 55%, transparent 100%),
+    radial-gradient(rgba(255, 255, 255, 0.24) 1.5px, transparent 1.6px);
+  background-size: 100% 100%, 6px 6px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 180ms ease;
+}
+
+/* Force single refined dark obsidian theme (Day Mode removed cleanly) */
+html[data-display-mode="classical"] body {
+  background: #07070c !important;
+  color: #f4f4f8 !important;
 }

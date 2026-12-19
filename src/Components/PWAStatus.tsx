@@ -88,11 +88,35 @@ const PWAStatus: React.FC = () => {
   };
 
   const isUpdate = Boolean(updateRegistration);
-  return <aside className="pwa-status" role="status" aria-live="polite">
-    <div>{isUpdate ? <RefreshCw size={16} /> : <img src="/pwa-icon-192.png" alt="" aria-hidden="true" />}<span><b>{isUpdate ? "Anime Helix update ready" : "Install Anime Helix"}</b><small>{isUpdate ? "Reload once to use the newest version." : "Add it to your device."}</small></span></div>
-    <button type="button" onClick={isUpdate ? update : () => void install()}>{isUpdate ? "Update" : "Install"}</button>
-    <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss"><X size={15} /></button>
-  </aside>;
+  return (
+    <aside
+      className="pwa-status frosted-liquid !rounded-2xl !border !border-[#ffd700]/25 !bg-[#12121a]/95 !shadow-2xl"
+      role="status"
+      aria-live="polite"
+    >
+      <div>
+        {isUpdate ? (
+          <RefreshCw size={16} className="text-[#ffd700]" />
+        ) : (
+          <img src="/pwa-icon-192.png" alt="" aria-hidden="true" className="rounded-lg" />
+        )}
+        <span>
+          <b className="text-white">{isUpdate ? "Update ready" : "Install Anime Helix"}</b>
+          <small className="text-neutral-300">{isUpdate ? "Reload to get the latest build." : "Add to your home screen."}</small>
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={isUpdate ? update : () => void install()}
+        className="!rounded-full !bg-[#ffd700] !text-black font-montserrat font-bold"
+      >
+        {isUpdate ? "Update" : "Install"}
+      </button>
+      <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss">
+        <X size={15} />
+      </button>
+    </aside>
+  );
 };
 
 export default PWAStatus;

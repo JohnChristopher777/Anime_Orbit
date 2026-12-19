@@ -1,103 +1,43 @@
+import { ANIME_HELIX_RANKS, hoursToApproxEpisodes } from "../data/ranks";
 import type { JapaneseSpriteName } from "../Components/ui/JapaneseSprite";
+import type { RankIconId } from "../Components/ui/RankIcons";
 
 export interface WatchRankTier {
-  id: string;
+  id: RankIconId;
   name: string;
   kanji: string;
   romaji: string;
   minHours: number;
+  approxEpisodes: number;
   accent: string;
+  secondary: string;
   glow: string;
   sprite: JapaneseSpriteName;
   tagline: string;
+  isSecretApex?: boolean;
 }
 
 /**
- * Community-inspired anime watch-time ranks (grounded in AniList/MAL hour-day tiers)
- * paired with traditional Japanese aesthetic colors (zero purple/blue slop).
+ * Derived directly from ANIME_HELIX_RANKS so Ranks and Auras always stay in lockstep.
  */
-export const WATCH_RANK_TIERS: WatchRankTier[] = [
-  {
-    id: "shinjin",
-    name: "Newcomer",
-    kanji: "新人",
-    romaji: "Shinjin",
-    minHours: 0,
-    accent: "#94a3b8",
-    glow: "rgba(148, 163, 184, 0.25)",
-    sprite: "lantern",
-    tagline: "First lantern lit on the trail",
-  },
-  {
-    id: "tabibito",
-    name: "Wanderer",
-    kanji: "旅人",
-    romaji: "Tabibito",
-    minHours: 12,
-    accent: "#f9a8d4",
-    glow: "rgba(249, 168, 212, 0.28)",
-    sprite: "sakura",
-    tagline: "First sakura season completed",
-  },
-  {
-    id: "monka",
-    name: "Disciple",
-    kanji: "門下",
-    romaji: "Monka",
-    minHours: 60,
-    accent: "#34d399",
-    glow: "rgba(52, 211, 153, 0.28)",
-    sprite: "fan",
-    tagline: "Consistent seasonal viewer",
-  },
-  {
-    id: "ronin",
-    name: "Ronin",
-    kanji: "浪人",
-    romaji: "Rōnin",
-    minHours: 180,
-    accent: "#fb923c",
-    glow: "rgba(251, 146, 60, 0.3)",
-    sprite: "ramen",
-    tagline: "Deep cuts and late-night ramen arcs",
-  },
-  {
-    id: "shogun",
-    name: "Shogun",
-    kanji: "将軍",
-    romaji: "Shōgun",
-    minHours: 480,
-    accent: "#ffd700",
-    glow: "rgba(255, 215, 0, 0.34)",
-    sprite: "torii",
-    tagline: "20+ days commanding the backlog",
-  },
-  {
-    id: "sennin",
-    name: "Sage",
-    kanji: "仙人",
-    romaji: "Sennin",
-    minHours: 1200,
-    accent: "#f43f5e",
-    glow: "rgba(244, 63, 94, 0.34)",
-    sprite: "flame",
-    tagline: "50+ days forged in peak sakuga",
-  },
-  {
-    id: "densetsu",
-    name: "Legend",
-    kanji: "伝説",
-    romaji: "Densetsu",
-    minHours: 2400,
-    accent: "#fde047",
-    glow: "rgba(253, 224, 71, 0.38)",
-    sprite: "hanabi",
-    tagline: "100+ days — living encyclopedia",
-  },
-];
+export const WATCH_RANK_TIERS: WatchRankTier[] = ANIME_HELIX_RANKS.map((tier) => ({
+  id: tier.id,
+  name: tier.rank,
+  kanji: tier.kanji,
+  romaji: tier.romaji,
+  minHours: tier.minHours,
+  approxEpisodes: tier.approxEpisodes,
+  accent: tier.primary,
+  secondary: tier.secondary,
+  glow: tier.glow,
+  sprite: tier.sprite,
+  tagline: tier.tagline,
+  isSecretApex: tier.isSecretApex,
+}));
 
 export interface WatchRankProgress {
   hours: number;
+  approxEpisodes: number;
   days: number;
   current: WatchRankTier;
   next: WatchRankTier | null;
@@ -110,7 +50,10 @@ export const ACCENT_STORAGE_KEY = "anime_helix_rank_accent";
 
 export const applyHelixAccent = (color: string, persist = true) => {
   if (typeof document === "undefined") return;
-  document.documentElement.style.setProperty("--helix-active-accent", color);
+  const root = document.documentElement.style;
+  root.setProperty("--helix-active-accent", color);
+  root.setProperty("--aura-primary", color);
+  root.setProperty("--helix-aura-accent", color);
   if (persist) {
     try {
       localStorage.setItem(ACCENT_STORAGE_KEY, color);
@@ -174,6 +117,7 @@ export const getWatchRankProgress = (watchHoursInput: number): WatchRankProgress
 
   return {
     hours,
+    approxEpisodes: hoursToApproxEpisodes(hours),
     days,
     current,
     next,

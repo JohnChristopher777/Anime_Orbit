@@ -20,7 +20,10 @@ import {
   type ProfileAuraId,
 } from "../utils/profileAura";
 import { SeasonSwitcher } from "./ui/SeasonalAtmosphere";
-import DayModeToggle from "./ui/DayModeToggle";
+import JapaneseSprite from "./ui/JapaneseSprite";
+import SakugaSlider from "./ui/SakugaSlider";
+import { triggerSakugaCelebration } from "./ui/SakugaCelebration";
+import { readSeasonSettings, saveSeasonSettings, type SeasonSettings } from "../utils/seasonTheme";
 import {
   User,
   LogOut,
@@ -41,6 +44,7 @@ export const Nav: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [seasonCfg, setSeasonCfg] = useState<SeasonSettings>(() => readSeasonSettings());
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
@@ -194,6 +198,7 @@ export const Nav: React.FC = () => {
   };
 
   const handleLogout = async () => {
+    if (!window.confirm("Sign out of Anime Helix?")) return;
     try {
       await logout();
       setUserMenuOpen(false);
@@ -205,9 +210,7 @@ export const Nav: React.FC = () => {
 
   const isScrolled = scrolled || location.pathname !== "/" || mobileSearchOpen;
   const profileLabel = (currentUser?.displayName || currentUser?.email?.split("@")[0] || "User")
-    .trim()
-    .split(/\s+/)[0]
-    .slice(0, 5);
+    .trim();
 
   return (
     <>
@@ -387,7 +390,7 @@ export const Nav: React.FC = () => {
               <div ref={userMenuRef} className="relative flex-shrink-0">
                 {(() => {
                   const activeAura = getAuraById(equippedAura);
-                  const showAura = equippedAura !== "none";
+                  const showAura = equippedAura !== "sumi";
                   return (
                     <div
                       className={
@@ -407,7 +410,7 @@ export const Nav: React.FC = () => {
                       )}
                       <button
                         onClick={() => setUserMenuOpen(!userMenuOpen)}
-                        className="nav-profile-trigger flex items-center gap-2 bg-[#101018]/90 backdrop-blur-md text-white hover:bg-[#191926] px-2 sm:px-3 py-1 rounded-full font-montserrat font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex-shrink-0"
+                        className="nav-profile-trigger flex items-center gap-2 bg-[#101018]/20 backdrop-blur-md text-white hover:bg-[#191926]/40 px-2 sm:px-3 py-1 rounded-full font-montserrat font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex-shrink-0"
                         style={{ background: "rgba(14, 14, 22, 0.9)" }}
                       >
                         <div className="w-6 h-6 rounded-full bg-white/[0.1] flex items-center justify-center text-[#ffd700] overflow-hidden flex-shrink-0">
@@ -424,7 +427,7 @@ export const Nav: React.FC = () => {
                             </span>
                           )}
                         </div>
-                        <span className="nav-profile-label hidden sm:inline max-w-[66px] truncate text-white font-bold tracking-tight text-xs">
+                        <span className="nav-profile-label hidden sm:inline max-w-[144px] lg:max-w-[172px] truncate text-white font-bold tracking-tight text-xs">
                           {profileLabel}
                         </span>
                         <ChevronDown
@@ -439,96 +442,150 @@ export const Nav: React.FC = () => {
                 })()}
 
                 {userMenuOpen && (
-                  <div className="nav-profile-dropdown frosted-liquid absolute top-full right-0 mt-2.5 w-[276px] sm:w-72 rounded-2xl p-2.5 z-50 flex flex-col gap-1">
-                    {/* Mini Theme, Season & Aura Settings */}
-                    <div className="rounded-xl bg-white/[0.06] p-3 mb-1 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 flex-nowrap">
-                        <DayModeToggle className="flex-shrink-0" />
-                        <SeasonSwitcher className="!py-1 !px-2.5 !text-[11px] flex-shrink-0" />
+                  <div className="nav-profile-dropdown helix-game-menu absolute top-full right-0 mt-2.5 w-[300px] rounded-xl p-2 z-50 flex flex-col gap-1.5">
+                    {/* Navigation Links (Top) */}
+                    <div className="flex flex-col gap-0.5">
+                      <Link
+                        to="/profile"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="helix-game-menu__link flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors"
+                      >
+                        <User size={15} className="helix-icon-nudge" />
+                        <span>Profile</span>
+                      </Link>
+                      <Link
+                        to="/digest"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="nav-profile-digest md:hidden helix-game-menu__link flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors"
+                      >
+                        <span className="relative"><Bell size={15} className="helix-icon-nudge" />{unreadCount > 0 && <i aria-hidden="true" />}</span>
+                        <span>{unreadCount > 0 ? `Notifications (${unreadCount})` : "Notifications"}</span>
+                      </Link>
+                      <Link
+                        to="/favourites"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="helix-game-menu__link flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors"
+                      >
+                        <Heart size={15} className="helix-icon-nudge" />
+                        <span>My Favorites</span>
+                      </Link>
+                      <Link
+                        to="/watchlist"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="helix-game-menu__link flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors"
+                      >
+                        <ListTodo size={15} className="helix-icon-nudge" />
+                        <span>My Watchlist</span>
+                      </Link>
+                      <Link
+                        to="/community"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="helix-game-menu__link flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors"
+                      >
+                        <Globe size={15} className="helix-icon-nudge" />
+                        <span>Community</span>
+                      </Link>
+                      <Link
+                        to="/community?view=history"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="helix-game-menu__link flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors"
+                      >
+                        <MessageCircle size={15} className="helix-icon-nudge" />
+                        <span>My Activity</span>
+                      </Link>
+                    </div>
+
+                    {/* Season & Inbuilt SakugaSlider Controls (compact 2-col with generous thumb margin) */}
+                    <div className="helix-game-menu__section px-3.5 py-2.5 rounded-lg space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-montserrat font-bold opacity-75">Season</span>
+                        <SeasonSwitcher className="!py-0.5 !px-2 !text-[11px] flex-shrink-0" />
                       </div>
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-montserrat font-bold uppercase tracking-wider text-neutral-400">
-                          <Flame size={11} className="text-[var(--helix-active-accent,#ffd700)]" />
-                          Aura
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {PROFILE_AURAS.slice(0, 6).map((aura) => {
-                            const unlocked = watchHours >= aura.minHours;
-                            const active = equippedAura === aura.id;
-                            return (
-                              <button
-                                key={aura.id}
-                                type="button"
-                                disabled={!unlocked}
-                                onClick={() => {
-                                  setEquippedAura(aura.id);
-                                  saveLocalAura(aura.id);
-                                }}
-                                title={unlocked ? `${aura.name} aura` : `${aura.name} (unlocks at ${aura.minHours}h)`}
-                                aria-label={`Equip ${aura.name} aura`}
-                                className={`h-4 w-4 rounded-full transition-transform cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed ${
-                                  active ? "scale-125 ring-2 ring-white/90 ring-offset-1 ring-offset-black/40" : "hover:scale-110"
-                                }`}
-                                style={{ background: aura.primary }}
-                              />
-                            );
-                          })}
+                      <div className="grid grid-cols-2 gap-4 px-1.5 text-[10px] text-neutral-300">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex justify-between tabular-nums"><span>Speed</span><span>{seasonCfg.speed.toFixed(1)}×</span></div>
+                          <div className="px-1.5">
+                            <SakugaSlider
+                              value={seasonCfg.speed}
+                              min={0.4}
+                              max={2}
+                              step={0.1}
+                              celebrateComplete={false}
+                              ariaLabel="Season particle speed"
+                              onChange={(val) => setSeasonCfg(saveSeasonSettings({ speed: val }))}
+                            />
+                          </div>
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex justify-between tabular-nums"><span>Amount</span><span>{Math.round(seasonCfg.amount * 100)}%</span></div>
+                          <div className="px-1.5">
+                            <SakugaSlider
+                              value={seasonCfg.amount}
+                              min={0.25}
+                              max={1.8}
+                              step={0.15}
+                              celebrateComplete={false}
+                              ariaLabel="Season particle amount"
+                              onChange={(val) => setSeasonCfg(saveSeasonSettings({ amount: val }))}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
-                    <Link
-                      to="/profile"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <User size={16} />
-                      <span>Profile</span>
-                    </Link>
-                    <Link
-                      to="/digest"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="nav-profile-digest md:hidden flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <span className="relative"><Bell size={16} />{unreadCount > 0 && <i aria-hidden="true" />}</span>
-                      <span>{unreadCount > 0 ? `Notifications (${unreadCount})` : "Notifications & Digest"}</span>
-                    </Link>
-                    <Link
-                      to="/favourites"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <Heart size={16} />
-                      <span>My Favorites</span>
-                    </Link>
-                    <Link
-                      to="/watchlist"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <ListTodo size={16} />
-                      <span>My Watchlist</span>
-                    </Link>
-                    <Link
-                      to="/community"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <Globe size={16} />
-                      <span>Community</span>
-                    </Link>
-                    <Link
-                      to="/community?view=history"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-neutral-200 hover:text-[#ffd700] hover:bg-[#ffd700]/10 rounded-xl transition-colors"
-                    >
-                      <MessageCircle size={16} />
-                      <span>My Activity</span>
-                    </Link>
+
+                    {/* Colorful 8-Tier Aura Grid (4x2) */}
+                    <div className="helix-game-menu__section px-2.5 py-2 rounded-lg space-y-2">
+                      <div className="flex items-center justify-between text-[11px] font-montserrat font-bold opacity-75">
+                        <span>Aura</span>
+                        <span className="tabular-nums">
+                          {PROFILE_AURAS.filter((a) => watchHours >= a.minHours).length}/{PROFILE_AURAS.length}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {PROFILE_AURAS.map((aura) => {
+                          const unlocked = watchHours >= aura.minHours;
+                          const active = equippedAura === aura.id;
+                          return (
+                            <button
+                              key={aura.id}
+                              type="button"
+                              disabled={!unlocked}
+                              onClick={() => {
+                                setEquippedAura(aura.id);
+                                saveLocalAura(aura.id);
+                                triggerSakugaCelebration(`${aura.name} equipped`, {
+                                  sprite: aura.sprite,
+                                  accent: aura.primary,
+                                  duration: 1400,
+                                });
+                              }}
+                              title={unlocked ? `${aura.name}` : `${aura.name} (${aura.minHours}h)`}
+                              aria-label={`Equip ${aura.name} aura`}
+                              data-active={active ? "true" : "false"}
+                              className={`helix-game-menu__aura grid h-9 place-items-center rounded-md transition-transform cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+                                active ? "is-active scale-105" : "hover:scale-105"
+                              }`}
+                              style={
+                                {
+                                  "--aura-primary": aura.primary,
+                                  "--aura-glow": aura.glow,
+                                } as React.CSSProperties
+                              }
+                            >
+                              <JapaneseSprite name={aura.sprite} size={20} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="my-0.5 h-px bg-[var(--scroll-rule,rgba(255,255,255,0.1))]" aria-hidden="true" />
                     <button
+                      type="button"
                       onClick={handleLogout}
-                      className="flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-colors mt-1 border-t border-white/10 pt-2 w-full text-left cursor-pointer"
+                      className="helix-game-menu__link helix-game-menu__link--danger flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-lg transition-colors w-full text-left cursor-pointer"
                     >
-                      <LogOut size={16} />
+                      <LogOut size={15} className="helix-icon-nudge" />
                       <span>Sign Out</span>
                     </button>
                   </div>
