@@ -426,6 +426,8 @@ export const WatchlistProvider: React.FC<{ children: ReactNode }> = ({ children 
         updatedAt: new Date().toISOString(),
       };
 
+      toast.success(`Marked as ${normalizedStatus}`);
+
       await setDoc(
         doc(db, "users", currentUser.uid, "watchlist", anime.mal_id.toString()),
         animeData,
@@ -445,8 +447,6 @@ export const WatchlistProvider: React.FC<{ children: ReactNode }> = ({ children 
           doc(db, "users", currentUser.uid, "watched", anime.mal_id.toString())
         );
       }
-
-      toast.success(`Marked as ${normalizedStatus}`);
     } catch {
       toast.error("Failed to update tracker status");
     }

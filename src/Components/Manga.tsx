@@ -98,17 +98,18 @@ export const Manga: React.FC = () => {
         </Link>
         {/* Header Title & Filter Bar */}
         <header className="manga-catalog-header liquid-glass rounded-2xl p-4 sm:p-6">
-          <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#ffd700] uppercase tracking-wider font-montserrat">
-              <AnimateIcon animation="pop" animateOnMount><BookOpen size={15} /></AnimateIcon>
-              <span>Explore Manga</span>
+          <div className="flex items-start gap-3.5 min-w-0">
+            <span className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-[#ffd700]/12 text-[#ffd700]">
+              <AnimateIcon animation="pop" animateOnMount><BookOpen size={20} /></AnimateIcon>
+            </span>
+            <div className="space-y-1 min-w-0">
+              <h1>
+                Manga Library
+              </h1>
+              <p>
+                Browse manga, manhwa, manhua, light novels, and one-shots with publication details and chapter tracking.
+              </p>
             </div>
-            <h1>
-              Manga Library
-            </h1>
-            <p>
-              Browse manga, manhwa, manhua, light novels, and one-shots with publication details and chapter tracking.
-            </p>
           </div>
 
           <div className="flex w-full sm:w-auto flex-col sm:flex-row items-stretch sm:items-center gap-3">

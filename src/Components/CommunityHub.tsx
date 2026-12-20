@@ -22,6 +22,7 @@ import {
   extractInlineMediaUrls,
   formatCommentScopeLabel,
   isMovieFormat,
+  stripInlineMediaUrls,
 } from "../utils/mediaLinks";
 import {
   resolveCommunityIdentity,
@@ -591,14 +592,20 @@ export const CommunityHub: React.FC = () => {
                       <div className="space-y-2 border-t border-white/[0.08] pt-3">
                         {previewComments.map((comm) => {
                           const identity = resolveCommunityIdentity(comm, publicIdentities);
+                          const rawText = String(comm.text || comm.content || "");
                           const mediaUrls = comm.isSpoiler
                             ? []
-                            : extractInlineMediaUrls(String(comm.text || comm.content || ""), 1);
+                            : extractInlineMediaUrls(rawText, 4);
+                          const visibleText = comm.isSpoiler
+                            ? ""
+                            : mediaUrls.length > 0
+                              ? stripInlineMediaUrls(rawText)
+                              : rawText;
                           return (
                             <Link
                               key={comm.id}
                               to={`${group.route}?tab=discussion#comment-${encodeURIComponent(comm.id)}`}
-                              className="block rounded-xl border border-white/[0.07] bg-white/[0.025] hover:bg-white/[0.05] hover:border-white/20 px-3 py-2.5 transition-colors"
+                              className="block rounded-xl bg-white/[0.03] hover:bg-white/[0.06] px-3.5 py-2.5 transition-colors"
                             >
                               <div className="flex items-center justify-between gap-2 text-[11px]">
                                 <span className="font-semibold text-neutral-200 truncate">
@@ -607,7 +614,7 @@ export const CommunityHub: React.FC = () => {
                                     · {formatCommentScopeLabel(comm)}
                                   </span>
                                 </span>
-                                <span className="text-neutral-500 flex-shrink-0">
+                                <span className="text-neutral-500 flex-shrink-0 whitespace-nowrap">
                                   {formatDateDDMMYYYY(comm.createdAt) || "Recent"}
                                 </span>
                               </div>
@@ -617,19 +624,26 @@ export const CommunityHub: React.FC = () => {
                                 </p>
                               ) : (
                                 <>
-                                  <p className="text-xs sm:text-[13px] text-neutral-300 line-clamp-2 mt-1 leading-relaxed">
-                                    {comm.text || comm.content}
-                                  </p>
+                                  {visibleText && (
+                                    <p className="text-xs sm:text-[13px] text-neutral-300 whitespace-pre-wrap break-words mt-1 leading-relaxed">
+                                      {visibleText}
+                                    </p>
+                                  )}
                                   {mediaUrls.length > 0 && (
-                                    <img
-                                      src={mediaUrls[0]}
-                                      alt="Shared GIF or image"
-                                      className="mt-2 max-h-32 rounded-lg border border-white/10 object-cover"
-                                      loading="lazy"
-                                      onError={(e) => {
-                                        e.currentTarget.style.display = "none";
-                                      }}
-                                    />
+                                    <div className={`comment-media-grid ${mediaUrls.length > 1 ? "is-multi" : ""}`}>
+                                      {mediaUrls.map((mediaUrl) => (
+                                        <img
+                                          key={mediaUrl}
+                                          src={mediaUrl}
+                                          alt="Attached discussion media"
+                                          className="comment-media-preview"
+                                          loading="lazy"
+                                          onError={(e) => {
+                                            e.currentTarget.style.display = "none";
+                                          }}
+                                        />
+                                      ))}
+                                    </div>
                                   )}
                                 </>
                               )}

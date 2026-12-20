@@ -26,6 +26,11 @@ import AnimateIcon from "./ui/AnimateIcon";
 import { triggerSakugaCelebration } from "./ui/SakugaCelebration";
 import { readSeasonSettings, saveSeasonSettings, type SeasonSettings } from "../utils/seasonTheme";
 import {
+  readPerformanceSetting,
+  savePerformanceSetting,
+  type PerformanceSetting,
+} from "../utils/performanceMode";
+import {
   User,
   LogOut,
   Heart,
@@ -46,6 +51,7 @@ export const Nav: React.FC = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [seasonCfg, setSeasonCfg] = useState<SeasonSettings>(() => readSeasonSettings());
+  const [perfSetting, setPerfSetting] = useState<PerformanceSetting>(() => readPerformanceSetting());
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
@@ -500,6 +506,22 @@ export const Nav: React.FC = () => {
 
                     {/* Season & Inbuilt SakugaSlider Controls (compact 2-col with generous thumb margin) */}
                     <div className="helix-game-menu__section px-3.5 py-2.5 rounded-lg space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-montserrat font-bold opacity-75">Graphics</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const order: PerformanceSetting[] = ["auto", "low", "full"];
+                            const next = order[(order.indexOf(perfSetting) + 1) % order.length];
+                            setPerfSetting(next);
+                            savePerformanceSetting(next);
+                          }}
+                          className="rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-2.5 py-0.5 text-[11px] font-montserrat font-bold text-[#ffd700] cursor-pointer transition-colors"
+                          title="Switch VFX & blur strength (Auto uses Low GPU on mobile hardware)"
+                        >
+                          {perfSetting === "auto" ? "Auto" : perfSetting === "low" ? "Low VFX" : "Max VFX"}
+                        </button>
+                      </div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] font-montserrat font-bold opacity-75">Season</span>
                         <SeasonSwitcher className="!py-0.5 !px-2 !text-[11px] flex-shrink-0" />

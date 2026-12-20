@@ -60,8 +60,15 @@ const AnimeDigest: React.FC = () => {
           <span>Back</span>
         </Link>
         <header className="digest-hero rounded-2xl overflow-hidden">
-          <div className="digest-hero__signal"><AnimateIcon animation="bell" animateOnMount><Bell size={16} /></AnimateIcon><span>Anime desk</span><i /></div>
-          <div className="digest-hero__copy"><h1>Notifications & anime briefing</h1><p>Replies and reactions to your discussions, followed by industry headlines, quotes and fan notes.</p></div>
+          <div className="digest-hero__copy flex items-start gap-3.5">
+            <span className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-[#ffd700]/12 text-[#ffd700] mt-0.5">
+              <AnimateIcon animation="bell" animateOnMount><Bell size={20} /></AnimateIcon>
+            </span>
+            <div className="min-w-0">
+              <h1>Notifications & anime briefing</h1>
+              <p>Replies and reactions to your discussions, followed by industry headlines, quotes and fan notes.</p>
+            </div>
+          </div>
           <StatefulButton
             state={loading ? "loading" : "idle"}
             loadingLabel="Refreshing..."

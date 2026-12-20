@@ -170,19 +170,12 @@ export const Popular: React.FC<PopularProps> = ({ rendered = "popular", popularA
                 {rendered === "search" ? <AnimateIcon animation="wiggle" animateOnMount><Search size={20} /></AnimateIcon> : <AnimateIcon animation="flame" animateOnMount><Flame size={22} /></AnimateIcon>}
               </span>
               <div className="min-w-0">
-                <span
-                  className={`block text-[11px] font-montserrat font-extrabold uppercase tracking-[0.14em] ${
-                    rendered === "search" ? "text-[#ffd700]" : "text-orange-400"
-                  }`}
-                >
-                  {rendered === "search" ? "Live Search" : "All-Time Blazing Charts"}
-                </span>
-                <h1 className="font-staatliches font-bold text-3xl sm:text-4xl text-white tracking-wider leading-tight">
+                <h1 className="font-montserrat font-extrabold text-2xl sm:text-3xl text-white tracking-tight leading-tight">
                   {rendered === "search" ? "Search Results" : "Popular Anime"}
                 </h1>
                 {rendered !== "search" && (
-                  <p className="text-xs text-neutral-300 mt-0.5">
-                    The highest-rated and most watched series holding the spotlight.
+                  <p className="text-xs sm:text-sm text-neutral-300 mt-1">
+                    Highest-rated and most-watched anime across the catalog.
                   </p>
                 )}
               </div>

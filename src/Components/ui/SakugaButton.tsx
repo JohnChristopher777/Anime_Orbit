@@ -36,8 +36,8 @@ export const SakugaButton: React.FC<SakugaButtonProps> = ({
 
   const baseStyles =
     variant === "primary"
-      ? "bg-[#ffd700] text-[#0c0c10] hover:bg-[#ffe14d] border-0 shadow-[0_8px_24px_rgba(255,215,0,0.22)] hover:shadow-[0_12px_28px_rgba(255,215,0,0.32)]"
-      : "frosted-liquid border border-white/15 !text-white hover:!text-[#ffd700] hover:bg-white/[0.12] hover:border-[#ffd700]/45 hover:shadow-[0_10px_28px_rgba(255,215,0,0.16)]";
+      ? "bg-[#ffd700] text-[#101014] hover:bg-[#ffe14d] border-0 shadow-sm hover:shadow-[0_6px_18px_rgba(255,215,0,0.22)]"
+      : "frosted-liquid border border-white/15 !text-white hover:!text-[#ffd700] hover:bg-white/[0.12] hover:border-[#ffd700]/45";
 
   return (
     <motion.button
@@ -45,10 +45,10 @@ export const SakugaButton: React.FC<SakugaButtonProps> = ({
       disabled={disabled}
       onClick={handleClick}
       data-sakuga={effect}
-      whileHover={disabled ? undefined : { y: -1.5, scale: 1.02 }}
-      whileTap={disabled ? undefined : { scale: 0.93, skewX: -2 }}
-      transition={{ type: "spring", stiffness: 620, damping: 20 }}
-      className={`sakuga-shine relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-4 py-2 text-xs sm:text-sm font-montserrat font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${baseStyles} ${className}`}
+      whileHover={disabled ? undefined : { y: -1, scale: 1.01 }}
+      whileTap={disabled ? undefined : { scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 560, damping: 24 }}
+      className={`sakuga-shine relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-4 py-2 text-xs sm:text-[13px] font-sans font-semibold tracking-normal transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${baseStyles} ${className}`}
       {...(rest as any)}
     >
       <span className="relative z-10 inline-flex items-center gap-2">

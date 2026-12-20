@@ -64,6 +64,7 @@ import {
   Layers3,
   ListTodo,
   MessageSquare,
+  Plus,
   Trash2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -96,6 +97,7 @@ import {
   extractInlineMediaUrls,
   formatCommentScopeLabel,
   isMovieFormat,
+  stripInlineMediaUrls,
   type DiscussionScope,
 } from "../utils/mediaLinks";
 
@@ -1294,17 +1296,45 @@ export const AnimeItem: React.FC = () => {
             className="frosted-liquid mt-4 max-w-2xl rounded-3xl p-4 sm:p-5 space-y-4"
             aria-label="Track anime status and progress"
           >
-            <StatusStampPicker
-              mediaType="anime"
-              value={currentStatus || ""}
-              allowRemove={Boolean(currentStatus)}
-              onChange={(value) =>
-                void updateAnimeStatus(anime, value === "remove" ? null : value)
-              }
-            />
-
-            {trackedAnime && (
+            {!trackedAnime ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <p className="font-montserrat font-bold text-sm text-white">
+                    Track this {isMovieFormat(type) ? "movie" : "series"}
+                  </p>
+                  <p className="text-xs text-neutral-400">
+                    Add to your watchlist to set watching status, log episodes, and view milestones.
+                  </p>
+                </div>
+                <SakugaButton
+                  effect="slash"
+                  onClick={() => {
+                    if (!currentUser) {
+                      setAuthModalOpen(true);
+                      return;
+                    }
+                    void updateAnimeStatus(
+                      anime,
+                      isMovieFormat(type) ? "Completed" : "Plan to Watch",
+                    );
+                  }}
+                  className="px-5 py-2.5 text-xs sm:text-sm flex-shrink-0"
+                >
+                  <Plus size={16} />
+                  <span>Add to Watchlist</span>
+                </SakugaButton>
+              </div>
+            ) : (
               <>
+                <StatusStampPicker
+                  mediaType="anime"
+                  value={currentStatus || ""}
+                  allowRemove={Boolean(currentStatus)}
+                  onChange={(value) =>
+                    void updateAnimeStatus(anime, value === "remove" ? null : value)
+                  }
+                />
+
                 <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
                 <div className="space-y-3" aria-label="Your episode progress">
                   <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
@@ -2104,7 +2134,7 @@ export const AnimeItem: React.FC = () => {
             {currentUser ? (
               <CommentForm onSubmit={handlePostComment} className="liquid-glass">
                 <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Thread topic:</span>
+                  <span className="text-[11px] font-semibold text-neutral-400">Thread topic:</span>
                   {(isMovieFormat(type)
                     ? (["overall", "movie"] as DiscussionScope[])
                     : (["overall", "season", "episode"] as DiscussionScope[])
@@ -2122,28 +2152,47 @@ export const AnimeItem: React.FC = () => {
                       {opt}
                     </button>
                   ))}
-                  {(commentScope === "episode" || commentScope === "season") && (
-                    <input
-                      type="number"
-                      min={1}
-                      max={totalEpisodes || 5000}
-                      value={commentScopeNumber}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        if (raw === "") {
-                          setCommentScopeNumber("");
-                          return;
-                        }
-                        const maxVal = commentScope === "season" ? 100 : (Number(totalEpisodes) > 0 ? Number(totalEpisodes) : 5000);
-                        const num = Math.floor(Number(raw));
-                        if (!Number.isFinite(num)) return;
-                        setCommentScopeNumber(String(Math.max(1, Math.min(maxVal, num))));
-                      }}
-                      placeholder={commentScope === "season" ? "Season #" : "Ep #"}
-                      aria-label={`Optional ${commentScope} number`}
-                      className="w-20 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]"
-                    />
-                  )}
+                  {(commentScope === "episode" || commentScope === "season") &&
+                    (() => {
+                      const maxEpisode =
+                        Number(totalEpisodes) > 0
+                          ? Number(totalEpisodes)
+                          : Number(anime?.nextAiringEpisode?.episode) > 1
+                            ? Number(anime.nextAiringEpisode.episode) - 1
+                            : episodes.length > 0
+                              ? episodes.length
+                              : undefined;
+                      const maxVal = commentScope === "season" ? 50 : maxEpisode;
+                      return (
+                        <input
+                          type="number"
+                          min={1}
+                          max={maxVal}
+                          value={commentScopeNumber}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw === "") {
+                              setCommentScopeNumber("");
+                              return;
+                            }
+                            const num = Math.floor(Number(raw));
+                            if (!Number.isFinite(num)) return;
+                            setCommentScopeNumber(
+                              String(maxVal ? Math.max(1, Math.min(maxVal, num)) : Math.max(1, num)),
+                            );
+                          }}
+                          placeholder={
+                            commentScope === "season"
+                              ? "Season #"
+                              : maxEpisode
+                                ? `Ep # (1-${maxEpisode})`
+                                : "Ep #"
+                          }
+                          aria-label={`Optional ${commentScope} number`}
+                          className="w-28 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]"
+                        />
+                      );
+                    })()}
                 </div>
                 <CommentInput
                   id="anime-comment-input"
@@ -2152,9 +2201,9 @@ export const AnimeItem: React.FC = () => {
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                 />
-                {extractInlineMediaUrls(newComment).length > 0 && (
-                  <div className="comment-media-grid" aria-label="Pasted media preview">
-                    {extractInlineMediaUrls(newComment).map((mediaUrl) => (
+                {extractInlineMediaUrls(newComment, 4).length > 0 && (
+                  <div className={`comment-media-grid ${extractInlineMediaUrls(newComment, 4).length > 1 ? "is-multi" : ""}`} aria-label="Pasted media preview">
+                    {extractInlineMediaUrls(newComment, 4).map((mediaUrl) => (
                       <img
                         key={mediaUrl}
                         src={mediaUrl}
@@ -2373,18 +2422,24 @@ export const AnimeItem: React.FC = () => {
                               </span>
                               <Eye size={16} color="#ff8888" />
                             </div>
-                          ) : (
+                          ) : (() => {
+                            const rawComment = String(comment.text || comment.content || "");
+                            const mediaUrls = extractInlineMediaUrls(rawComment, 4);
+                            const visibleText = mediaUrls.length > 0 ? stripInlineMediaUrls(rawComment) : rawComment;
+                            return (
                             <div style={{ position: "relative" }}>
-                              <CommentText>
-                                {highlightedCommentText(comment.text || comment.content, mentionNames)}
-                              </CommentText>
-                              {extractInlineMediaUrls(String(comment.text || comment.content || "")).length > 0 && (
-                                <div className="comment-media-grid">
-                                  {extractInlineMediaUrls(String(comment.text || comment.content || "")).map((mediaUrl) => (
+                              {visibleText && (
+                                <CommentText>
+                                  {highlightedCommentText(visibleText, mentionNames)}
+                                </CommentText>
+                              )}
+                              {mediaUrls.length > 0 && (
+                                <div className={`comment-media-grid ${mediaUrls.length > 1 ? "is-multi" : ""}`}>
+                                  {mediaUrls.map((mediaUrl) => (
                                     <img
                                       key={mediaUrl}
                                       src={mediaUrl}
-                                      alt="Shared GIF or image"
+                                      alt="Attached anime media"
                                       className="comment-media-preview"
                                       loading="lazy"
                                       onError={(event) => {
@@ -2408,7 +2463,8 @@ export const AnimeItem: React.FC = () => {
                                 </button>
                               )}
                             </div>
-                          )}
+                            );
+                          })()}
                           <div className="comment-actions mt-3 text-[11px]">
                             <button
                               type="button"
@@ -2527,17 +2583,44 @@ export const AnimeItem: React.FC = () => {
                                     <div className="flex items-start justify-between gap-3">
                                       <Link
                                         to={`/user/${encodeURIComponent(replyIdentity.profileHandle)}`}
-                                        className="text-xs font-bold text-white transition-colors hover:text-[#ffd700]"
+                                        className="text-xs font-bold text-white transition-colors hover:text-[#ffd700] truncate"
                                       >
                                         {replyIdentity.displayName}
                                       </Link>
-                                      <span className="text-[10px] text-neutral-600">
+                                      <span className="text-[11px] text-neutral-400 flex-shrink-0 whitespace-nowrap">
                                         {formatDateDDMMYYYY(reply.createdAt) || "Recently"}
                                       </span>
                                     </div>
-                                    <p className="mt-1.5 text-xs leading-relaxed text-neutral-300">
-                                      {highlightedCommentText(reply.text || reply.content, mentionNames)}
-                                    </p>
+                                    {(() => {
+                                      const rawReply = String(reply.text || reply.content || "");
+                                      const replyMedia = extractInlineMediaUrls(rawReply, 4);
+                                      const visibleReplyText = replyMedia.length > 0 ? stripInlineMediaUrls(rawReply) : rawReply;
+                                      return (
+                                        <>
+                                          {visibleReplyText && (
+                                            <p className="mt-1.5 text-xs leading-relaxed text-neutral-300 whitespace-pre-wrap break-words">
+                                              {highlightedCommentText(visibleReplyText, mentionNames)}
+                                            </p>
+                                          )}
+                                          {replyMedia.length > 0 && (
+                                            <div className={`comment-media-grid ${replyMedia.length > 1 ? "is-multi" : ""}`}>
+                                              {replyMedia.map((mediaUrl) => (
+                                                <img
+                                                  key={mediaUrl}
+                                                  src={mediaUrl}
+                                                  alt="Attached anime media"
+                                                  className="comment-media-preview"
+                                                  loading="lazy"
+                                                  onError={(event) => {
+                                                    event.currentTarget.style.display = "none";
+                                                  }}
+                                                />
+                                              ))}
+                                            </div>
+                                          )}
+                                        </>
+                                      );
+                                    })()}
                                     <div className="comment-actions mt-2 text-[10px]">
                                       <button
                                         type="button"
@@ -4196,7 +4279,8 @@ const DiscussionContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 800px;
+  width: 100%;
+  max-width: 100%;
 `;
 
 const CommentForm = styled.form`
@@ -4214,13 +4298,16 @@ const CommentForm = styled.form`
 
 const CommentInput = styled.textarea`
   width: 100%;
-  min-height: 90px;
+  min-height: 112px;
+  resize: vertical;
   background: rgba(255, 255, 255, 0.06);
   border: none;
   border-radius: 14px;
   color: white;
   padding: 0.85rem 1rem;
   font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
   outline: none;
 
   &:focus {
@@ -4316,12 +4403,15 @@ const CommentBody = styled.div`
   flex-direction: column;
   gap: 0.3rem;
   flex: 1;
+  min-width: 0;
 `;
 
 const CommentHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 
   .author {
     font-family: "Montserrat", sans-serif;
@@ -4340,7 +4430,9 @@ const CommentHeader = styled.div`
 
   .date {
     font-size: 0.75rem;
-    color: #666;
+    color: #8a8a96;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
 `;
@@ -4349,14 +4441,17 @@ const CommentText = styled.p`
   font-family: "Inter", sans-serif;
   font-size: 0.9rem;
   color: #d0d0d0;
-  line-height: 1.5;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 `;
 
 const ReviewsContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 800px;
+  width: 100%;
+  max-width: 100%;
 `;
 
 const ReviewForm = styled.form`

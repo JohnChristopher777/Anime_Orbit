@@ -11,6 +11,7 @@ import AnimeCard from "./AnimeCard";
 import ProgressiveImage from "./ProgressiveImage";
 import AuthModal from "./AuthModal";
 import RaijinSpinner from "./ui/RaijinSpinner";
+import SignedOutGate from "./ui/SignedOutGate";
 import SEO from "./SEO";
 import {
   ListTodo,
@@ -1346,43 +1347,6 @@ export const Watchlist: React.FC = () => {
     return sortByWatchlistMode(combined, sortMode, "anime");
   }, [activeFilter, franchiseGroups, listQuery, mergeFranchises, sortMode, watchlist]);
 
-  if (!currentUser) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4 flex-1">
-          <SEO
-            title="My Watchlist - Anime Tracker & History"
-            description="Track your personal anime watchlist, manage watching status, and save your progress across devices on Anime Helix."
-            keywords="anime watchlist, anime tracker, anime watch progress, Anime Helix"
-            url="https://animehelix.web.app/watchlist"
-            noIndex
-          />
-          <ListTodo size={56} className="mx-auto text-[#ffd700]" />
-          <h2 className="text-3xl font-bold font-montserrat text-white">
-            My Anime Watchlist
-          </h2>
-          <p className="text-neutral-400 text-sm max-w-md mx-auto">
-            Sign in to track your personal anime watchlist, manage watching
-            status, and save your progress across devices.
-          </p>
-          <SakugaButton
-            effect="slash"
-            onClick={() => setAuthModalOpen(true)}
-            className="px-6 py-2.5 text-sm shadow-lg"
-          >
-            <LogIn size={16} />
-            <span>Sign In to View Watchlist</span>
-          </SakugaButton>
-          <AuthModal
-            isOpen={authModalOpen}
-            onClose={() => setAuthModalOpen(false)}
-          />
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
   const filteredItems = useMemo(
     () =>
       sortByWatchlistMode(
@@ -1409,6 +1373,50 @@ export const Watchlist: React.FC = () => {
       ),
     [activeMangaFilter, listQuery, mangaWatchlist, sortMode],
   );
+
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <SEO
+          title="My Watchlist - Anime Tracker & History"
+          description="Track your personal anime watchlist, manage watching status, and save your progress across devices on Anime Helix."
+          keywords="anime watchlist, anime tracker, anime watch progress, Anime Helix"
+          url="https://animehelix.web.app/watchlist"
+          noIndex
+        />
+        <SignedOutGate
+          icon={<ListTodo size={28} />}
+          title="My Anime & Manga Watchlist"
+          description="Track episodes and chapters, organize watching states, log scene memories, and view your color-coded timeline across devices."
+          ctaLabel="Sign In to View Watchlist"
+          onSignIn={() => setAuthModalOpen(true)}
+          features={[
+            {
+              icon: <PlayCircle size={14} />,
+              title: "Status & Progress",
+              description: "Color-coded Watching, Caught Up, Completed, On-Hold, and Dropped tracking.",
+            },
+            {
+              icon: <NotebookPen size={14} />,
+              title: "Episode Memories",
+              description: "Timestamped notes, personal ratings, and full story roadmaps per title.",
+            },
+            {
+              icon: <Share2 size={14} />,
+              title: "Shareable Lists",
+              description: "Create clean privacy-safe public watchlist links anytime.",
+            },
+          ]}
+        />
+        <AuthModal
+          isOpen={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+        />
+        <Footer />
+      </div>
+    );
+  }
+
   const sharedItems: (WatchlistItem | MangaWatchlistItem)[] = sortSharedListItems(
     mediaTab === "manga" ? mangaWatchlist : watchlist,
     mediaTab,
@@ -2239,6 +2247,10 @@ export const Watchlist: React.FC = () => {
             >
               <section
                 className="tracker-editor-modal"
+                data-status={statusToken(
+                  trackerItem.status ||
+                    (trackerMediaType === "manga" ? "Plan to Read" : "Plan to Watch"),
+                )}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="tracker-editor-title"
@@ -2275,25 +2287,6 @@ export const Watchlist: React.FC = () => {
                     <X size={19} />
                   </button>
                 </header>
-                {!trackerEditing && <button
-                  type="button"
-                  className="tracker-editor-modal__series-log"
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    setExpandedTracker(null);
-                    setTrackerEditing(false);
-                    openSeriesMemories(trackerItem, trackerMediaType);
-                  }}
-                >
-                  <span>
-                    <MessageSquare size={17} />
-                    <span>
-                      <b>{trackerMediaType === "manga" ? "Open chapter log" : "Open episode log"}</b>
-                      <small>Add or revisit thoughts saved throughout this {trackerMediaType === "manga" ? "manga" : "series"}.</small>
-                    </span>
-                  </span>
-                  <strong>{trackerItem.progressNotes?.length || 0}</strong>
-                </button>}
                 {trackerEditing ? <TrackerFields
                   key={expandedTracker}
                   mediaType={trackerMediaType}
@@ -2312,29 +2305,37 @@ export const Watchlist: React.FC = () => {
                       );
                     setTrackerEditing(false);
                   }}
-                /> : <div className="tracker-timeline-view">
+                /> : <div
+                  className="tracker-timeline-view"
+                  data-status={statusToken(
+                    trackerItem.status ||
+                      (trackerMediaType === "manga" ? "Plan to Read" : "Plan to Watch"),
+                  )}
+                >
                   <div className="tracker-timeline-view__summary">
-                    <div><PlayCircle size={18} /><span>Status</span><strong>{trackerItem.status || (trackerMediaType === "manga" ? "Plan to Read" : "Plan to Watch")}</strong></div>
+                    <div className="is-status"><PlayCircle size={18} /><span>Status</span><strong>{trackerItem.status || (trackerMediaType === "manga" ? "Plan to Read" : "Plan to Watch")}</strong></div>
                     <div><Layers3 size={18} /><span>Progress</span><strong>{Number(trackerItem.progress || 0)}{trackerMediaType === "manga" ? (Number((trackerItem as MangaWatchlistItem).chapters || 0) > 0 ? ` / ${(trackerItem as MangaWatchlistItem).chapters}` : "") : (Number(trackerItem.episodes || 0) > 0 ? ` / ${trackerItem.episodes}` : "")}</strong></div>
                     <div><Star size={18} /><span>Your score</span><strong>{personalScoreLabel(trackerItem.userScore)}</strong></div>
                   </div>
 
                   <section className="tracker-timeline-view__journey" aria-label="Tracking timeline">
                     <div className="tracker-timeline-view__roadmap-title">
-                      <span>Your story roadmap</span>
-                      <small>Every milestone and memory stays connected</small>
+                      <span>Journey timeline</span>
+                      <small>Chronological milestones, status changes & saved memories</small>
                     </div>
-                    <svg className="tracker-timeline-view__road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M50 -5 C 10 8, 10 25, 50 34 S 90 58, 50 67 S 10 89, 50 105" />
-                      <path className="is-centre-line" d="M50 -5 C 10 8, 10 25, 50 34 S 90 58, 50 67 S 10 89, 50 105" />
-                    </svg>
-                    <article>
+                    <article className="is-added">
                       <i><Flag size={14} /></i>
-                      <div><span>Added to your library</span><strong>{trackerItem.addedAt ? formatDateDDMMYYYY(trackerItem.addedAt) : "Saved earlier"}</strong></div>
+                      <div>
+                        <span>Added to library</span>
+                        <strong>{trackerItem.addedAt ? formatDateDDMMYYYY(trackerItem.addedAt) : "Saved earlier"}</strong>
+                      </div>
                     </article>
-                    {trackerItem.startDate && <article>
+                    {trackerItem.startDate && <article className="is-started">
                       <i><PlayCircle size={14} /></i>
-                      <div><span>{trackerMediaType === "manga" ? "Started reading" : "Started watching"}</span><strong>{formatDateDDMMYYYY(trackerItem.startDate)}</strong></div>
+                      <div>
+                        <span>{trackerMediaType === "manga" ? "Started reading" : "Started watching"}</span>
+                        <strong>{formatDateDDMMYYYY(trackerItem.startDate)}</strong>
+                      </div>
                     </article>}
                     {[...(trackerItem.progressNotes || [])]
                       .sort((left, right) => Date.parse(left.createdAt || "") - Date.parse(right.createdAt || ""))
@@ -2346,9 +2347,19 @@ export const Watchlist: React.FC = () => {
                           <p>{plainDiaryText(entry.note)}</p>
                         </div>
                       </article>)}
-                    {trackerItem.endDate && <article>
+                    <article className="is-status-state">
+                      <i><Clock3 size={14} /></i>
+                      <div>
+                        <span>Status: {trackerItem.status || (trackerMediaType === "manga" ? "Plan to Read" : "Plan to Watch")}</span>
+                        <strong>{trackerItem.updatedAt ? `Updated ${formatDateDDMMYYYY(trackerItem.updatedAt)}` : "Active status"}</strong>
+                      </div>
+                    </article>
+                    {trackerItem.endDate && <article className="is-completed">
                       <i><Check size={14} /></i>
-                      <div><span>Completed</span><strong>{formatDateDDMMYYYY(trackerItem.endDate)}</strong></div>
+                      <div>
+                        <span>Completed</span>
+                        <strong>{formatDateDDMMYYYY(trackerItem.endDate)}</strong>
+                      </div>
                     </article>}
                   </section>
 
@@ -2358,8 +2369,34 @@ export const Watchlist: React.FC = () => {
                   </section>}
 
                   <footer className="tracker-timeline-view__footer">
-                    <Link to={`/${trackerMediaType}/${trackerItem.mal_id}`}>Open title <ExternalLink size={13} /></Link>
-                    <button type="button" onClick={() => setTrackerEditing(true)}><Pencil size={13} /> Edit details</button>
+                    <button
+                      type="button"
+                      className="tracker-timeline-view__action-secondary"
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setExpandedTracker(null);
+                        setTrackerEditing(false);
+                        openSeriesMemories(trackerItem, trackerMediaType);
+                      }}
+                    >
+                      <MessageSquare size={14} />
+                      <span>{trackerMediaType === "manga" ? "Open chapter log" : "Open episode log"} ({trackerItem.progressNotes?.length || 0})</span>
+                    </button>
+                    <Link
+                      to={`/${trackerMediaType}/${trackerItem.mal_id}`}
+                      className="tracker-timeline-view__action-secondary"
+                    >
+                      <span>Open title</span>
+                      <ExternalLink size={13} />
+                    </Link>
+                    <button
+                      type="button"
+                      className="tracker-timeline-view__action-primary"
+                      onClick={() => setTrackerEditing(true)}
+                    >
+                      <Pencil size={13} />
+                      <span>Edit details</span>
+                    </button>
                   </footer>
                 </div>}
               </section>
@@ -2367,69 +2404,71 @@ export const Watchlist: React.FC = () => {
             document.body,
           )}
 
-        {/* Share Modal */}
-        {shareModalOpen && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-[#18181b] border border-[#ffd700]/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <h3 className="font-montserrat font-bold text-lg text-[#ffd700] flex items-center gap-2">
-                  <Share2 size={18} />
-                  <span>Share Your Watchlist</span>
-                </h3>
-                <button
-                  onClick={() => setShareModalOpen(false)}
-                  className="text-neutral-400 hover:text-white"
-                >
-                  <X size={20} />
-                </button>
-              </div>
+        {/* Share Modal (portaled cleanly above Nav) */}
+        {shareModalOpen &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[99990] flex items-center justify-center p-4 pt-20 sm:pt-4">
+              <div className="bg-[#18181b] border border-[#ffd700]/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <h3 className="font-montserrat font-bold text-lg text-[#ffd700] flex items-center gap-2">
+                    <Share2 size={18} />
+                    <span>Share Your Watchlist</span>
+                  </h3>
+                  <button
+                    onClick={() => setShareModalOpen(false)}
+                    className="text-neutral-400 hover:text-white"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
 
-              <p className="text-xs text-neutral-300 leading-relaxed">
-                Share a privacy-safe page containing only titles, progress,
-                status and scores. Notes and account details stay private.
-              </p>
+                <p className="text-xs text-neutral-300 leading-relaxed">
+                  Share a privacy-safe page containing only titles, progress,
+                  status and scores. Notes and account details stay private.
+                </p>
 
-              <div className="space-y-3">
-                <button
-                  onClick={handleOpenSharedPage}
-                  className="w-full flex items-center justify-between p-3.5 bg-white/5 hover:bg-[#ffd700]/10 border border-white/10 hover:border-[#ffd700] rounded-xl text-white hover:text-[#ffd700] font-montserrat font-bold text-sm transition-all cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <ExternalLink size={16} />
-                    <span>Open Shared Page</span>
-                  </span>
-                    <span className="text-xs text-neutral-400">Private route</span>
-                </button>
-
-                <button
-                  onClick={() => void handleSharePage()}
-                  className="w-full flex items-center justify-between p-3.5 bg-white/5 hover:bg-[#ffd700]/10 border border-white/10 hover:border-[#ffd700] rounded-xl text-white hover:text-[#ffd700] font-montserrat font-bold text-sm transition-all cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Share2 size={16} />
-                    <span>Share Page</span>
-                  </span>
-                  <span className="text-xs text-neutral-400">Link or app</span>
-                </button>
-
-                <button
-                  onClick={handleCopyText}
-                  className="w-full flex items-center justify-between p-3.5 bg-[#ffd700] hover:bg-[#ffea00] text-black font-montserrat font-bold text-sm rounded-xl transition-all cursor-pointer shadow-lg"
-                >
-                  <span className="flex items-center gap-2.5">
-                    {copied ? <Check size={16} /> : <Copy size={16} />}
-                    <span>
-                      {copied ? "Copied to Clipboard!" : "Copy List as Text"}
+                <div className="space-y-3">
+                  <button
+                    onClick={handleOpenSharedPage}
+                    className="w-full flex items-center justify-between p-3.5 bg-white/5 hover:bg-[#ffd700]/10 border border-white/10 hover:border-[#ffd700] rounded-xl text-white hover:text-[#ffd700] font-montserrat font-bold text-sm transition-all cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <ExternalLink size={16} />
+                      <span>Open Shared Page</span>
                     </span>
-                  </span>
-                  <span className="text-xs opacity-75">
-                    {sharedItems.length} items
-                  </span>
-                </button>
+                    <span className="text-xs text-neutral-400">Private route</span>
+                  </button>
+
+                  <button
+                    onClick={() => void handleSharePage()}
+                    className="w-full flex items-center justify-between p-3.5 bg-white/5 hover:bg-[#ffd700]/10 border border-white/10 hover:border-[#ffd700] rounded-xl text-white hover:text-[#ffd700] font-montserrat font-bold text-sm transition-all cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Share2 size={16} />
+                      <span>Share Page</span>
+                    </span>
+                    <span className="text-xs text-neutral-400">Link or app</span>
+                  </button>
+
+                  <button
+                    onClick={handleCopyText}
+                    className="w-full flex items-center justify-between p-3.5 bg-[#ffd700] hover:bg-[#ffea00] text-black font-montserrat font-bold text-sm rounded-xl transition-all cursor-pointer shadow-lg"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {copied ? <Check size={16} /> : <Copy size={16} />}
+                      <span>
+                        {copied ? "Copied to Clipboard!" : "Copy List as Text"}
+                      </span>
+                    </span>
+                    <span className="text-xs opacity-75">
+                      {sharedItems.length} items
+                    </span>
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </div>,
+            document.body,
+          )}
       </main>
       <Footer />
     </div>

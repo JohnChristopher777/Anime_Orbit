@@ -78,7 +78,7 @@ export const isSafeInlineMediaUrl = (rawUrl: string): boolean => {
   }
 };
 
-export const extractInlineMediaUrls = (text: string, maxItems = 3): string[] => {
+export const extractInlineMediaUrls = (text: string, maxItems = 4): string[] => {
   if (!text || typeof text !== "string") return [];
   const matches = text.match(URL_REGEX) || [];
   const seen = new Set<string>();
@@ -92,6 +92,24 @@ export const extractInlineMediaUrls = (text: string, maxItems = 3): string[] => 
     }
   }
   return valid;
+};
+
+/**
+ * Strips safe image/GIF URLs that are already rendered inline as media previews
+ * while preserving user line breaks and multi-paragraph comment formatting.
+ */
+export const stripInlineMediaUrls = (text: string): string => {
+  if (!text || typeof text !== "string") return "";
+  const stripped = text.replace(URL_REGEX, (raw) => {
+    const cleaned = unwrapImageRedirectUrl(raw.replace(/[.,;!?]+$/, ""));
+    return isSafeInlineMediaUrl(cleaned) ? "" : raw;
+  });
+  return stripped
+    .split(/\r?\n/)
+    .map((line) => line.replace(/[ \t]{2,}/g, " ").trim())
+    .filter((line, idx, arr) => line.length > 0 || (idx > 0 && idx < arr.length - 1 && arr[idx - 1].length > 0))
+    .join("\n")
+    .trim();
 };
 
 export const isMovieFormat = (typeOrFormat?: string | null): boolean =>

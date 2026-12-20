@@ -526,8 +526,8 @@ export const PersonalHub: React.FC = () => {
               {/* Glowing Accent Badge */}
               <div className="relative z-10 space-y-1">
                 <span
-                  style={{ color: cat.accent, borderColor: cat.accent }}
-                  className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-black/85 backdrop-blur-md border"
+                  style={{ color: cat.accent }}
+                  className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md"
                 >
                   {cat.tag}
                 </span>

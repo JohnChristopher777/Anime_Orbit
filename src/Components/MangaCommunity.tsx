@@ -31,6 +31,7 @@ import { formatDateDDMMYYYY } from "../utils/dateFormat";
 import {
   extractInlineMediaUrls,
   formatCommentScopeLabel,
+  stripInlineMediaUrls,
   type DiscussionScope,
 } from "../utils/mediaLinks";
 
@@ -38,6 +39,7 @@ interface MangaCommunityProps {
   mangaId: string;
   title: string;
   image: string;
+  totalChapters?: number;
 }
 
 const dateLabel = (value: any, edited?: any) => {
@@ -69,7 +71,7 @@ const ProfileAvatar: React.FC<{ entry: any; size?: "small" | "normal" }> = ({ en
   </Link>
 );
 
-const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }) => {
+const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image, totalChapters = 0 }) => {
   const { currentUser } = useAuth();
   const identity = useProfileIdentity();
   const [activeTab, setActiveTab] = React.useState<"discussion" | "reviews">(() => new URLSearchParams(window.location.search).get("tab") === "reviews" ? "reviews" : "discussion");
@@ -406,15 +408,16 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
 
   const renderBody = (comment: any) => {
     const rawText = String(comment.text || comment.content || "");
-    const mediaUrls = extractInlineMediaUrls(rawText);
+    const mediaUrls = extractInlineMediaUrls(rawText, 4);
+    const displayText = mediaUrls.length > 0 ? stripInlineMediaUrls(rawText) : rawText;
     const hidden = !readLatest && !revealed[comment.id];
     const mediaBlock = mediaUrls.length > 0 && (
-      <div className="comment-media-grid">
+      <div className={`comment-media-grid ${mediaUrls.length > 1 ? "is-multi" : ""}`}>
         {mediaUrls.map((mediaUrl) => (
           <img
             key={mediaUrl}
             src={mediaUrl}
-            alt="Shared GIF or image"
+            alt="Attached manga media"
             className="comment-media-preview"
             loading="lazy"
             onError={(event) => {
@@ -424,8 +427,8 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
         ))}
       </div>
     );
-    if (!hidden) return <div className="manga-community__comment-text"><p>{highlightedCommentText(rawText, mentionNames)}</p>{mediaBlock}{!readLatest && <button type="button" className="comment-hide-spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: false }))}><EyeOff size={13} />Hide again</button>}</div>;
-    return <button type="button" className="manga-community__spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: true }))}><p>{highlightedCommentText(rawText, mentionNames)}</p><span><Eye size={17} />Touch to reveal this manga discussion</span></button>;
+    if (!hidden) return <div className="manga-community__comment-text">{displayText && <p>{highlightedCommentText(displayText, mentionNames)}</p>}{mediaBlock}{!readLatest && <button type="button" className="comment-hide-spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: false }))}><EyeOff size={13} />Hide again</button>}</div>;
+    return <button type="button" className="manga-community__spoiler" onClick={() => setRevealed((value) => ({ ...value, [comment.id]: true }))}>{displayText && <p>{highlightedCommentText(displayText, mentionNames)}</p>}<span><Eye size={17} />Touch to reveal this manga discussion</span></button>;
   };
 
   const rootComments = comments
@@ -469,7 +472,7 @@ const MangaCommunity: React.FC<MangaCommunityProps> = ({ mangaId, title, image }
       </nav>
 
       {activeTab === "discussion" ? <div className="manga-community__panel">
-        {currentUser ? <form className="manga-community__composer liquid-glass" onSubmit={publishComment}><div className="mb-2 flex flex-wrap items-center gap-2"><span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Topic:</span>{(["overall", "chapter"] as DiscussionScope[]).map((opt) => (<button key={opt} type="button" onClick={() => setCommentScope(opt)} className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors ${commentScope === opt ? "bg-[#ffd700] text-black border-[#ffd700]" : "bg-white/5 text-neutral-300 border-white/15"}`}>{opt}</button>))}{commentScope === "chapter" && <input type="number" min={1} max={5000} value={commentScopeNumber} onChange={(e) => { const raw = e.target.value; if (raw === "") { setCommentScopeNumber(""); return; } const num = Math.floor(Number(raw)); if (!Number.isFinite(num)) return; setCommentScopeNumber(String(Math.max(1, Math.min(5000, num)))); }} placeholder="Ch #" aria-label="Optional chapter number" className="w-20 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]" />}</div><textarea value={commentText} maxLength={2000} onChange={(event) => setCommentText(event.target.value)} placeholder="Share a thought or paste a GIF/image https:// link to preview it inline..." />{extractInlineMediaUrls(commentText).length > 0 && <div className="comment-media-grid">{extractInlineMediaUrls(commentText).map((url) => <img key={url} src={url} alt="Attached preview" className="comment-media-preview" loading="lazy" />)}</div>}<div><span><AlertTriangle size={14} />Manga discussion is spoiler-protected. Paste HTTPS GIF/image links to show them inline.</span><button className="sakuga-shine" disabled={postingComment || !commentText.trim()}>{postingComment ? "Posting..." : "Post comment"}</button></div></form> : <button type="button" className="manga-community__signin" onClick={() => setAuthOpen(true)}>Reading is open to everyone — sign in only to post, reply, or react</button>}
+        {currentUser ? <form className="manga-community__composer liquid-glass" onSubmit={publishComment}><div className="mb-2 flex flex-wrap items-center gap-2"><span className="text-[11px] font-semibold text-neutral-400">Topic:</span>{(["overall", "chapter"] as DiscussionScope[]).map((opt) => (<button key={opt} type="button" onClick={() => setCommentScope(opt)} className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border transition-colors ${commentScope === opt ? "bg-[#ffd700] text-black border-[#ffd700]" : "bg-white/5 text-neutral-300 border-white/15"}`}>{opt}</button>))}{commentScope === "chapter" && (() => { const maxCh = Number(totalChapters) > 0 ? Number(totalChapters) : undefined; return <input type="number" min={1} max={maxCh} value={commentScopeNumber} onChange={(e) => { const raw = e.target.value; if (raw === "") { setCommentScopeNumber(""); return; } const num = Math.floor(Number(raw)); if (!Number.isFinite(num)) return; setCommentScopeNumber(String(maxCh ? Math.max(1, Math.min(maxCh, num)) : Math.max(1, num))); }} placeholder={maxCh ? `Ch # (1-${maxCh})` : "Ch #"} aria-label="Optional chapter number" className="w-28 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[11px] text-white outline-none focus:border-[#ffd700]" />; })()}</div><textarea value={commentText} maxLength={2000} onChange={(event) => setCommentText(event.target.value)} placeholder="Share a thought or paste a GIF/image https:// link to preview it inline..." />{extractInlineMediaUrls(commentText, 4).length > 0 && <div className={`comment-media-grid ${extractInlineMediaUrls(commentText, 4).length > 1 ? "is-multi" : ""}`}>{extractInlineMediaUrls(commentText, 4).map((url) => <img key={url} src={url} alt="Attached preview" className="comment-media-preview" loading="lazy" />)}</div>}<div><span><AlertTriangle size={14} />Manga discussion is spoiler-protected. Paste HTTPS GIF/image links to show them inline.</span><button className="sakuga-shine" disabled={postingComment || !commentText.trim()}>{postingComment ? "Posting..." : "Post comment"}</button></div></form> : <button type="button" className="manga-community__signin" onClick={() => setAuthOpen(true)}>Reading is open to everyone — sign in only to post, reply, or react</button>}
         <div className="mb-3 flex flex-wrap items-center gap-2">{(["all", "overall", "chapter"] as const).map((opt) => (<button key={opt} type="button" onClick={() => setCommentScopeFilter(opt)} className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize border ${commentScopeFilter === opt ? "bg-[#ffd700]/20 text-[#ffd700] border-[#ffd700]/60" : "bg-white/[0.04] text-neutral-400 border-white/10"}`}>{opt}</button>))}</div>
         <div className="manga-community__comments">
           {loadingComments ? <p className="manga-community__empty">Loading discussion...</p> : rootComments.length ? rootComments.map((comment) => {

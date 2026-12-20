@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useCachedArtUrls } from "../../utils/cachedMediaArt";
+import { PERF_MODE_EVENT, resolvePerformanceMode, type ResolvedPerformanceMode } from "../../utils/performanceMode";
 
 const EDGE_SLOTS = [
   "helix-edge-art helix-edge-art--tl",
@@ -17,6 +18,16 @@ const EDGE_SLOTS = [
 export const HelixOrbitalBackground: React.FC = () => {
   const cachedArt = useCachedArtUrls(4);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [perfMode, setPerfMode] = useState<ResolvedPerformanceMode>(() => resolvePerformanceMode());
+
+  useEffect(() => {
+    const onPerf = (e: Event) => {
+      const next = (e as CustomEvent<{ resolved: ResolvedPerformanceMode }>).detail?.resolved;
+      if (next) setPerfMode(next);
+    };
+    window.addEventListener(PERF_MODE_EVENT, onPerf);
+    return () => window.removeEventListener(PERF_MODE_EVENT, onPerf);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -92,7 +103,7 @@ export const HelixOrbitalBackground: React.FC = () => {
 
     drawHelix();
 
-    if (!reduced) {
+    if (!reduced && perfMode === "full") {
       let last = performance.now();
       const loop = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
@@ -104,12 +115,16 @@ export const HelixOrbitalBackground: React.FC = () => {
       rafId = window.requestAnimationFrame(loop);
     }
 
-    window.addEventListener("resize", resize, { passive: true });
+    const onResize = () => {
+      resize();
+      drawHelix();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [perfMode]);
 
   return (
     <div
@@ -118,7 +133,7 @@ export const HelixOrbitalBackground: React.FC = () => {
     >
       <div className="helix-bg-base" />
 
-      {cachedArt.length > 0 && (
+      {perfMode === "full" && cachedArt.length > 0 && (
         <div className="helix-edge-mosaic hidden md:block">
           {cachedArt.map((url, idx) => (
             <div key={`${url}-${idx}`} className={EDGE_SLOTS[idx % EDGE_SLOTS.length]}>

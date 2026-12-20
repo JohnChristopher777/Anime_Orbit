@@ -19,6 +19,12 @@ import { applyHelixAccent, loadSavedHelixAccent } from "./utils/watchRank";
 import { applyDisplayMode, readDisplayMode } from "./utils/displayMode";
 import { applyAuraAccent, readSavedAura } from "./utils/profileAura";
 import { applySeasonAttribute, readSeasonMode } from "./utils/seasonTheme";
+import {
+  applyPerformanceMode,
+  PERF_MODE_EVENT,
+  readPerformanceSetting,
+  type ResolvedPerformanceMode,
+} from "./utils/performanceMode";
 
 // Route-level code splitting keeps the first mobile load small.
 const Homepage = lazy(() => import("./Components/Homepage"));
@@ -149,12 +155,26 @@ function Layout({ children }: { children: ReactNode }) {
   const [isMobile, setIsMobile] = React.useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false
   );
+  const [perfMode, setPerfMode] = React.useState<ResolvedPerformanceMode>(() =>
+    applyPerformanceMode(readPerformanceSetting()),
+  );
 
   React.useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 767px)");
-    const handleChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+      setPerfMode(applyPerformanceMode(readPerformanceSetting()));
+    };
+    const onPerfChange = (event: Event) => {
+      const next = (event as CustomEvent<{ resolved: ResolvedPerformanceMode }>).detail?.resolved;
+      if (next) setPerfMode(next);
+    };
     mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+    window.addEventListener(PERF_MODE_EVENT, onPerfChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+      window.removeEventListener(PERF_MODE_EVENT, onPerfChange);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -165,16 +185,17 @@ function Layout({ children }: { children: ReactNode }) {
     }
     applyDisplayMode(readDisplayMode(), false);
     applySeasonAttribute(readSeasonMode());
+    setPerfMode(applyPerformanceMode(readPerformanceSetting()));
   }, []);
 
   return (
     <div data-page-theme={pageTheme} className="helix-page-shell relative min-h-screen bg-[#07070c] text-white flex flex-col overflow-x-clip">
-      {/* Creative 3D orbital helix background (GPU CSS 3D + beams + sparkles, mobile-safe) */}
+      {/* Creative 3D orbital helix background (static on low-tier/mobile, animated on desktop) */}
       <HelixOrbitalBackground />
       {/* Unified Japanese Four Seasons (Shiki) + tiny accumulating Winter snow canvas */}
       <SeasonalAtmosphere />
-      {/* Desktop subtle scroll-linked tracing beam */}
-      <TracingBeam />
+      {/* Desktop subtle scroll-linked tracing beam (disabled in low-GPU mode) */}
+      {perfMode === "full" && !isMobile && <TracingBeam />}
       {/* Shared Sakuga VFX canvas layer (0% CPU at rest) */}
       <SakugaCanvas />
       {/* Japanese Sakuga Sprite Celebration layer (replaces generic success toasts) */}

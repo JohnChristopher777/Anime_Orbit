@@ -88,12 +88,12 @@ export const Trending: React.FC<TrendingProps> = ({ mode = "trending" }) => {
               {isAiring ? <AnimateIcon animation="pop" animateOnMount><Radio size={18} /></AnimateIcon> : <AnimateIcon animation="flame" animateOnMount><TrendingUp size={18} /></AnimateIcon>}
             </span>
             <div className="min-w-0">
-              <span className="block text-[10px] font-montserrat font-bold uppercase tracking-[0.14em] text-[#ffd700]/80">
-                {isAiring ? "On Air Now" : "Rising Charts"}
-              </span>
-              <h1 className="font-staatliches font-bold text-2xl sm:text-3xl text-white tracking-wider leading-tight">
+              <h1 className="font-montserrat font-extrabold text-2xl sm:text-3xl text-white tracking-tight leading-tight">
                 {isAiring ? "Currently Airing" : "Trending Anime"}
               </h1>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                {isAiring ? "Broadcast episodes updating this season." : "Titles gaining momentum right now."}
+              </p>
             </div>
           </div>
           <div className="catalog-page-tools"><span className="catalog-count">{items.length} Titles Loaded</span><CatalogGenreFilter items={items} value={genre} onChange={setGenre} /></div>

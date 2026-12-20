@@ -55,6 +55,7 @@ import AnimatedTabs from "./ui/AnimatedTabs";
 import SakugaButton from "./ui/SakugaButton";
 import SpotlightCard from "./ui/SpotlightCard";
 import RaijinSpinner from "./ui/RaijinSpinner";
+import SignedOutGate from "./ui/SignedOutGate";
 
 interface Tier {
   id: string;
@@ -854,27 +855,40 @@ export const Favourites: React.FC = () => {
   if (!currentUser) {
     return (
       <div className="min-h-screen bg-transparent text-white font-sans flex flex-col">
-        <div className="max-w-4xl mx-auto px-4 py-24 text-center space-y-4 flex-1">
-          <Heart size={56} className="mx-auto text-red-500" />
-          <h2 className="text-3xl font-bold font-montserrat text-white">
-            My Favorite Anime & Tier List
-          </h2>
-          <p className="text-neutral-400 text-sm max-w-md mx-auto">
-            Sign in to view and curate your personal collection of favorite
-            anime series and build your interactive Tier List.
-          </p>
-          <button
-            onClick={() => setAuthModalOpen(true)}
-            className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-bold px-6 py-2.5 rounded-full text-sm font-montserrat shadow-lg hover:scale-105 transition-all cursor-pointer"
-          >
-            <LogIn size={16} />
-            <span>Sign In to View Favorites</span>
-          </button>
-          <AuthModal
-            isOpen={authModalOpen}
-            onClose={() => setAuthModalOpen(false)}
-          />
-        </div>
+        <SEO
+          title="My Favorites & Tier List | Anime Helix"
+          description="Curate favorite anime and manga and rank them in custom S-to-D tier lists on Anime Helix."
+          url="https://animehelix.web.app/favourites"
+          noIndex
+        />
+        <SignedOutGate
+          icon={<Heart size={28} />}
+          title="My Favorites & Tier List"
+          description="Save top anime and manga picks, arrange custom S-to-D tiers, merge related franchises, and share your curated rankings."
+          ctaLabel="Sign In to View Favorites"
+          onSignIn={() => setAuthModalOpen(true)}
+          features={[
+            {
+              icon: <Heart size={14} />,
+              title: "Curated Favorites",
+              description: "Keep separate favorite collections for both Anime and Manga.",
+            },
+            {
+              icon: <Layers size={14} />,
+              title: "Custom Tier Slots",
+              description: "Build up to 5 independent tier sheets with drag and click placement.",
+            },
+            {
+              icon: <Share2 size={14} />,
+              title: "Instant Tier Share",
+              description: "Export or share your tier board via clean permanent URLs.",
+            },
+          ]}
+        />
+        <AuthModal
+          isOpen={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+        />
         <Footer />
       </div>
     );
@@ -2420,7 +2434,7 @@ export const Favourites: React.FC = () => {
                 {!animeCandidatesLoading &&
                   animeSearchQuery.trim().length < 1 &&
                   poolCandidates.length > 0 && (
-                    <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-wide text-[#ffd700]">
+                    <p className="px-1 pb-1 text-xs font-semibold text-[#ffd700]">
                       Recommended for you
                     </p>
                   )}

@@ -15,6 +15,7 @@ import AuthModal from "./AuthModal";
 import ProgressiveImage from "./ProgressiveImage";
 import Footer from "./Footer";
 import RaijinSpinner from "./ui/RaijinSpinner";
+import SignedOutGate from "./ui/SignedOutGate";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
 
 const reviewMedia = (review: any) => {
@@ -112,7 +113,7 @@ export const MyReviews: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen flex flex-col"><main className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4 flex-1">
+      <div className="min-h-screen flex flex-col">
         <SEO
           title="My Reviews - Anime & Manga Ratings"
           description="View and manage your written anime and manga ratings and reviews on Anime Helix."
@@ -120,22 +121,33 @@ export const MyReviews: React.FC = () => {
           url="https://animehelix.web.app/my-reviews"
           noIndex
         />
-        <MessageCircle size={56} className="mx-auto text-[#ffd700]" />
-        <h2 className="text-3xl font-bold font-montserrat text-white">
-          My Reviews
-        </h2>
-        <p className="text-neutral-400 text-sm max-w-md mx-auto">
-          Sign in to view and manage your anime and manga ratings and reviews in one place.
-        </p>
-        <button
-          onClick={() => setAuthModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-bold px-6 py-2.5 rounded-full text-sm font-montserrat shadow-lg hover:scale-105 transition-all cursor-pointer"
-        >
-          <LogIn size={16} />
-          <span>Sign In to Access Reviews</span>
-        </button>
+        <SignedOutGate
+          icon={<MessageCircle size={28} />}
+          title="My Reviews"
+          description="Revisit, edit, or jump directly to every anime and manga rating and written review you have shared."
+          ctaLabel="Sign In to Access Reviews"
+          onSignIn={() => setAuthModalOpen(true)}
+          features={[
+            {
+              icon: <Star size={14} />,
+              title: "Ratings Archive",
+              description: "Browse all your scored anime and manga critiques in one view.",
+            },
+            {
+              icon: <Pencil size={14} />,
+              title: "Quick Updates",
+              description: "Jump to any series review tab to refine or update scores.",
+            },
+            {
+              icon: <BookOpen size={14} />,
+              title: "Anime & Manga Split",
+              description: "Organized cleanly by series format with poster artwork.",
+            },
+          ]}
+        />
         <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
-      </main><Footer /></div>
+        <Footer />
+      </div>
     );
   }
 

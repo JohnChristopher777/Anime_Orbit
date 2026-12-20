@@ -14,6 +14,7 @@ import {
 } from "../../utils/seasonTheme";
 import { DISPLAY_MODE_EVENT, readDisplayMode } from "../../utils/displayMode";
 import { triggerSakugaCelebration } from "./SakugaCelebration";
+import { PERF_MODE_EVENT, resolvePerformanceMode, type ResolvedPerformanceMode } from "../../utils/performanceMode";
 
 const SEASON_ORDER: SeasonMode[] = ["auto", "spring", "summer", "autumn", "winter", "off"];
 
@@ -49,6 +50,7 @@ interface Ledge {
 export const SeasonalAtmosphere: React.FC = () => {
   const [mode, setMode] = useState<SeasonMode>(() => readSeasonMode());
   const [settings, setSettings] = useState<SeasonSettings>(() => readSeasonSettings());
+  const [perfMode, setPerfMode] = useState<ResolvedPerformanceMode>(() => resolvePerformanceMode());
   const isDay = false;
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -61,11 +63,17 @@ export const SeasonalAtmosphere: React.FC = () => {
       const next = (e as CustomEvent<SeasonSettings>).detail;
       if (next) setSettings(next);
     };
+    const onPerf = (e: Event) => {
+      const next = (e as CustomEvent<{ resolved: ResolvedPerformanceMode }>).detail?.resolved;
+      if (next) setPerfMode(next);
+    };
     window.addEventListener(SEASON_CHANGE_EVENT, onSeason);
     window.addEventListener(SEASON_SETTINGS_EVENT, onSettings);
+    window.addEventListener(PERF_MODE_EVENT, onPerf);
     return () => {
       window.removeEventListener(SEASON_CHANGE_EVENT, onSeason);
       window.removeEventListener(SEASON_SETTINGS_EVENT, onSettings);
+      window.removeEventListener(PERF_MODE_EVENT, onPerf);
     };
   }, []);
 
@@ -89,15 +97,16 @@ export const SeasonalAtmosphere: React.FC = () => {
     if (!ctx) return;
 
     const isMobile = window.innerWidth < 768;
+    const isLowPerf = perfMode === "low";
     const baseCount =
       active === "winter"
-        ? isMobile ? 44 : 84
+        ? isLowPerf ? 20 : isMobile ? 38 : 84
         : active === "spring"
-          ? isMobile ? 22 : 44
+          ? isLowPerf ? 12 : isMobile ? 22 : 44
           : active === "autumn"
-            ? isMobile ? 20 : 38
-            : isMobile ? 20 : 36;
-    const count = Math.max(8, Math.round(baseCount * settings.amount));
+            ? isLowPerf ? 10 : isMobile ? 20 : 38
+            : isLowPerf ? 10 : isMobile ? 18 : 36;
+    const count = Math.max(6, Math.round(baseCount * settings.amount));
     const speedMult = settings.speed;
 
     let width = (canvas.width = window.innerWidth);
@@ -106,7 +115,7 @@ export const SeasonalAtmosphere: React.FC = () => {
     let lastLedgeScan = 0;
 
     const scanLedges = () => {
-      if (active === "summer") {
+      if (isLowPerf || active === "summer") {
         ledges = [];
         return;
       }
@@ -197,13 +206,13 @@ export const SeasonalAtmosphere: React.FC = () => {
       scanLedges();
     };
     const onScroll = () => {
+      if (isLowPerf) return;
       particles.forEach((p) => {
         if (p.state === "settled") {
           p.state = "slipping";
           p.speedY = 0.85 + Math.random() * 0.65;
         }
       });
-      scanLedges();
     };
 
     window.addEventListener("resize", onResize, { passive: true });
@@ -237,10 +246,14 @@ export const SeasonalAtmosphere: React.FC = () => {
     };
 
     const render = (now: number) => {
+      if (isLowPerf && now - lastTime < 44) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.01, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (now - lastLedgeScan > 1800) {
+      if (!isLowPerf && now - lastLedgeScan > 1800) {
         scanLedges();
         lastLedgeScan = now;
       }
@@ -298,8 +311,10 @@ export const SeasonalAtmosphere: React.FC = () => {
           const pulse = 0.45 + 0.55 * Math.sin(now * 0.0032 + i * 1.3);
           ctx.globalAlpha = p.opacity * pulse;
           ctx.fillStyle = p.tint;
-          ctx.shadowColor = p.tint;
-          ctx.shadowBlur = 8;
+          if (!isLowPerf) {
+            ctx.shadowColor = p.tint;
+            ctx.shadowBlur = 8;
+          }
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
@@ -329,7 +344,7 @@ export const SeasonalAtmosphere: React.FC = () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [active, isDay, isOff, settings.amount, settings.speed]);
+  }, [active, isDay, isOff, perfMode, settings.amount, settings.speed]);
 
   if (isOff) return null;
 

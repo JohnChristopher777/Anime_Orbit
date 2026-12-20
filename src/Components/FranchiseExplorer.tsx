@@ -145,13 +145,17 @@ export default function FranchiseExplorer() {
           <span>Back</span>
         </Link>
         <header className="franchise-page__hero franchise-page__catalog-head liquid-glass rounded-2xl p-4 sm:p-6">
-          <div className="franchise-page__title-block min-w-0">
-            <span><AnimateIcon animation="layers" animateOnMount><Layers3 size={15} /></AnimateIcon> Explore connected Universes</span>
-            <h1>Franchise Library</h1>
-            <p>
-              See seasons, sequels, movies and side stories as one complete
-              series, with a release-order guide for every entry.
-            </p>
+          <div className="franchise-page__title-block flex items-start gap-3.5 min-w-0">
+            <span className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-[#ffd700]/12 text-[#ffd700] !normal-case">
+              <AnimateIcon animation="layers" animateOnMount><Layers3 size={20} /></AnimateIcon>
+            </span>
+            <div className="min-w-0">
+              <h1>Franchise Library</h1>
+              <p>
+                See seasons, sequels, movies and side stories as one complete
+                series, with a release-order guide for every entry.
+              </p>
+            </div>
           </div>
           <div className="franchise-page__catalog-tools">
             <label className="franchise-page__search">

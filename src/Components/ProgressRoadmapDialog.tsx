@@ -74,7 +74,7 @@ const ProgressRoadmapDialog: React.FC<ProgressRoadmapDialogProps> = ({
         <header className="!border-b-0 !pb-2">
           <div className="min-w-0">
             <span
-              className="text-[11px] font-montserrat font-bold uppercase tracking-[0.12em]"
+              className="text-xs font-montserrat font-semibold"
               style={{ color: "var(--helix-active-accent, #ffd700)" }}
             >
               {isManga ? "Reading Log Book" : "Watch Log Book"}

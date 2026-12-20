@@ -48,7 +48,7 @@ export const Footer: React.FC = () => {
 
         {/* Col 2: Explore Channels */}
         <div>
-          <h4 className="font-montserrat font-bold text-xs text-[#ffd700] uppercase tracking-[0.14em] mb-4 flex items-center gap-2">
+          <h4 className="font-montserrat font-semibold text-xs text-[#ffd700] mb-4 flex items-center gap-2">
             <Compass size={14} />
             <span>Explore</span>
           </h4>
@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
 
         {/* Col 3: Personal Hub */}
         <div>
-          <h4 className="font-montserrat font-bold text-xs text-[#ffd700] uppercase tracking-[0.14em] mb-4 flex items-center gap-2">
+          <h4 className="font-montserrat font-semibold text-xs text-[#ffd700] mb-4 flex items-center gap-2">
             <User size={14} />
             <span>Personal Hub</span>
           </h4>
@@ -122,7 +122,7 @@ export const Footer: React.FC = () => {
 
         {/* Col 4: Manga & Community */}
         <div>
-          <h4 className="font-montserrat font-bold text-xs text-[#ffd700] uppercase tracking-[0.14em] mb-4 flex items-center gap-2">
+          <h4 className="font-montserrat font-semibold text-xs text-[#ffd700] mb-4 flex items-center gap-2">
             <Globe size={14} />
             <span>Manga & Community</span>
           </h4>
@@ -181,7 +181,7 @@ export const Footer: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <SeasonSwitcher />
-          <span className="tracking-widest uppercase text-[10px] text-neutral-600">
+          <span className="text-[11px] text-neutral-500">
             Orbit · Discover · Track · Discuss
           </span>
         </div>

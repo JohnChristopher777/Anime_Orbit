@@ -93,6 +93,7 @@ export const TapePullStrip: React.FC<TapePullStripProps> = ({
           ref={railRef}
           onScroll={syncBounds}
           onPointerDown={(e) => {
+            if (e.pointerType !== "mouse") return;
             const el = railRef.current;
             if (!el) return;
             dragging.current = true;
@@ -102,7 +103,7 @@ export const TapePullStrip: React.FC<TapePullStripProps> = ({
             startScroll.current = el.scrollLeft;
           }}
           onPointerMove={(e) => {
-            if (!dragging.current || !railRef.current) return;
+            if (!dragging.current || e.pointerType !== "mouse" || !railRef.current) return;
             const dx = e.clientX - startX.current;
             if (Math.abs(dx) > 5) {
               moved.current = true;
@@ -110,11 +111,13 @@ export const TapePullStrip: React.FC<TapePullStripProps> = ({
             }
             railRef.current.scrollLeft = startScroll.current - dx;
           }}
-          onPointerUp={() => {
+          onPointerUp={(e) => {
+            if (e.pointerType !== "mouse") return;
             dragging.current = false;
             setIsDragging(false);
           }}
-          onPointerLeave={() => {
+          onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
             dragging.current = false;
             setIsDragging(false);
           }}
@@ -125,6 +128,7 @@ export const TapePullStrip: React.FC<TapePullStripProps> = ({
               moved.current = false;
             }
           }}
+          style={{ touchAction: "pan-x pan-y", WebkitOverflowScrolling: "touch", scrollBehavior: "auto" }}
           className={`film-strip__viewport no-scrollbar ${viewportClassName}`}
         >
           {children}

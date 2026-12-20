@@ -214,21 +214,39 @@ export const KunaiCursor: React.FC = () => {
         tgtR = 99;
       } else if (mode === "snap" && snappedEl && document.contains(snappedEl)) {
         const rect = snappedEl.getBoundingClientRect();
-        tgtX = rect.left + rect.width / 2;
-        tgtY = rect.top + rect.height / 2;
-        const isCircular = Math.abs(rect.width - rect.height) <= 10 && rect.width <= 56;
-        if (isCircular) {
-          const diam = Math.max(rect.width, rect.height) + 6;
-          tgtW = diam;
-          tgtH = diam;
+        const stillInside =
+          rect.width > 0 &&
+          rect.height > 0 &&
+          mouseX >= rect.left - 4 &&
+          mouseX <= rect.right + 4 &&
+          mouseY >= rect.top - 4 &&
+          mouseY <= rect.bottom + 4;
+
+        if (!stillInside) {
+          snappedEl = null;
+          mode = "dot";
+          tgtW = 14;
+          tgtH = 14;
           tgtR = 999;
         } else {
-          tgtW = Math.min(300, rect.width + 6);
-          tgtH = Math.min(68, rect.height + 6);
-          const rad = parseFloat(window.getComputedStyle(snappedEl).borderRadius) || 8;
-          tgtR = Math.min(tgtH / 2, Math.max(6, rad + 2));
+          tgtX = rect.left + rect.width / 2;
+          tgtY = rect.top + rect.height / 2;
+          const isCircular = Math.abs(rect.width - rect.height) <= 10 && rect.width <= 56;
+          if (isCircular) {
+            const diam = Math.max(rect.width, rect.height) + 6;
+            tgtW = diam;
+            tgtH = diam;
+            tgtR = 999;
+          } else {
+            tgtW = Math.min(300, rect.width + 6);
+            tgtH = Math.min(68, rect.height + 6);
+            const rad = parseFloat(window.getComputedStyle(snappedEl).borderRadius) || 8;
+            tgtR = Math.min(tgtH / 2, Math.max(6, rad + 2));
+          }
         }
       } else {
+        snappedEl = null;
+        if (mode === "snap") mode = "dot";
         tgtW = 14;
         tgtH = 14;
         tgtR = 999;
@@ -286,24 +304,7 @@ export const KunaiCursor: React.FC = () => {
       if (rafId === null) rafId = window.requestAnimationFrame(tick);
     };
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!visible) {
-        curX = mouseX;
-        curY = mouseY;
-      }
-      visible = true;
-
-      const now = performance.now();
-      const cadence = activeAura.cursorEffect === "lightning" || activeAura.cursorEffect === "helix" ? 34 : 52;
-      if (now - lastSpawn > cadence) {
-        spawnBurst(mouseX, mouseY, activeAura.cursorEffect === "wisp" || activeAura.cursorEffect === "helix" ? 2 : 1);
-        lastSpawn = now;
-      }
-
-      const target = e.target as HTMLElement | null;
+    const resolveHoverTarget = (target: HTMLElement | null) => {
       if (target?.closest("input[type='text'], input[type='search'], input[type='email'], input[type='password'], input[type='url'], input[type='number'], textarea, [contenteditable='true']")) {
         mode = "text";
         snappedEl = null;
@@ -325,6 +326,33 @@ export const KunaiCursor: React.FC = () => {
       ensureTick();
     };
 
+    const syncUnderMouse = () => {
+      if (!visible || mouseX < 0 || mouseY < 0) return;
+      const under = document.elementFromPoint(mouseX, mouseY) as HTMLElement | null;
+      resolveHoverTarget(under);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!visible) {
+        curX = mouseX;
+        curY = mouseY;
+      }
+      visible = true;
+
+      const now = performance.now();
+      const cadence = activeAura.cursorEffect === "lightning" || activeAura.cursorEffect === "helix" ? 34 : 52;
+      if (now - lastSpawn > cadence) {
+        spawnBurst(mouseX, mouseY, activeAura.cursorEffect === "wisp" || activeAura.cursorEffect === "helix" ? 2 : 1);
+        lastSpawn = now;
+      }
+
+      resolveHoverTarget(e.target as HTMLElement | null);
+    };
+
+    let clickResyncTimer: number | null = null;
     const onDown = () => {
       pressed = true;
       if (visible) {
@@ -334,7 +362,16 @@ export const KunaiCursor: React.FC = () => {
     };
     const onUp = () => {
       pressed = false;
+      window.requestAnimationFrame(syncUnderMouse);
+      if (clickResyncTimer) window.clearTimeout(clickResyncTimer);
+      clickResyncTimer = window.setTimeout(syncUnderMouse, 120);
       ensureTick();
+    };
+    const onScroll = () => {
+      if (!visible) return;
+      if (mode === "snap") {
+        window.requestAnimationFrame(syncUnderMouse);
+      }
     };
     const onLeave = () => {
       visible = false;
@@ -346,6 +383,7 @@ export const KunaiCursor: React.FC = () => {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resizeCanvas, { passive: true });
     document.addEventListener("mouseleave", onLeave);
 
@@ -355,8 +393,10 @@ export const KunaiCursor: React.FC = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resizeCanvas);
       document.removeEventListener("mouseleave", onLeave);
+      if (clickResyncTimer) window.clearTimeout(clickResyncTimer);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       canvas.remove();
     };

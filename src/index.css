@@ -1617,9 +1617,8 @@ img {
     gap: 6px;
     color: #ffd700;
     font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .09em;
+    font-weight: 600;
+    letter-spacing: .01em;
 }
 
 .franchise-page__hero h1 {
@@ -1756,7 +1755,7 @@ img {
     display: flex;
     min-height: 330px;
     align-items: flex-end;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: none;
     border-radius: 20px;
     background: #17171d;
 }
@@ -1782,9 +1781,8 @@ img {
     gap: 6px;
     color: #ffd700;
     font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .08em;
+    font-weight: 600;
+    letter-spacing: .01em;
 }
 
 .franchise-detail__hero h1 {
@@ -1808,9 +1806,9 @@ img {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     margin-top: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .09);
+    border: none;
     border-radius: 14px;
-    background: #15151a;
+    background: rgba(255, 255, 255, .035);
 }
 
 .franchise-detail__stats>div {
@@ -1818,7 +1816,7 @@ img {
     align-items: center;
     gap: 9px;
     padding: 15px;
-    border-right: 1px solid rgba(255, 255, 255, .08);
+    border-right: 1px solid rgba(255, 255, 255, .05);
     color: #ffd700;
 }
 
@@ -1879,9 +1877,9 @@ img {
     grid-template-columns: 42px 82px minmax(0, 1fr) auto;
     align-items: center;
     gap: 13px;
-    border: 1px solid rgba(255, 255, 255, .09);
+    border: none;
     border-radius: 14px;
-    background: #17171d;
+    background: rgba(255, 255, 255, .035);
     padding: 9px;
 }
 
@@ -2129,28 +2127,28 @@ img {
 
 [data-status="watching"],
 [data-status="reading"] {
-    --status-color: #60a5fa !important;
+    --status-color: #10b981 !important;
 }
 
 [data-status="caught-up"] {
-    --status-color: #2dd4bf !important;
+    --status-color: #38bdf8 !important;
 }
 
 [data-status="plan-to-watch"],
 [data-status="plan-to-read"] {
-    --status-color: #c084fc !important;
+    --status-color: #94a3b8 !important;
 }
 
 [data-status="completed"] {
-    --status-color: #4ade80 !important;
+    --status-color: #ffd700 !important;
 }
 
 [data-status="on-hold"] {
-    --status-color: #fbbf24 !important;
+    --status-color: #f59e0b !important;
 }
 
 [data-status="dropped"] {
-    --status-color: #fb7185 !important;
+    --status-color: #f43f5e !important;
 }
 
 .tracker-grid {
@@ -4294,7 +4292,7 @@ img {
 .manga-community__composer textarea,
 .manga-community__review-form textarea {
     width: 100%;
-    min-height: 105px;
+    min-height: 112px;
     resize: vertical;
     border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 12px;
@@ -4304,6 +4302,7 @@ img {
     padding: 13px;
     font-size: 14px;
     line-height: 1.55;
+    white-space: pre-wrap;
 }
 
 .manga-community__composer textarea:focus,
@@ -4437,10 +4436,9 @@ img {
 
 .community-history-section>header span {
     display: block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
 }
 
 .community-history-section>header h2 {
@@ -4531,8 +4529,14 @@ img {
 }
 
 .manga-community time {
-    color: #73747e;
-    font-size: 10px;
+    color: #8a8a96;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.manga-community__comment-main {
+    min-width: 0;
 }
 
 .manga-community__comment-text {
@@ -4547,6 +4551,8 @@ img {
     color: #d1d1d7;
     font-size: 14px;
     line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .manga-community__comment-text>button {
@@ -6826,10 +6832,9 @@ img {
 .finder-header div>span,
 .finder-panel__heading div>span {
     color: #ffd700;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
 }
 
 .finder-header h1 {
@@ -12524,21 +12529,32 @@ code {
     padding: 3px;
     border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 999px;
-    background: rgba(0, 0, 0, .26);
+    background: rgba(0, 0, 0, .28);
 }
 
 .home-progress__media-toggle button {
+    position: relative;
     min-height: 30px;
-    padding: 0 10px;
+    padding: 0 12px;
     border-radius: 999px;
-    color: #9999a3;
+    color: #9e9ea9;
     font-size: .68rem;
     font-weight: 700;
     cursor: pointer;
+    transition: color 180ms ease;
+}
+
+.home-progress__media-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #ffd700;
+    box-shadow: 0 4px 14px rgba(255, 215, 0, 0.28);
+    z-index: 0;
 }
 
 .home-progress__media-toggle button.is-active {
-    background: #ffd700;
+    background: transparent;
     color: #16120a;
 }
 
@@ -12570,13 +12586,75 @@ code {
     position: relative;
     min-height: 294px;
     touch-action: pan-y;
-    transition: opacity .18s ease, transform .18s ease;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-progress__deck[data-media-switching="true"] {
     opacity: 0;
-    transform: translateY(7px) scale(.992);
+    transform: translateY(6px) scale(.985);
     pointer-events: none;
+}
+
+/* Edge navigation baked cleanly into left & right sides of the active card */
+.home-progress__edge-btn {
+    position: absolute;
+    top: 10px;
+    height: calc(270px - 20px);
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    color: #ffffff;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 180ms ease, background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.home-progress__edge-btn--prev {
+    left: 4px;
+    width: 34px;
+    opacity: 0.48;
+    border-radius: 16px 0 0 16px;
+    background: linear-gradient(90deg, rgba(14, 15, 22, 0.85) 0%, rgba(14, 15, 22, 0.1) 100%);
+}
+
+.home-progress__edge-btn--next {
+    right: 4px;
+    width: 42px;
+    opacity: 0.88;
+    color: #ffd700;
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(270deg, rgba(255, 215, 0, 0.18) 0%, rgba(255, 215, 0, 0.03) 75%, transparent 100%);
+    box-shadow: inset -2px 0 0 rgba(255, 215, 0, 0.42);
+}
+
+.home-progress__deck-wrap:hover .home-progress__edge-btn,
+.home-progress__edge-btn:focus-visible {
+    opacity: 1;
+}
+
+.home-progress__edge-btn--next:hover {
+    background: linear-gradient(270deg, rgba(255, 215, 0, 0.3) 0%, rgba(255, 215, 0, 0.06) 80%, transparent 100%);
+    box-shadow: inset -3px 0 0 #ffd700;
+}
+
+.home-progress__mobile-chevrons {
+    animation: home-progress-swipe-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes home-progress-swipe-nudge {
+    0%, 100% { transform: translateX(0); opacity: 0.84; }
+    50% { transform: translateX(-2px); opacity: 1; }
+}
+
+.home-progress__edge-btn:hover {
+    color: #ffd700;
+}
+
+.home-progress__edge-btn:disabled {
+    opacity: 0.25 !important;
+    cursor: default;
 }
 
 .home-progress__card {
@@ -12591,7 +12669,7 @@ code {
     display: grid;
     grid-template-columns: 154px minmax(0, 1fr);
     gap: 22px;
-    padding: 20px;
+    padding: 20px 44px 20px 38px;
     border: 1px solid rgba(255, 255, 255, .13);
     border-radius: 20px;
     background: #121217;
@@ -12710,15 +12788,20 @@ code {
 }
 
 .home-progress__content h3 {
-    margin: 13px 0 5px;
+    margin: 8px 0 4px;
     color: #fff;
     font-family: Montserrat, sans-serif;
-    font-size: clamp(1.2rem, 2.5vw, 2rem);
-    font-weight: 700;
-    line-height: 1.12;
+    font-size: clamp(1rem, 2vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.22;
 }
 
 .home-progress__content h3 a {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: inherit;
     text-decoration: none;
 }
@@ -13501,17 +13584,48 @@ code {
         top: calc(var(--deck-position) * 7px);
         right: calc(var(--deck-position) * 5px);
         left: calc(var(--deck-position) * 5px);
-        grid-template-columns: 82px minmax(0, 1fr);
+        grid-template-columns: 78px minmax(0, 1fr);
         align-content: center;
-        gap: 12px;
+        gap: 11px;
         height: 224px;
-        padding: 13px;
+        padding: 13px 38px 13px 30px;
         border-radius: 16px;
     }
 
+    .home-progress__edge-btn {
+        top: 6px;
+        height: 212px;
+        opacity: 1;
+    }
+
+    .home-progress__edge-btn--prev {
+        left: 2px;
+        width: 26px;
+        color: rgba(255, 255, 255, 0.58);
+        background: linear-gradient(90deg, rgba(12, 12, 18, 0.65) 0%, transparent 100%);
+        border-radius: 14px 0 0 14px;
+    }
+
+    .home-progress__edge-btn--next {
+        right: 2px;
+        width: 34px;
+        color: #ffd700;
+        background: linear-gradient(270deg, rgba(255, 215, 0, 0.18) 0%, rgba(12, 12, 18, 0.1) 100%);
+        border-radius: 0 14px 14px 0;
+    }
+
+    .home-progress__mobile-chevrons {
+        animation: home-progress-swipe-nudge 1.6s ease-in-out infinite;
+    }
+
+    @keyframes home-progress-swipe-nudge {
+        0%, 100% { transform: translateX(0); opacity: 0.78; }
+        50% { transform: translateX(-2px); opacity: 1; }
+    }
+
     .home-progress__poster {
-        width: 82px;
-        height: 128px;
+        width: 78px;
+        height: 124px;
     }
 
     .home-progress__content h3 {
@@ -13534,10 +13648,17 @@ code {
         margin: 11px 0;
     }
 
+    .home-progress__card-actions {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
     .home-progress__log,
     .home-progress__roadmap {
-        padding: 8px 9px;
+        padding: 7px 10px;
         font-size: .7rem;
+        white-space: nowrap;
     }
 
     .home-progress-editor {
@@ -15163,9 +15284,8 @@ a,
     margin-bottom: 5px;
     color: #ffd700;
     font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .09em;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: .01em;
 }
 
 .discovery-output-heading h2,
@@ -19969,22 +20089,35 @@ a,
     flex-shrink: 0;
 }
 
-/* Inline pasted GIF/image attachment preview inside discussions */
+/* Inline pasted GIF/image attachment previews (compact multi-image grid) */
 .comment-media-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.65rem;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.comment-media-grid.is-multi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 168px));
+    gap: 8px;
 }
 
 .comment-media-preview {
-    max-width: min(100%, 340px);
-    max-height: 240px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    max-width: min(100%, 260px);
+    max-height: 190px;
+    border-radius: 12px;
     object-fit: cover;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.38);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     display: block;
+}
+
+.comment-media-grid.is-multi .comment-media-preview {
+    width: 100%;
+    max-width: 100%;
+    height: 142px;
+    max-height: 142px;
 }
 
 /* Clamp backdrop blur on mobile GPUs to keep scrolling smooth */
@@ -22829,38 +22962,7 @@ html[data-display-mode="classical"] .helix-keep-light {
   border-color: rgba(255, 255, 255, 0.28) !important;
 }
 
-/* High-contrast Log Out button in both themes */
-.helix-logout-btn {
-  background: rgba(220, 38, 38, 0.14);
-  color: #fca5a5;
-  border: 1px solid rgba(220, 38, 38, 0.35);
-}
-
-.helix-logout-btn:hover {
-  background: #dc2626;
-  color: #ffffff;
-}
-
-html[data-display-mode="classical"] .helix-logout-btn {
-  background: #fee2e2;
-  color: #991b1b;
-  border-color: #fca5a5;
-}
-
-html[data-display-mode="classical"] .helix-logout-btn:hover {
-  background: #dc2626;
-  color: #ffffff;
-}
-
-/* Ghost-of-Tsushima-style vertical scroll emerge/fade */
 .helix-scroll-emerge {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.helix-scroll-emerge.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
@@ -22880,8 +22982,10 @@ html[data-display-mode="classical"] .helix-logout-btn:hover {
 }
 
 .film-strip__viewport {
-  scroll-behavior: smooth;
+  scroll-behavior: auto !important;
+  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 /* ==========================================================================
@@ -22945,7 +23049,6 @@ html[data-display-mode="classical"] body {
 }
 
 /* ==========================================================================
-   Final Polish: Zero Scroll-Hide, Mobile Minimal Glass, Active Buttons, Franchise Grid
    ========================================================================== */
 .helix-game-menu__aura.is-active {
   border-color: color-mix(in srgb, var(--aura-primary, var(--helix-active-accent, #ffd700)) 65%, transparent) !important;
@@ -23058,40 +23161,127 @@ html[data-display-mode="classical"] body {
   }
 }
 
-/* Itachi 3-tomoe sequential ring rotation */
-@keyframes itachi-ring-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/* Base iris tick-ring rotation */
+@keyframes itachi-base-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(1080deg); }
 }
 
-@keyframes itachi-tomoe-seq {
-  0%, 10% { opacity: 0.14; transform: scale(0.45); }
-  25%, 82% { opacity: 1; transform: scale(1); }
-  96%, 100% { opacity: 0.14; transform: scale(0.45); }
-}
-
-.itachi-tomoe-ring {
-  transform-origin: 32px 32px;
-  animation: itachi-ring-spin 1.35s linear infinite;
-}
-
-.itachi-tomoe-item {
-  transform-origin: 32px 15.5px;
-  animation: itachi-tomoe-seq 1.8s ease-in-out infinite;
-}
-
-.itachi-tomoe-item--1 { animation-delay: 0s; }
-.itachi-tomoe-item--2 { animation-delay: 0.32s; }
-.itachi-tomoe-item--3 { animation-delay: 0.64s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .itachi-tomoe-ring,
-  .itachi-tomoe-item {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
+/* Normal 3-tomoe ring: spins, stretches outward, and merges into the blades */
+@keyframes itachi-normal-morph {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  28% {
+    transform: rotate(260deg) scale(1);
+    opacity: 1;
+  }
+  44% {
+    transform: rotate(580deg) scale(1.55);
+    opacity: 0;
+  }
+  84% {
+    transform: rotate(960deg) scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(1080deg) scale(1);
+    opacity: 1;
   }
 }
+
+/* Sharp Mangekyō blades: snap outward as the 3-tomoe ring dissolves */
+@keyframes itachi-blades-morph {
+  0%, 30% {
+    transform: rotate(280deg) scale(0.45);
+    opacity: 0;
+  }
+  45% {
+    transform: rotate(600deg) scale(1.04);
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(650deg) scale(1);
+    opacity: 1;
+  }
+  84% {
+    transform: rotate(960deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(1080deg) scale(0.45);
+    opacity: 0;
+  }
+}
+
+/* Center circle: normal pupil -> shrinks small -> expands big into Mangekyō hub */
+@keyframes itachi-pupil-pulse {
+  0%, 22% {
+    transform: scale(0.68); /* Normal Sharingan pupil size */
+  }
+  32% {
+    transform: scale(0.32); /* Constricts small right before awakening */
+  }
+  44% {
+    transform: scale(1.16); /* Expands big into Mangekyō hub */
+  }
+  50%, 84% {
+    transform: scale(1);    /* Locked Mangekyō hub size */
+  }
+  92% {
+    transform: scale(0.35); /* Shrinks back down during reset */
+  }
+  100% {
+    transform: scale(0.68);
+  }
+}
+
+/* Red center pinpoint inside Mangekyō hub */
+@keyframes itachi-dot-reveal {
+  0%, 36% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  46%, 84% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  94%, 100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+.itachi-spin-base,
+.itachi-normal-ring,
+.itachi-mangekyo-blades,
+.itachi-center-pupil,
+.itachi-center-dot {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+}
+
+.itachi-spin-base {
+  animation: itachi-base-spin 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.itachi-normal-ring {
+  animation: itachi-normal-morph 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.itachi-mangekyo-blades {
+  animation: itachi-blades-morph 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.itachi-center-pupil {
+  animation: itachi-pupil-pulse 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.itachi-center-dot {
+  animation: itachi-dot-reveal 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 
 /* Animate-UI-style hover choreography across Lucide icons in interactive triggers */
 @keyframes ui-icon-bell {
@@ -23179,4 +23369,234 @@ a:hover svg.lucide-book-open {
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   Modern Color-Coded Watchlist Timeline UI & Low-Tier Mobile Performance Mode
+   ========================================================================== */
+.tracker-timeline-view__summary > div.is-status {
+  border-color: color-mix(in srgb, var(--status-color, #ffd700) 42%, transparent);
+  background: color-mix(in srgb, var(--status-color, #ffd700) 10%, rgba(255, 255, 255, 0.03));
+}
+
+.tracker-timeline-view__summary > div.is-status svg,
+.tracker-timeline-view__summary > div.is-status strong {
+  color: var(--status-color, #ffd700);
+}
+
+.tracker-timeline-view__journey {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 16px 40px !important;
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  background: rgba(15, 16, 22, 0.85) !important;
+  padding: 20px 22px 24px !important;
+}
+
+.tracker-timeline-view__journey::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: 72px !important;
+  bottom: 24px !important;
+  width: 2px !important;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #94a3b8 0%, color-mix(in srgb, var(--status-color, #ffd700) 80%, transparent) 100%) !important;
+  box-shadow: none !important;
+}
+
+.tracker-timeline-view__roadmap-title {
+  grid-column: 1 / -1 !important;
+  text-align: center;
+  padding-bottom: 6px !important;
+}
+
+.tracker-timeline-view__journey article {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  grid-template-columns: 28px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 12px !important;
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  background: rgba(24, 26, 34, 0.9) !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+}
+
+.tracker-timeline-view__journey article:nth-of-type(odd) {
+  grid-column: 1 !important;
+  justify-self: stretch !important;
+}
+
+.tracker-timeline-view__journey article:nth-of-type(even) {
+  grid-column: 2 !important;
+  justify-self: stretch !important;
+  margin-top: 18px;
+}
+
+/* Connector dots anchoring each milestone toward the center spine */
+.tracker-timeline-view__journey article::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--milestone-color, #94a3b8);
+  border: 2px solid #0e1015;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--milestone-color, #94a3b8) 28%, transparent);
+}
+
+.tracker-timeline-view__journey article:nth-of-type(odd)::after {
+  right: -25px;
+}
+
+.tracker-timeline-view__journey article:nth-of-type(even)::after {
+  left: -25px;
+}
+
+@media (max-width: 639px) {
+  .tracker-timeline-view__journey {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 18px 16px 20px 24px !important;
+  }
+  .tracker-timeline-view__journey::before {
+    left: 51px !important;
+    transform: none !important;
+  }
+  .tracker-timeline-view__roadmap-title {
+    text-align: left;
+  }
+  .tracker-timeline-view__journey article:nth-of-type(odd),
+  .tracker-timeline-view__journey article:nth-of-type(even) {
+    grid-column: 1 !important;
+    margin-top: 0;
+  }
+  .tracker-timeline-view__journey article::after {
+    display: none !important;
+  }
+}
+
+.tracker-timeline-view__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+}
+
+.tracker-timeline-view__action-secondary {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #e4e4ec !important;
+  border: 0 !important;
+  padding: 8px 14px !important;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.tracker-timeline-view__action-secondary:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffd700 !important;
+}
+
+.tracker-timeline-view__action-primary {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9999px !important;
+  border: 0 !important;
+  background: #ffd700 !important;
+  color: #111115 !important;
+  padding: 8px 16px !important;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tracker-timeline-view__journey i {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9999px !important;
+  border: 2px solid #0e1015 !important;
+  transform: none !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--milestone-color, #94a3b8) 38%, transparent) !important;
+  background: var(--milestone-color, #94a3b8) !important;
+  color: #0b0c10 !important;
+}
+
+.tracker-timeline-view__journey i svg {
+  transform: none !important;
+}
+
+.tracker-timeline-view__journey article.is-added { --milestone-color: #94a3b8; }
+.tracker-timeline-view__journey article.is-started { --milestone-color: #10b981; }
+.tracker-timeline-view__journey article.is-memory {
+  --milestone-color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(22, 24, 32, 0.9)) !important;
+}
+.tracker-timeline-view__journey article.is-status-state {
+  --milestone-color: var(--status-color, #ffd700);
+  border-color: color-mix(in srgb, var(--status-color, #ffd700) 42%, transparent) !important;
+  background: color-mix(in srgb, var(--status-color, #ffd700) 10%, rgba(22, 24, 32, 0.92)) !important;
+}
+.tracker-timeline-view__journey article.is-status-state span {
+  color: var(--status-color, #ffd700) !important;
+}
+.tracker-timeline-view__journey article.is-completed {
+  --milestone-color: #ffd700;
+  border-color: rgba(255, 215, 0, 0.35) !important;
+}
+
+.tracker-timeline-view__journey p,
+.tracker-timeline-view__afterthought p {
+  font-family: "Inter", sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  font-weight: 400 !important;
+}
+
+/* Secondary Low-GPU Performance Mode (Default on mobile & low-core devices) */
+html[data-perf-mode="low"] .frosted-liquid,
+html[data-perf-mode="low"] .liquid-glass,
+html[data-perf-mode="low"] .liquid-glass-pill,
+html[data-perf-mode="low"] .liquid-glass-pill--top,
+html[data-perf-mode="low"] .scroll-panel,
+html[data-perf-mode="low"] .tracker-card,
+html[data-perf-mode="low"] .favorite-trash,
+html[data-perf-mode="low"] .helix-sidebar,
+html[data-perf-mode="low"] .nav-profile-dropdown,
+html[data-perf-mode="low"] .nav-search-results,
+html[data-perf-mode="low"] .app-dropdown__menu,
+html[data-perf-mode="low"] .media-entry-dialog,
+html[data-perf-mode="low"] .tracker-editor-modal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(18, 20, 27, 0.95) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-perf-mode="low"] .helix-edge-mosaic,
+html[data-perf-mode="low"] .helix-aurora-layer {
+  display: none !important;
+}
+
+html[data-perf-mode="low"] * {
+  scroll-behavior: auto;
 }

@@ -670,7 +670,7 @@ export const Profile: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-transparent text-white flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-transparent text-white flex flex-col">
         <SEO
           title="User Profile - Anime Helix"
           description="Manage your anime profile, account settings, watchlist, and personalized tier list on Anime Helix."
@@ -678,27 +678,29 @@ export const Profile: React.FC = () => {
           url="https://animehelix.web.app/profile"
           noIndex
         />
-        <SpotlightCard className="bg-[#0f0f15]/95 border border-white/10 p-8 rounded-3xl text-center max-w-md w-full shadow-2xl space-y-6">
-          <div className="w-16 h-16 rounded-full bg-[#ffd700]/10 border border-[#ffd700]/30 flex items-center justify-center text-[#ffd700] mx-auto">
-            <User size={32} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold font-montserrat text-white mb-2">
-              Sign In to Your Helix
-            </h1>
-            <p className="text-neutral-400 text-sm">
-              Sign in to manage your profile, favorites, and watchlist.
-            </p>
-          </div>
-          <SakugaButton
-            effect="slash"
-            onClick={() => setAuthModalOpen(true)}
-            className="w-full py-3 text-sm"
-          >
-            <LogIn size={18} />
-            <span>Sign In / Register</span>
-          </SakugaButton>
-        </SpotlightCard>
+        <main className="w-full max-w-md mx-auto px-4 pt-6 sm:pt-12 pb-16 flex-1 flex items-center justify-center">
+          <SpotlightCard className="frosted-liquid p-8 rounded-3xl text-center w-full shadow-2xl space-y-6">
+            <div className="w-16 h-16 rounded-2xl bg-[#ffd700]/12 ring-1 ring-[#ffd700]/30 flex items-center justify-center text-[#ffd700] mx-auto">
+              <User size={30} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold font-montserrat text-white mb-2">
+                Sign In to Your Helix
+              </h1>
+              <p className="text-neutral-300 text-xs sm:text-sm">
+                Sign in to manage your profile, watch ranks, auras, favorites, and watchlist.
+              </p>
+            </div>
+            <SakugaButton
+              effect="slash"
+              onClick={() => setAuthModalOpen(true)}
+              className="w-full py-3 text-sm"
+            >
+              <LogIn size={18} />
+              <span>Sign In / Register</span>
+            </SakugaButton>
+          </SpotlightCard>
+        </main>
         <AuthModal
           isOpen={authModalOpen}
           onClose={() => setAuthModalOpen(false)}

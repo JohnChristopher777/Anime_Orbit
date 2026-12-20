@@ -29,7 +29,7 @@ const ScoreSlider: React.FC<ScoreSliderProps> = ({
   return (
     <div id={id} className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-montserrat font-bold uppercase tracking-wider text-neutral-300">
+        <span className="text-xs font-montserrat font-semibold text-neutral-300">
           {label}
         </span>
         <output

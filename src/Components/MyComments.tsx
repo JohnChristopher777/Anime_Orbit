@@ -16,8 +16,10 @@ import AuthModal from "./AuthModal";
 import ProgressiveImage from "./ProgressiveImage";
 import Footer from "./Footer";
 import RaijinSpinner from "./ui/RaijinSpinner";
+import SignedOutGate from "./ui/SignedOutGate";
 import { deleteCommunityEntryTree } from "../services/communityModeration";
 import { formatDateDDMMYYYY } from "../utils/dateFormat";
+import { extractInlineMediaUrls, stripInlineMediaUrls } from "../utils/mediaLinks";
 
 const commentMedia = (comment: any) => {
   const isManga = comment.mediaType === "MANGA" || Boolean(comment.mangaId);
@@ -105,6 +107,9 @@ export const MyComments: React.FC = () => {
       {entries.length ? <div className="space-y-4">
         {entries.map((comm) => {
           const media = commentMedia(comm);
+          const rawBody = String(comm.text || comm.content || "");
+          const mediaUrls = extractInlineMediaUrls(rawBody, 4);
+          const visibleText = mediaUrls.length > 0 ? stripInlineMediaUrls(rawBody) : rawBody;
           return <article key={comm.id} className="p-5 bg-neutral-900/60 border border-white/10 hover:border-[#ffd700]/30 rounded-2xl flex flex-col sm:flex-row gap-5 items-start justify-between transition-all">
             <div className="flex gap-4 items-start flex-1 min-w-0">
               {media.image && <ProgressiveImage src={media.image} alt={`${media.title} cover`} wrapperClassName="w-16 h-24 rounded-xl border border-white/10 flex-shrink-0" className="h-full w-full object-cover" />}
@@ -112,7 +117,14 @@ export const MyComments: React.FC = () => {
                 <Link to={`${media.route}?tab=discussion#comment-${encodeURIComponent(comm.id)}`} className="font-montserrat font-bold text-base text-white hover:text-[#ffd700] transition-colors inline-flex items-center gap-1">
                   <span>{media.title}</span><ExternalLink size={14} />
                 </Link>
-                <p className="text-sm text-neutral-300 leading-relaxed whitespace-pre-line">{comm.text || comm.content}</p>
+                {visibleText && <p className="text-sm text-neutral-300 leading-relaxed whitespace-pre-wrap break-words">{visibleText}</p>}
+                {mediaUrls.length > 0 && (
+                  <div className={`comment-media-grid ${mediaUrls.length > 1 ? "is-multi" : ""}`}>
+                    {mediaUrls.map((url) => (
+                      <img key={url} src={url} alt="Attached discussion media" className="comment-media-preview" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                    ))}
+                  </div>
+                )}
                 <p className="text-[11px] text-neutral-500">Posted on: {formatDateDDMMYYYY(comm.createdAt) || "Recently"}</p>
               </div>
             </div>
@@ -127,7 +139,7 @@ export const MyComments: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen flex flex-col"><main className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4 flex-1">
+      <div className="min-h-screen flex flex-col">
         <SEO
           title="My Comments - Anime Community Discussions"
           description="View and manage your anime and manga community comments on Anime Helix."
@@ -135,22 +147,33 @@ export const MyComments: React.FC = () => {
           url="https://animehelix.web.app/my-comments"
           noIndex
         />
-        <MessageSquare size={56} className="mx-auto text-[#ffd700]" />
-        <h2 className="text-3xl font-bold font-montserrat text-white">
-          My Comments
-        </h2>
-        <p className="text-neutral-400 text-sm max-w-md mx-auto">
-          Sign in to view and manage your anime and manga discussions.
-        </p>
-        <button
-          onClick={() => setAuthModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-[#ffd700] hover:bg-[#ffea00] text-black font-bold px-6 py-2.5 rounded-full text-sm font-montserrat shadow-lg hover:scale-105 transition-all cursor-pointer"
-        >
-          <LogIn size={16} />
-          <span>Sign In to Access Comments</span>
-        </button>
+        <SignedOutGate
+          icon={<MessageSquare size={28} />}
+          title="My Comments"
+          description="View, jump back to, and manage every anime episode and manga chapter discussion thread you have joined."
+          ctaLabel="Sign In to Access Comments"
+          onSignIn={() => setAuthModalOpen(true)}
+          features={[
+            {
+              icon: <Tv size={14} />,
+              title: "Episode Discussions",
+              description: "Revisit anime discussions tagged to exact episodes or seasons.",
+            },
+            {
+              icon: <BookOpen size={14} />,
+              title: "Chapter Threads",
+              description: "Jump straight back to spoiler-safe manga chapter threads.",
+            },
+            {
+              icon: <Trash2 size={14} />,
+              title: "Clean Moderation",
+              description: "Manage or clean up your posted comments and replies anytime.",
+            },
+          ]}
+        />
         <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
-      </main><Footer /></div>
+        <Footer />
+      </div>
     );
   }
 

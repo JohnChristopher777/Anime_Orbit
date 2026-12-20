@@ -31,6 +31,7 @@ import {
   ListOrdered,
   Heart,
   ListTodo,
+  Plus,
 } from "lucide-react";
 import ProgressiveImage from "./ProgressiveImage";
 import { toast } from "react-toastify";
@@ -47,6 +48,7 @@ import SpotlightCard from "./ui/SpotlightCard";
 import HankoCounter from "./ui/HankoCounter";
 import SakugaSlider from "./ui/SakugaSlider";
 import StatusStampPicker from "./ui/StatusStampPicker";
+import SakugaButton from "./ui/SakugaButton";
 import { triggerSakugaCelebration } from "./ui/SakugaCelebration";
 import TapePullStrip from "./ui/TapePullStrip";
 import SumiBrushDivider from "./ui/SumiBrushDivider";
@@ -330,13 +332,16 @@ export const MangaDetails: React.FC = () => {
     setTrackerBusy(true);
     try {
       if (status === "remove") {
-        await removeMangaFromWatchlist(manga.mal_id);
         triggerSakugaCelebration("Removed from reading list", { duration: 1500 });
+        await removeMangaFromWatchlist(manga.mal_id);
       } else {
-        if (!isInMangaWatchlist) await addMangaToWatchlist(manga);
         const total = chapterTotal || Number(manga.chapters || 0);
         const normalizedStatus =
           status === "Completed" ? statusAtKnownTotal(manga.status) : status;
+        triggerSakugaCelebration(`Marked as ${normalizedStatus}`, {
+          duration: 1600,
+        });
+        if (!isInMangaWatchlist) await addMangaToWatchlist(manga);
         await updateMangaWatchlistEntry(manga.mal_id, {
           status: normalizedStatus,
           releaseStatus: manga.status || "",
@@ -345,9 +350,6 @@ export const MangaDetails: React.FC = () => {
           total
             ? { progress: total }
             : {}),
-        });
-        triggerSakugaCelebration(`Marked as ${normalizedStatus}`, {
-          duration: 1600,
         });
       }
     } finally {
@@ -548,7 +550,7 @@ export const MangaDetails: React.FC = () => {
 
           {/* Hero Content Overlay */}
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 flex flex-col justify-end space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 bg-[#ffd700]/20 border border-[#ffd700]/50 text-[#ffd700] text-xs font-bold uppercase font-montserrat px-3 py-1 rounded-full w-fit backdrop-blur-md shadow-sm">
+            <div className="inline-flex items-center gap-1.5 bg-[#ffd700]/15 text-[#ffd700] text-xs font-semibold font-montserrat px-3 py-1 rounded-full w-fit backdrop-blur-md shadow-sm">
               <BookOpen size={13} />
               <span>{manga.format || "Manga"}</span>
             </div>
@@ -618,16 +620,43 @@ export const MangaDetails: React.FC = () => {
             className="frosted-liquid rounded-3xl p-4 sm:p-5 space-y-4"
             aria-label="Track manga status and progress"
           >
-            <StatusStampPicker
-              mediaType="manga"
-              value={trackedManga?.status || ""}
-              allowRemove={isInMangaWatchlist}
-              disabled={trackerBusy}
-              onChange={handleTrackerStatus}
-            />
-
-            {trackedManga && (
+            {!trackedManga ? (
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <p className="font-montserrat font-bold text-sm text-white">
+                    Track this manga
+                  </p>
+                  <p className="text-xs text-neutral-400">
+                    Add to your reading list to unlock status tags, chapter progress, and milestones.
+                  </p>
+                </div>
+                <SakugaButton
+                  effect="slash"
+                  disabled={trackerBusy}
+                  onClick={async () => {
+                    setTrackerBusy(true);
+                    try {
+                      await addMangaToWatchlist(manga);
+                    } finally {
+                      setTrackerBusy(false);
+                    }
+                  }}
+                  className="w-full py-2.5 text-xs sm:text-sm"
+                >
+                  <Plus size={16} />
+                  <span>Add to Watchlist</span>
+                </SakugaButton>
+              </div>
+            ) : (
               <>
+                <StatusStampPicker
+                  mediaType="manga"
+                  value={trackedManga?.status || ""}
+                  allowRemove={isInMangaWatchlist}
+                  disabled={trackerBusy}
+                  onChange={handleTrackerStatus}
+                />
+
                 <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
                 <div className="space-y-3" aria-label="Your chapter progress">
                   <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
@@ -724,7 +753,7 @@ export const MangaDetails: React.FC = () => {
 
           {/* Key Facts Card */}
           <SpotlightCard className="manga-detail-facts rounded-2xl p-5 space-y-3.5 shadow-xl">
-            <h3 className="font-montserrat font-bold text-xs uppercase tracking-wider text-[#ffd700] pb-2 border-b border-white/10 flex items-center gap-2">
+            <h3 className="font-montserrat font-semibold text-xs text-[#ffd700] pb-2 border-b border-white/10 flex items-center gap-2">
               <Sparkles size={14} />
               <span>Manga details</span>
             </h3>
@@ -882,7 +911,7 @@ export const MangaDetails: React.FC = () => {
             {/* Author & Creator Credits */}
             {manga.staff && manga.staff.length > 0 && (
               <div className="pt-3 border-t border-white/10">
-                <span className="text-xs font-bold font-montserrat text-[#ffd700] uppercase tracking-wider block mb-2">
+                <span className="text-xs font-semibold font-montserrat text-[#ffd700] block mb-2">
                   Creator credits
                 </span>
                 <div className="flex flex-wrap gap-2.5">
@@ -1103,6 +1132,7 @@ export const MangaDetails: React.FC = () => {
             mangaId={id || String(manga.mal_id)}
             title={manga.title}
             image={posterImg || ""}
+            totalChapters={knownChapterCount || Number(manga.chapters) || 0}
           />
 
           {/* Related Anime Adaptations (Clickable Link Back to AnimeItem) */}
@@ -1134,7 +1164,7 @@ export const MangaDetails: React.FC = () => {
                         />
                       )}
                       <div className="min-w-0 space-y-1">
-                        <span className="text-[10px] font-bold uppercase bg-[#ffd700]/15 text-[#ffd700] px-2 py-0.5 rounded-md font-montserrat">
+                        <span className="text-[11px] font-semibold bg-[#ffd700]/15 text-[#ffd700] px-2 py-0.5 rounded-md font-montserrat">
                           {rel.relationType || "Anime Adaptation"}
                         </span>
                         <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-[#ffd700] transition-colors truncate">

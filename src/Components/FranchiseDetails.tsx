@@ -15,6 +15,7 @@ import { getFranchiseDetails } from "../services/anilist";
 import ProgressiveImage from "./ProgressiveImage";
 import SEO from "./SEO";
 import Footer from "./Footer";
+import AnimateIcon from "./ui/AnimateIcon";
 
 const displayDate = (date: any) => {
   if (!date?.year) return "Date not announced";
@@ -162,7 +163,9 @@ export default function FranchiseDetails() {
       />
       <main className="franchise-detail">
         <button type="button" className="helix-back-btn mb-3" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} />
+          <AnimateIcon animation="nudge-left">
+            <ArrowLeft size={18} />
+          </AnimateIcon>
           <span>Back</span>
         </button>
         <header className="franchise-detail__hero">
@@ -184,9 +187,12 @@ export default function FranchiseDetails() {
               loading="eager"
             />
             <div>
-              <span>
-                <Layers3 size={14} /> Complete franchise
-              </span>
+              <div className="inline-flex items-center gap-2 text-[#ffd700] mb-1">
+                <AnimateIcon animation="layers" animateOnMount>
+                  <Layers3 size={18} />
+                </AnimateIcon>
+                <span className="text-xs font-semibold">Connected universe</span>
+              </div>
               <h1 className={data.title.length > 28 ? "is-long-title" : ""}>{data.title}</h1>
               <p>
                 {data.entries.length} connected releases in chronological order.
@@ -253,10 +259,14 @@ export default function FranchiseDetails() {
           aria-labelledby="franchise-timeline-title"
         >
           <div className="franchise-timeline__heading">
-            <span>Release walkthrough</span>
-            <h2 id="franchise-timeline-title">
-              Where to start and what comes next
-            </h2>
+            <div className="inline-flex items-center gap-2.5">
+              <AnimateIcon animation="compass" animateOnMount className="text-[#ffd700]">
+                <CalendarDays size={20} />
+              </AnimateIcon>
+              <h2 id="franchise-timeline-title">
+                Where to start and what comes next
+              </h2>
+            </div>
             <p>
               This order follows the first release date. Adaptations and source
               manga are labelled separately.

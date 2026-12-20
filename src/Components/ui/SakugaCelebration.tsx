@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
 import JapaneseSprite, { type JapaneseSpriteName } from "./JapaneseSprite";
 import { triggerSakugaBurst } from "./SakugaCanvas";
+import { resolvePerformanceMode } from "../../utils/performanceMode";
 
 export interface CelebrationDetail {
   message: string;
@@ -116,19 +117,20 @@ export const SakugaCelebration: React.FC = () => {
     const show = (detail: CelebrationDetail) => {
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       const isMobile = window.innerWidth < 768;
+      const isLowPerf = resolvePerformanceMode() === "low";
       const motif = pickJapaneseMotif(detail.message || "");
       const mainSprite = detail.sprite || motif.sprite;
       const id = ++seq;
-      const count = reduced ? 0 : isMobile ? 9 : 14;
+      const count = reduced ? 0 : isLowPerf ? 4 : isMobile ? 6 : 12;
 
       const particles = Array.from({ length: count }).map((_, i) => ({
         id: i,
         sprite: i === 0 ? mainSprite : motif.extras[i % motif.extras.length],
         angle: -Math.PI + (Math.PI * 2 * (i + 0.5)) / count + (Math.random() - 0.5) * 0.28,
-        distance: (isMobile ? 125 : 220) + Math.random() * (isMobile ? 80 : 140),
-        size: (isMobile ? 26 : 34) + Math.round(Math.random() * 14),
-        rot: (Math.random() - 0.5) * 95,
-        delay: i * 0.02,
+        distance: (isMobile ? 115 : 210) + Math.random() * (isMobile ? 60 : 120),
+        size: (isMobile ? 24 : 32) + Math.round(Math.random() * 10),
+        rot: (Math.random() - 0.5) * 85,
+        delay: 0,
       }));
 
       setCurrent({
@@ -141,18 +143,16 @@ export const SakugaCelebration: React.FC = () => {
 
       const w = window.innerWidth;
       const y = window.innerHeight * 0.16;
-      triggerSakugaBurst(w * 0.5, y, "slash");
-      if (!isMobile && !reduced) {
-        window.setTimeout(() => {
-          triggerSakugaBurst(w * 0.34, y + 28, "impact");
-          triggerSakugaBurst(w * 0.66, y + 28, "impact");
-        }, 70);
+      triggerSakugaBurst(w * 0.5, y, isLowPerf ? "impact" : "slash");
+      if (!isLowPerf && !isMobile && !reduced) {
+        triggerSakugaBurst(w * 0.36, y + 24, "pulse");
+        triggerSakugaBurst(w * 0.64, y + 24, "pulse");
       }
 
       if (dismissTimer) window.clearTimeout(dismissTimer);
       dismissTimer = window.setTimeout(() => {
         setCurrent((prev) => (prev?.id === id ? null : prev));
-      }, detail.duration || 2400);
+      }, detail.duration || 2100);
     };
 
     const onEvent = (event: Event) => {
@@ -186,14 +186,14 @@ export const SakugaCelebration: React.FC = () => {
       aria-live="polite"
       aria-atomic="true"
     >
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         {current && (
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, y: -18, scale: 0.9 }}
+            initial={{ opacity: 0, y: -14, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 520, damping: 24 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex items-center justify-center"
           >
             {current.particles.map((p) => (
@@ -205,12 +205,11 @@ export const SakugaCelebration: React.FC = () => {
                   opacity: [0, 1, 1, 0],
                   x: Math.cos(p.angle) * p.distance,
                   y: Math.sin(p.angle) * (p.distance * 0.72) + 40,
-                  scale: [0.3, 1.18, 1.02, 0.45],
+                  scale: [0.3, 1.15, 1, 0.45],
                   rotate: p.rot,
                 }}
                 transition={{
-                  duration: 1.25,
-                  delay: p.delay,
+                  duration: 0.95,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="pointer-events-none absolute"
@@ -223,9 +222,9 @@ export const SakugaCelebration: React.FC = () => {
               type="button"
               onClick={() => setCurrent(null)}
               data-sakuga="off"
-              className="frosted-liquid pointer-events-auto relative flex items-center gap-3 rounded-full px-5 py-2.5 cursor-pointer max-w-[min(92vw,420px)]"
+              className="pointer-events-auto relative flex items-center gap-3 rounded-full bg-[#151720] ring-1 ring-white/15 shadow-[0_14px_34px_rgba(0,0,0,0.68)] px-5 py-2.5 cursor-pointer max-w-[min(92vw,420px)]"
             >
-              <JapaneseSprite name={current.sprite} size={28} animated />
+              <JapaneseSprite name={current.sprite} size={26} animated={resolvePerformanceMode() !== "low"} />
               <div className="min-w-0 text-left">
                 <p className="text-sm font-montserrat font-bold text-white leading-snug break-words">
                   {current.message}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { resolvePerformanceMode } from "../../utils/performanceMode";
 
 export type SakugaEffectType = "impact" | "slash" | "pulse";
 
@@ -167,7 +168,8 @@ export const SakugaCanvas: React.FC = () => {
     const spawn = ({ x, y, type = "impact", color = "#ffd700" }: BurstEventDetail) => {
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
       const isMobile = window.innerWidth < 768;
-      const scale = isMobile ? 0.62 : 1;
+      const isLow = resolvePerformanceMode() === "low";
+      const scale = isLow ? 0.55 : isMobile ? 0.65 : 1;
 
       if (type === "pulse") {
         rings.push({ x, y, radius: 6, maxRadius: 48 * scale, life: 0, maxLife: 0.28, color });
@@ -223,7 +225,7 @@ export const SakugaCanvas: React.FC = () => {
         });
         rings.push({ x, y, radius: 8, maxRadius: 64 * scale, life: 0, maxLife: 0.26, color });
 
-        const sparkCount = isMobile ? 6 : 12;
+        const sparkCount = isLow ? 4 : isMobile ? 6 : 12;
         for (let i = 0; i < sparkCount; i += 1) {
           const ang = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.3;
           const speed = (165 + Math.random() * 165) * scale;
@@ -241,7 +243,7 @@ export const SakugaCanvas: React.FC = () => {
             kind: i % 4 === 0 ? "streak" : "spark",
           });
         }
-        const shardCount = isMobile ? 2 : 5;
+        const shardCount = isLow ? 0 : isMobile ? 2 : 5;
         for (let i = 0; i < shardCount; i += 1) {
           const ang = Math.random() * Math.PI * 2;
           const speed = (95 + Math.random() * 120) * scale;
@@ -273,7 +275,7 @@ export const SakugaCanvas: React.FC = () => {
         rot: Math.random() * Math.PI,
       });
       rings.push({ x, y, radius: 6, maxRadius: 54 * scale, life: 0, maxLife: 0.25, color });
-      const sparkCount = isMobile ? 5 : 10;
+      const sparkCount = isLow ? 3 : isMobile ? 5 : 10;
       for (let i = 0; i < sparkCount; i += 1) {
         const ang = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.24;
         const speed = (120 + Math.random() * 145) * scale;
@@ -292,7 +294,7 @@ export const SakugaCanvas: React.FC = () => {
         });
       }
 
-      const shardCount = isMobile ? 2 : 4;
+      const shardCount = isLow ? 0 : isMobile ? 2 : 4;
       for (let i = 0; i < shardCount; i += 1) {
         const ang = Math.random() * Math.PI * 2;
         const speed = (70 + Math.random() * 105) * scale;

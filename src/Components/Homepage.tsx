@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   Binoculars,
   BookOpen,
@@ -18,6 +19,7 @@ import {
   Sparkles,
   ChevronLeft,
   ChevronRight,
+  ChevronsRight,
   Play,
   NotebookPen,
   X,
@@ -285,28 +287,72 @@ const HomeProgressDeck: React.FC = () => {
             <h2 id="home-progress-title">Any progress?</h2>
             <div className="home-progress__headline-actions">
               {animeCandidates.length > 0 && mangaCandidates.length > 0 && (
-                <div className="home-progress__media-toggle" aria-label="Choose progress media">
-                  <button type="button" className={mediaType === "anime" ? "is-active" : ""} onClick={() => switchMedia("anime")} disabled={mediaSwitching}>Anime</button>
-                  <button type="button" className={mediaType === "manga" ? "is-active" : ""} onClick={() => switchMedia("manga")} disabled={mediaSwitching}>Manga</button>
+                <div className="home-progress__media-toggle" role="tablist" aria-label="Choose progress media">
+                  {(["anime", "manga"] as const).map((typeOption) => {
+                    const active = mediaType === typeOption;
+                    return (
+                      <button
+                        key={typeOption}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={active ? "is-active" : ""}
+                        onClick={() => switchMedia(typeOption)}
+                        disabled={mediaSwitching}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="home-progress-media-pill"
+                            className="home-progress__media-pill"
+                            transition={{ type: "spring", stiffness: 520, damping: 32 }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="relative z-10 capitalize">{typeOption}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               <span className="home-progress__count">{ordered.length} active</span>
-              <div className="home-progress__controls" aria-label="Active title controls">
-                <button type="button" className="home-progress__shuffle" aria-label="Previous active title" onClick={() => shuffle("previous")} disabled={ordered.length < 2 || Boolean(sliding)}>
-                  <ChevronLeft size={20} />
-                </button>
-                <button type="button" className="home-progress__shuffle" aria-label="Next active title" onClick={() => shuffle("next")} disabled={ordered.length < 2 || Boolean(sliding)}>
-                  <ChevronRight size={20} />
-                </button>
-              </div>
             </div>
           </div>
-          <p>Swipe the deck, then open a title to log where you are.</p>
+          <p>Swipe or tap either side of the card to browse, then log your latest progress.</p>
         </div>
       </header>
 
       <div className="home-progress__deck-wrap">
         <div className="home-progress__deck" aria-live="polite" data-sliding={sliding || undefined} data-media-switching={mediaSwitching || undefined}>
+          {ordered.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="home-progress__edge-btn home-progress__edge-btn--prev"
+                aria-label="Previous active title"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  shuffle("previous");
+                }}
+                disabled={Boolean(sliding)}
+              >
+                <ChevronLeft size={18} strokeWidth={2.5} />
+              </button>
+              <button
+                type="button"
+                className="home-progress__edge-btn home-progress__edge-btn--next"
+                aria-label="Next active title (swipe or click)"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  shuffle("next");
+                }}
+                disabled={Boolean(sliding)}
+              >
+                <ChevronsRight size={19} strokeWidth={2.5} className="home-progress__mobile-chevrons" />
+              </button>
+            </>
+          )}
           {ordered.slice(0, 3).map((item, position) => {
             const progress = Number(item.progress || 0);
             const total = Number(mediaType === "manga" ? (item as MangaWatchlistItem).chapters || 0 : item.episodes || 0);
@@ -355,7 +401,16 @@ const HomeProgressDeck: React.FC = () => {
                     <span data-status={item.status === "Caught Up" ? "caught-up" : "watching"}>{item.status}</span>
                     {mediaType === "anime" && item.isCurrent && <b>Current</b>}
                   </div>
-                  <h3><Link to={`/${mediaType}/${item.mal_id}`} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>{item.title}</Link></h3>
+                  <h3>
+                    <Link
+                      to={`/${mediaType}/${item.mal_id}`}
+                      title={item.title}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {item.title}
+                    </Link>
+                  </h3>
                   <p>{progress}{total > 0 ? ` of ${total}` : ""} {mediaType === "manga" ? "chapters read" : "episodes watched"}</p>
                   <div className="home-progress__bar" aria-label={`${Math.round(percent)} percent complete`}><i style={{ width: `${percent}%` }} /></div>
                   <div className="home-progress__card-actions">
