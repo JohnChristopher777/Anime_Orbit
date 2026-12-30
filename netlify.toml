@@ -1,18 +1,190 @@
 [build]
-  publish = "netlify-redirect"
+  command = "npm run build"
+  publish = "build"
 
-# Permanent, path-preserving site move. /anime/35760, /character/46488, query
-# strings, and every other indexed URL land on their Firebase equivalent. The
-# one published verification file is intentionally allowed to shadow this rule.
+[build.environment]
+  VITE_SITE_URL = "https://shonenanimeorbit.netlify.app"
+
+[functions]
+  directory = "netlify/functions"
+
+# Serverless API endpoints
 [[redirects]]
-  from = "/*"
-  to = "https://animehelix.web.app/:splat"
+  from = "/api/manga-metadata"
+  to = "/.netlify/functions/manga-metadata"
+  status = 200
+
+[[redirects]]
+  from = "/api/anime-digest"
+  to = "/.netlify/functions/anime-digest"
+  status = 200
+
+[[redirects]]
+  from = "/api/discovery"
+  to = "/.netlify/functions/discovery"
+  status = 200
+
+[[redirects]]
+  from = "/api/anime-quotes"
+  to = "/.netlify/functions/anime-quotes"
+  status = 200
+
+[[redirects]]
+  from = "/api/characters"
+  to = "/.netlify/functions/characters"
+  status = 200
+
+# Legacy route alias
+[[redirects]]
+  from = "/neural-search"
+  to = "/discovery"
   status = 301
-  force = false
+
+# Scoped SPA rewrites (NO catch-all /* -> /index.html 200, so unknown paths return 404.html)
+[[redirects]]
+  from = "/anime/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/manga/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/user/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/voice-actor/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/franchise/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/character/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/favourites"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/shared-favourites"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/watchlist"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/shared-list"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/my-reviews"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/my-comments"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/index.html"
+  status = 200
 
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    Cache-Control = "public, max-age=300, s-maxage=3600"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/banner/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/icon/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/404.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/profile"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/watchlist"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/favourites"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/my-comments"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/my-reviews"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/shared-list"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+
+[[headers]]
+  for = "/shared-favourites"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow, noarchive"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Service-Worker-Allowed = "/"

@@ -7,5 +7,7 @@ Disallow: /my-comments
 Disallow: /my-reviews
 Disallow: /shared-list
 Disallow: /shared-favourites
+Disallow: /api/
+Disallow: /__/auth/
 
-Sitemap: https://animehelix.web.app/sitemap.xml
+Sitemap: https://shonenanimeorbit.netlify.app/sitemap.xml

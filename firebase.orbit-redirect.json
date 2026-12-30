@@ -12,13 +12,13 @@
     "redirects": [
       {
         "source": "/",
-        "destination": "https://animehelix.web.app/",
-        "type": 301
+        "destination": "https://shonenanimeorbit.netlify.app/",
+        "type": 302
       },
       {
         "source": "/:path*",
-        "destination": "https://animehelix.web.app/:path",
-        "type": 301
+        "destination": "https://shonenanimeorbit.netlify.app/:path",
+        "type": 302
       }
     ],
     "headers": [
@@ -27,7 +27,8 @@
         "headers": [
           { "key": "X-Content-Type-Options", "value": "nosniff" },
           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
+          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
         ]
       }
     ]

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SITE_URL = "https://animehelix.web.app";
+const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || "https://shonenanimeorbit.netlify.app").replace(/\/+$/, "");
 const SITE_NAME = "Anime Helix";
 const DEFAULT_IMAGE = `${SITE_URL}/pwa-icon-512.png`;
 const HOME_IMAGE = `${SITE_URL}/icon/one-piece-luffy-5.png`;

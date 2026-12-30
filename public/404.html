@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#08080c" />
+    <title>404 — Strand Not Found | Anime Helix</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 20% 15%, rgba(255, 215, 0, 0.08), transparent 42%),
+          radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.07), transparent 40%),
+          #08080c;
+        color: #f4f4f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 680px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 32px;
+        padding: 36px;
+        border-radius: 24px;
+        background: rgba(20, 22, 30, 0.78);
+        backdrop-filter: blur(12px) saturate(160%);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      }
+      .art {
+        position: relative;
+        width: 176px;
+        height: 176px;
+        border-radius: 20px;
+        background: #ffffff;
+        padding: 12px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 215, 0, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .art img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .content { min-width: 0; }
+      .meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #ffd700;
+        margin-bottom: 10px;
+      }
+      .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 215, 0, 0.65);
+      }
+      .meta span.muted { color: #d4d4d8; font-weight: 500; }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 30px;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+      }
+      p {
+        margin: 0 0 22px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #a1a1aa;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      a.btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      a.btn-primary {
+        background: #ffd700;
+        color: #0b0c10;
+      }
+      a.btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: #f4f4f5;
+      }
+      a.btn:hover { opacity: 0.9; transform: translateY(-1px); }
+      .links {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .links a {
+        color: #d4d4d8;
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .links a.anime:hover { color: #ffd700; }
+      .links a.manga:hover { color: #d7b5ff; }
+      .brand {
+        margin-top: 20px;
+        font-size: 12px;
+        color: #71717a;
+      }
+      .brand strong { color: #ffd700; font-weight: 700; }
+      @media (max-width: 580px) {
+        .card {
+          grid-template-columns: 1fr;
+          text-align: center;
+          padding: 28px 22px;
+          gap: 22px;
+        }
+        .art { width: 144px; height: 144px; margin: 0 auto; }
+        .meta, .actions, .links { justify-content: center; }
+        h1 { font-size: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="art">
+        <img src="/lost.jpg" alt="Zoro is lost" width="152" height="152" loading="lazy" decoding="async" />
+      </div>
+      <div class="content">
+        <div class="meta">
+          <span>404</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="muted">Strand not found</span>
+        </div>
+        <h1>Even Zoro couldn’t find this page.</h1>
+        <p>The anime or manga address may have changed, or this route never existed.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/">Go home</a>
+          <a class="btn btn-secondary" href="javascript:history.back()">Go back</a>
+        </div>
+        <div class="links">
+          <a class="anime" href="/popular">Browse anime</a>
+          <a class="manga" href="/manga">Browse manga</a>
+        </div>
+      </div>
+    </main>
+    <footer class="brand"><strong>Anime Helix</strong> · Track anime &amp; manga</footer>
+  </body>
+</html>

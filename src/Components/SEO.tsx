@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 
-const SITE_URL = "https://animehelix.web.app";
+const SITE_URL = ((import.meta as any).env?.VITE_SITE_URL || "https://shonenanimeorbit.netlify.app").replace(/\/+$/, "");
 const SITE_NAME = "Anime Helix";
 const DEFAULT_IMAGE = `${SITE_URL}/pwa-icon-512.png`;
 

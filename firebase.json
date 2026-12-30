@@ -7,7 +7,8 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "**/*.map"
     ],
     "redirects": [
       {
@@ -22,57 +23,33 @@
       }
     ],
     "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
+      { "source": "/about", "destination": "/index.html" },
+      { "source": "/genres", "destination": "/index.html" },
+      { "source": "/popular", "destination": "/index.html" },
+      { "source": "/trending", "destination": "/index.html" },
+      { "source": "/airing", "destination": "/index.html" },
+      { "source": "/upcoming", "destination": "/index.html" },
+      { "source": "/manga", "destination": "/index.html" },
+      { "source": "/favourites", "destination": "/index.html" },
+      { "source": "/shared-favourites", "destination": "/index.html" },
+      { "source": "/watchlist", "destination": "/index.html" },
+      { "source": "/shared-list", "destination": "/index.html" },
+      { "source": "/community", "destination": "/index.html" },
+      { "source": "/my-reviews", "destination": "/index.html" },
+      { "source": "/my-comments", "destination": "/index.html" },
+      { "source": "/profile", "destination": "/index.html" },
+      { "source": "/discovery", "destination": "/index.html" },
+      { "source": "/discovery/characters", "destination": "/index.html" },
+      { "source": "/digest", "destination": "/index.html" },
+      { "source": "/franchises", "destination": "/index.html" },
+      { "source": "/anime/*", "destination": "/index.html" },
+      { "source": "/manga/*", "destination": "/index.html" },
+      { "source": "/user/*", "destination": "/index.html" },
+      { "source": "/voice-actor/*", "destination": "/index.html" },
+      { "source": "/franchise/*", "destination": "/index.html" },
+      { "source": "/character/*", "destination": "/index.html" }
     ],
     "headers": [
-      {
-        "source": "/sitemap*.xml",
-        "headers": [
-          { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-          { "key": "Cache-Control", "value": "public, max-age=300" }
-        ]
-      },
-      {
-        "source": "/robots.txt",
-        "headers": [
-          { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-          { "key": "Cache-Control", "value": "public, max-age=300" }
-        ]
-      },
-      {
-        "source": "/profile",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }]
-      },
-      {
-        "source": "/watchlist",
-        "headers": [
-          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" },
-          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
-        ]
-      },
-      {
-        "source": "/favourites",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }]
-      },
-      {
-        "source": "/my-comments",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }]
-      },
-      {
-        "source": "/my-reviews",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }]
-      },
-      {
-        "source": "/shared-list",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }]
-      },
-      {
-        "source": "/shared-favourites",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }]
-      },
       {
         "source": "**",
         "headers": [
@@ -119,24 +96,72 @@
         ]
       },
       {
-        "source": "/sw.js",
+        "source": "/sitemap*.xml",
         "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate"
-          },
-          {
-            "key": "Service-Worker-Allowed",
-            "value": "/"
-          }
+          { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+          { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=3600" }
         ]
       },
       {
-        "source": "/manifest.json",
+        "source": "/robots.txt",
+        "headers": [
+          { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+          { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
+        ]
+      },
+      {
+        "source": "/profile",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" },
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      },
+      {
+        "source": "/watchlist",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" },
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      },
+      {
+        "source": "/favourites",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" },
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      },
+      {
+        "source": "/my-comments",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" },
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      },
+      {
+        "source": "/my-reviews",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" },
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      },
+      {
+        "source": "/shared-list",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }
+        ]
+      },
+      {
+        "source": "/shared-favourites",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, follow, noarchive" }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css|webp|jpg|jpeg|png|svg|ico|woff2)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=3600"
+            "value": "public, max-age=31536000, immutable"
           }
         ]
       },
@@ -150,20 +175,46 @@
         ]
       },
       {
-        "source": "**/*.@(js|css|webp|jpg|jpeg|png|svg|ico|woff2)",
+        "source": "/404.html",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow, noarchive"
           }
         ]
       },
       {
-        "source": "index.html",
+        "source": "/index.html",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=0, must-revalidate"
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/manifest.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          },
+          {
+            "key": "Service-Worker-Allowed",
+            "value": "/"
           }
         ]
       }
