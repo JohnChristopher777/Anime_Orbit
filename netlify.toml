@@ -4,6 +4,9 @@
 
 [build.environment]
   VITE_SITE_URL = "https://shonenanimeorbit.netlify.app"
+  # Public Firebase Web SDK config values are intentionally bundled by Vite into the client.
+  # Keeping SECRETS_SCAN_OMIT_KEYS scoped to public VITE_* vars preserves scanning for GEMINI_API_KEY and other server secrets.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_FIREBASE_API_KEY,VITE_FIREBASE_AUTH_DOMAIN,VITE_FIREBASE_PROJECT_ID,VITE_FIREBASE_STORAGE_BUCKET,VITE_FIREBASE_MESSAGING_SENDER_ID,VITE_FIREBASE_APP_ID,VITE_FIREBASE_MEASUREMENT_ID,VITE_SITE_URL"
 
 [functions]
   directory = "netlify/functions"
