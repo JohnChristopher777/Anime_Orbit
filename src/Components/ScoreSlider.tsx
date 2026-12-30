@@ -10,6 +10,12 @@ interface ScoreSliderProps {
   disabled?: boolean;
 }
 
+/**
+ * Strictly permits 0..10 with up to 2 decimal places and no leading zeroes
+ * like "01.25" or values like "10.5", "-1", or "9.123".
+ */
+const SCORE_INPUT_REGEX = /^(?:10(?:\.0{0,2})?|0(?:\.[0-9]{0,2})?|[1-9](?:\.[0-9]{0,2})?)?$/;
+
 const clampScore = (value: number) =>
   Math.min(10, Math.max(0, Math.round(value * 4) / 4));
 
@@ -17,7 +23,7 @@ const formatScore = (value: number) =>
   value > 0 ? value.toFixed(2).replace(/\.00$/, ".0") : "";
 
 /**
- * Clean stars-only rating control with a seamlessly integrated inline typable _ / 10 value.
+ * Stars-only rating control paired with a compact inline typable 0–10 readout.
  */
 const ScoreSlider: React.FC<ScoreSliderProps> = ({
   value,
@@ -56,17 +62,15 @@ const ScoreSlider: React.FC<ScoreSliderProps> = ({
 
   return (
     <div id={id} className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-montserrat font-semibold text-neutral-300">
           {label}
         </span>
 
-        <label
-          className={`inline-flex items-center gap-1 font-montserrat text-sm font-extrabold tabular-nums transition-opacity ${
-            disabled ? "opacity-50 cursor-not-allowed" : "cursor-text"
-          }`}
+        <div
+          className={`score-inline-readout ${disabled ? "is-disabled" : ""}`}
           style={{ color: "var(--helix-active-accent, #ffd700)" }}
-          title="Click to type any score from 0 to 10 (quarter-point steps)"
+          title="Type a score from 0 to 10 (max 2 decimals, e.g. 8.5 or 9.25)"
         >
           <Star
             size={13}
@@ -75,23 +79,24 @@ const ScoreSlider: React.FC<ScoreSliderProps> = ({
             aria-hidden="true"
           />
           <input
-            type="number"
+            type="text"
             inputMode="decimal"
-            min={0}
-            max={10}
-            step={0.25}
+            maxLength={5}
             disabled={disabled}
             value={draft}
-            placeholder="—"
+            placeholder="0.0"
             aria-label={`${label} (0 to 10)`}
+            autoComplete="off"
+            spellCheck={false}
             onFocus={(e) => {
               setIsEditing(true);
               e.currentTarget.select();
             }}
             onChange={(e) => {
-              const raw = e.target.value;
+              const raw = e.target.value.replace(/,/g, ".").trim();
+              if (!SCORE_INPUT_REGEX.test(raw)) return;
               setDraft(raw);
-              if (raw === "") return;
+              if (raw === "" || raw.endsWith(".")) return;
               const num = Number(raw);
               if (Number.isFinite(num) && num >= 0 && num <= 10) {
                 commit(num);
@@ -109,11 +114,12 @@ const ScoreSlider: React.FC<ScoreSliderProps> = ({
                 e.currentTarget.blur();
               }
             }}
-            className="w-[3.25rem] border-0 bg-transparent p-0 text-right font-montserrat text-sm font-extrabold tabular-nums outline-none placeholder:text-neutral-500 focus:underline decoration-2 underline-offset-4 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             style={{ color: "inherit" }}
           />
-          <span className="opacity-85 select-none">/ 10</span>
-        </label>
+          <span className="score-inline-readout__max" aria-hidden="true">
+            / 10
+          </span>
+        </div>
       </div>
 
       <StarRatingOrb

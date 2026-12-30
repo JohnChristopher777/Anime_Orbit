@@ -762,15 +762,16 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
     }
   };
 
+  const logCover =
+    (selectedTarget?.item as any)?.image_url ||
+    (selectedTarget?.item as any)?.images?.jpg?.large_image_url ||
+    (selectedTarget?.item as any)?.images?.jpg?.image_url ||
+    (selectedTarget?.item as any)?.image ||
+    "";
   const logBanner =
     (selectedTarget?.item as any)?.bannerImage ||
-    (selectedTarget?.item as any)?.images?.jpg?.large_image_url ||
-    (selectedTarget?.item as any)?.images?.jpg?.image_url ||
-    "";
-  const logCover =
-    (selectedTarget?.item as any)?.images?.jpg?.large_image_url ||
-    (selectedTarget?.item as any)?.images?.jpg?.image_url ||
-    logBanner;
+    (selectedTarget?.item as any)?.coverImage ||
+    logCover;
 
   return (
     <div
@@ -784,15 +785,19 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
         aria-modal="true"
         aria-labelledby="series-log-title"
         onMouseDown={(event) => event.stopPropagation()}
-        style={
-          {
-            "--log-banner": logBanner ? `url("${logBanner}")` : "none",
-            "--log-cover": logCover ? `url("${logCover}")` : "none",
-          } as React.CSSProperties
-        }
       >
         <header>
-          <div>
+          {logBanner && (
+            <img
+              src={logBanner}
+              alt=""
+              aria-hidden="true"
+              className="series-log-modal__header-art"
+              referrerPolicy="no-referrer"
+            />
+          )}
+          <div className="series-log-modal__header-scrim" aria-hidden="true" />
+          <div className="series-log-modal__header-copy">
             <span><MessageSquare size={14} /> Series progress log</span>
             <h2 id="series-log-title">{title}</h2>
             <p>Every thought is attached to the exact episode, movie, or chapter you choose.</p>
@@ -800,7 +805,18 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
           <button type="button" onClick={onClose} aria-label="Close series log"><X size={19} /></button>
         </header>
 
-        <div className="series-log-modal__diary-body">
+        <div className="series-log-modal__body-wrap">
+          {logCover && (
+            <img
+              src={logCover}
+              alt=""
+              aria-hidden="true"
+              className="series-log-modal__body-art"
+              referrerPolicy="no-referrer"
+            />
+          )}
+          <div className="series-log-modal__body-scrim" aria-hidden="true" />
+          <div className="series-log-modal__diary-body">
         {composerOpen && !editingEntry && <form className="series-log-modal__composer" onSubmit={saveEntry}>
           {targets.length > 1 && (
             <div className="series-log-modal__series">
@@ -999,6 +1015,7 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
             </> : <button type="button" onClick={() => { setAfterThoughtEditing(true); window.setTimeout(() => afterThoughtRef.current?.focus(), 60); }}><NotebookPen size={13} /> Edit after-thought</button>}
           </div>
         </section>
+        </div>
         </div>
       </section>
       {guideDialog && <MediaEntryDialog
