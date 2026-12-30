@@ -15,10 +15,15 @@ interface StarRatingOrbProps {
 const getMood = (score: number): { text: string; color: string } => {
   if (score <= 0) return { text: "Not rated", color: "#94a3b8" };
   if (score >= 9.5) return { text: "Masterpiece", color: "#ffd700" };
-  if (score >= 8.5) return { text: "Incredible", color: "#fb923c" };
-  if (score >= 7) return { text: "Great", color: "#34d399" };
-  if (score >= 5) return { text: "Good", color: "#38bdf8" };
-  return { text: "Mixed", color: "#f87171" };
+  if (score >= 8.5) return { text: "Outstanding", color: "#fb923c" };
+  if (score >= 7.5) return { text: "Great", color: "#34d399" };
+  if (score >= 6.5) return { text: "Good", color: "#38bdf8" };
+  if (score >= 5.5) return { text: "Enjoyable", color: "#60a5fa" };
+  if (score >= 4.5) return { text: "Mixed", color: "#facc15" };
+  if (score >= 3.5) return { text: "Flawed", color: "#fb923c" };
+  if (score >= 2.5) return { text: "Poor", color: "#f87171" };
+  if (score >= 1.5) return { text: "Terrible", color: "#ef4444" };
+  return { text: "Unwatchable", color: "#dc2626" };
 };
 
 const snapQuarter = (val: number) =>

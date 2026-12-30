@@ -762,6 +762,16 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
     }
   };
 
+  const logBanner =
+    (selectedTarget?.item as any)?.bannerImage ||
+    (selectedTarget?.item as any)?.images?.jpg?.large_image_url ||
+    (selectedTarget?.item as any)?.images?.jpg?.image_url ||
+    "";
+  const logCover =
+    (selectedTarget?.item as any)?.images?.jpg?.large_image_url ||
+    (selectedTarget?.item as any)?.images?.jpg?.image_url ||
+    logBanner;
+
   return (
     <div
       className="franchise-memory-modal__backdrop"
@@ -774,6 +784,12 @@ const ProgressLogDialog: React.FC<ProgressLogDialogProps> = ({
         aria-modal="true"
         aria-labelledby="series-log-title"
         onMouseDown={(event) => event.stopPropagation()}
+        style={
+          {
+            "--log-banner": logBanner ? `url("${logBanner}")` : "none",
+            "--log-cover": logCover ? `url("${logCover}")` : "none",
+          } as React.CSSProperties
+        }
       >
         <header>
           <div>
